@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<script>
+/* yuvi-unified-api-bridge-v1 (CORS-free POST text/plain -> Apps Script JSON API) */
+(function () {
+  if (window.google && window.google.script && window.google.script.run) return;
+  const API_URL_KEY = 'fby_launcher_files_url_v1';
+  const OP = 'mobileApiV1';
+  function getApiUrl() {
+    try { return (localStorage.getItem(API_URL_KEY) || "").trim(); } catch (e) { return ""; }
+  }
+  function makeRunner(onOk, onFail) {
+    return new Proxy({}, {
+      get: function (_, prop) {
+        if (prop === "withSuccessHandler") return function (fn) { return makeRunner(fn, onFail); };
+        if (prop === "withFailureHandler") return function (fn) { return makeRunner(onOk, fn); };
+        return function () {
+          const args = Array.prototype.slice.call(arguments);
+          const url = getApiUrl();
+          if (!url) {
+            if (typeof onFail === "function") onFail(new Error("API link not configured — open Settings"));
+            return;
+          }
+          const payload = { op: OP, fn: String(prop), args: args };
+          if (OP === "mobileApiV1" && args.length) payload.token = String(args[0] || "");
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            redirect: "follow"
+          })
+            .then(function (r) { return r.text(); })
+            .then(function (txt) {
+              const t = String(txt || "").trim();
+              if (!t || t.charAt(0) === "<") {
+                throw new Error("Server returned HTML — check /exec link & Deploy Anyone");
+              }
+              const data = JSON.parse(t);
+              if (data && data.ok) {
+                if (typeof onOk === "function") onOk(data.result);
+              } else {
+                const msg = (data && data.error) || "API error";
+                if (typeof onFail === "function") onFail(new Error(msg));
+              }
+            })
+            .catch(function (err) {
+              if (typeof onFail === "function") onFail(err instanceof Error ? err : new Error(String(err)));
+            });
+        };
+      }
+    });
+  }
+  window.google = { script: { run: makeRunner(null, null) } };
+})();
+</script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>YUVI Files · frames by yuvi</title>
+  <meta name="apple-mobile-web-app-title" content="YUVI Files">
+  <style>
+/* yuvi-brand-v1 */
+@font-face { font-family: "Yuvi Sans"; font-weight: 400 900; font-style: normal; font-display: swap; src: url("data:font/woff2;base64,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") format("woff2"); }
+    :root { --bg:#0f171a; --panel:#172328; --card:#1d2d34; --border:#2c434d; --text:#eef5f4; --muted:#9eb3b8; --accent:#6ce0be; --dark:#0f2e25; --warn:#f5b95b; --danger:#f06d6d; color-scheme: dark; }
+    * { box-sizing:border-box; min-width:0; }
+    html { background:var(--bg); width:100%; max-width:100vw; min-height:100dvh; overflow-x:hidden; -webkit-text-size-adjust:100%; }
+    body { margin:0; padding:0 0 calc(68px + env(safe-area-inset-bottom, 0px)); width:100%; max-width:100vw; min-height:100dvh; overflow-x:hidden; background:var(--bg); color:var(--text); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Noto Sans Malayalam",system-ui,sans-serif; touch-action:manipulation; }
+    .hidden { display:none !important; }
+    header { position:relative; z-index:10; background:var(--panel); border-bottom:1px solid var(--border); padding:calc(12px + env(safe-area-inset-top, 0px)) 14px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; }
+    header > div { flex:1; min-width:0; }
+    .brand { font-family:"Yuvi Sans",-apple-system,sans-serif; color:var(--accent); font-size:11px; letter-spacing:1.3px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    h1 { margin:2px 0 0; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #logout-btn { flex-shrink:0; padding:7px 12px; }
+    main { padding:12px; width:100%; max-width:100%; margin:0 auto; overflow-x:hidden; }
+    section { width:100%; max-width:100%; overflow-x:hidden; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; width:100%; max-width:100%; overflow:hidden; }
+    .stats { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin-bottom:12px; width:100%; }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 8px; text-align:center; overflow:hidden; cursor:pointer; width:100%; font:inherit; color:inherit; transition:transform .12s, border-color .15s, background .15s; }
+    .stat:active { transform:scale(0.97); }
+    .stat.selected { border-color:var(--accent); background:#223840; }
+    .stat.warn.selected { border-color:var(--danger); background:#3b2025; }
+    .stat b { display:block; font-size:26px; color:var(--accent); }
+    .stat.warn b { color:var(--danger); }
+    .muted { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:10px; width:100%; }
+    input, select, textarea { width:100%; max-width:100%; margin-top:4px; padding:11px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:16px !important; line-height:1.35; }
+    button { font-family:inherit; font-size:14px; font-weight:600; border-radius:9px; padding:11px 10px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; touch-action:manipulation; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .primary { background:var(--accent); color:var(--dark); border-color:var(--accent); width:100%; }
+    .danger { background:#3e1f22; color:var(--danger); border-color:var(--danger); width:100%; }
+    .sm { padding:7px 11px; font-size:12px; }
+    .row { display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; background:#223b42; color:var(--accent); font-weight:600; }
+    .badge.warn { background:#413219; color:var(--warn); }
+    .badge.danger { background:#421f22; color:var(--danger); }
+    nav.bottom { position:fixed; bottom:0; left:0; right:0; width:100%; max-width:100vw; background:var(--panel); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:6px 4px max(6px, env(safe-area-inset-bottom, 0px)); z-index:20; }
+    nav.bottom button { border:0; background:transparent; color:var(--muted); font-size:11px; padding:6px 2px; border-radius:8px; }
+    nav.bottom button.active { color:var(--accent); background:var(--card); }
+    #msg { position:fixed; bottom:74px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--dark); padding:9px 16px; border-radius:99px; font-weight:700; font-size:13px; z-index:30; }
+    .err { color:var(--danger); font-size:13px; margin-top:8px; }
+  .row{flex-wrap:wrap}.row button{width:auto;min-height:42px}article form{padding:12px 0}article button{margin-top:8px}article{overflow-wrap:anywhere} [role=alert]{color:#ffaaa2}</style>
+</head>
+<body>
+  <header>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMDgiIGZpbGw9IiMwRjE0MTkiLz4KICA8cmVjdCB4PSI4NiIgeT0iODYiIHdpZHRoPSIzNDAiIGhlaWdodD0iMzQwIiByeD0iNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y4RjlGQSIgc3Ryb2tlLXdpZHRoPSIxOCIvPgogIDxjaXJjbGUgY3g9IjIxOCIgY3k9IjI1NiIgcj0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UyQjg1NyIgc3Ryb2tlLXdpZHRoPSIxNiIvPgogIDxjaXJjbGUgY3g9IjI5NCIgY3k9IjI1NiIgcj0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UyQjg1NyIgc3Ryb2tlLXdpZHRoPSIxNiIvPgogIDxjaXJjbGUgY3g9IjM2NiIgY3k9IjE0NiIgcj0iMTgiIGZpbGw9IiNFMkI4NTciLz4KPC9zdmc+Cg==" alt="frames by yuvi" style="width:30px;height:30px;border-radius:7px;flex-shrink:0"><div class="brand">frames by yuvi · 24×7 CLOUD</div></div>
+      <h1>YUVI Studio Manager</h1>
+    </div>
+    <button class="sm hidden" id="logout-btn" onclick="logout()">പുറത്ത്</button>
+  </header>
+
+  <main>
+    <!-- Login -->
+    <div id="login-box" class="card">
+      <h3>PIN നൽകി പ്രവേശിക്കുക</h3>
+      <p class="muted">Mac ഓഫ് ആയിരുന്നാലും 4G/5G-യിൽ എവിടെ നിന്നും ഉപയോഗിക്കാം. (Script Properties-ലെ <code>YUVI_SYNC_TOKEN</code> നൽകുക.)</p>
+      <label>PIN / പാസ്‌വേഡ്
+        <input id="pin-input" type="password" inputmode="text" placeholder="നിങ്ങളുടെ PIN">
+      </label>
+      <button class="primary" onclick="doLogin()">തുറക്കുക</button>
+      <div id="login-err" class="err"></div>
+    </div>
+
+    <!-- App -->
+    <div id="last-view" class="muted" role="status"></div>
+    <div id="app" class="hidden">
+      <div class="stats">
+        <button type="button" class="stat" id="stat-active-btn" onclick="openStatFilter('active')"><b id="s-active">0</b><span class="muted">സജീവ പ്രോജക്റ്റുകൾ ↗</span></button>
+        <button type="button" class="stat warn" id="stat-overdue-btn" onclick="openStatFilter('overdue')"><b id="s-overdue">0</b><span class="muted">കഴിഞ്ഞുപോയ ഡെലിവറികൾ ↗</span></button>
+      </div>
+
+      <button class="sm" type="button" onclick="trashOpen=true;switchTab('list');renderLists()">🗑️ Trash</button>
+      <!-- Tab: Shoot -->
+      <section id="tab-shoot"></section>
+      <!-- Tab: Card Control (Remote notifications & next-step approval) -->
+      <section id="tab-card" class="hidden">
+        <div class="card">
+          <div class="row"><h3>📡 കാർഡ് കൺട്രോൾ</h3><button class="sm" onclick="loadCardState()">പുതുക്കുക</button></div>
+          <div id="card-live"><p class="muted">ലഭിക്കുന്നു…</p></div>
+        </div>
+        <div class="card">
+          <h3>🔔 കഴിഞ്ഞ അറിയിപ്പുകൾ</h3>
+          <div id="card-history"><p class="muted">ഇതുവരെ അറിയിപ്പുകൾ ഇല്ല.</p></div>
+        </div>
+      </section>
+      <!-- Tab: New Project -->
+      <section id="tab-new" class="hidden">
+        <div class="card">
+          <h3>➕ പുതിയ പ്രോജക്റ്റ്</h3>
+          <label>ക്ലയന്റ് പേര് *<input id="np-client" placeholder="ഉദാ: അരുൺ & ദേവിക"></label>
+          <label>ഫോൺ / WhatsApp<input id="np-phone" type="tel" placeholder="+91..."></label>
+          <label>ചടങ്ങിന്റെ പേര് *<input id="np-event" placeholder="ഉദാ: Wedding / Reception"></label>
+          <label>വിഭാഗം
+            <select id="np-type">
+              <option>Wedding</option><option>Engagement</option><option>Save the Date</option>
+              <option>Reception</option><option>Maternity</option><option>Birthday</option><option>Other</option>
+            </select>
+          </label>
+          <label>ഷൂട്ട് തീയതി<input id="np-date" type="date"></label>
+          <label>ഫോട്ടോഗ്രാഫർമാർ<input id="np-people" placeholder="Yuvi, Vishnu"></label>
+          <label>Studio Card IDs (optional)<input id="np-cards"></label>
+          <label>സ്ഥലം<input id="np-loc" placeholder="Venue"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <label>പാക്കേജ് (₹)<input id="np-pkg" type="number" min="0" value="0"></label>
+            <label>അഡ്വാൻസ് (₹)<input id="np-adv" type="number" min="0" value="0"></label>
+          </div>
+          <label>ആദ്യ ഡെലിവറി തീയതി (ഓപ്ഷണൽ)<input id="np-due" type="date"></label>
+          <label>കുറിപ്പുകൾ<textarea id="np-notes" rows="2" placeholder="മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ടൈപ്പ്/വോയ്സ് ചെയ്യാം"></textarea></label>
+          <button class="primary" onclick="createProject()">സേവ് ചെയ്യുക</button>
+        </div>
+      </section>
+
+      <!-- Tab: List -->
+      <section id="tab-list" class="hidden">
+        <div class="card">
+          <div class="row"><h3>📁 പ്രോജക്റ്റ് ലിസ്റ്റ്</h3><button class="sm" onclick="refresh()">പുതുക്കുക</button></div>
+          <div id="project-list"></div>
+        </div>
+      </section>
+
+      <!-- Tab: Deliveries -->
+      <section id="tab-del" class="hidden">
+        <div class="card">
+          <div class="row"><h3>🚚 ഡെലിവറി മാനേജ്മെന്റ്</h3><button class="sm" onclick="refresh()">പുതുക്കുക</button></div>
+          <div id="delivery-list"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="bottom-nav" class="bottom hidden">
+    <button class="active" data-t="shoot" onclick="switchTab('shoot')">▶️<br>ഷൂട്ട്</button>
+    <button data-t="card" onclick="switchTab('card');loadCardState()">📡<br>കാർഡ്</button>
+    <button data-t="new" onclick="switchTab('new')">➕<br>പുതിയത്</button>
+    <button data-t="list" onclick="trashOpen=false;listFilter='all';switchTab('list');renderLists()">📁<br>ലിസ്റ്റ്</button>
+    <button data-t="del" onclick="delFilter='all';switchTab('del');renderLists()">🚚<br>ഡെലിവറി</button>
+  </nav>
+
+  <div id="msg" class="hidden"></div>
+
+  <script>
+    let PIN = sessionStorage.getItem('yuvi_cloud_pin') || '';
+    let DATA = { projects: [], deliveries: [] };
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function toast(text) {
+      const m = document.getElementById('msg');
+      m.textContent = text; m.classList.remove('hidden');
+      setTimeout(() => m.classList.add('hidden'), 3000);
+    }
+    let cardPollTimer = null;
+    function switchTab(t) {
+      ['shoot','card','new','list','del'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
+      document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      if (cardPollTimer) { clearInterval(cardPollTimer); cardPollTimer = null; }
+      if (t === 'card' && PIN) {
+        cardPollTimer = setInterval(() => { if (!document.hidden && !document.getElementById('tab-card').classList.contains('hidden')) loadCardState(); }, 8000);
+      }
+    }
+    const CARD_BTNS = {
+      run: ['▶ റൺ ചെയ്യുക', 'primary'],
+      open: ['📂 കാർഡ് തുറക്കുക', ''],
+      skip: ['വേണ്ട', 'danger'],
+      copy: ['▶ കോപ്പി തുടങ്ങുക', 'primary'],
+      backup: ['🛡 ബാക്കപ്പ് തുടങ്ങുക', 'primary'],
+      later: ['പിന്നത്തേക്ക് മാറ്റുക', ''],
+    };
+    function fmtCardTime(iso) {
+      if (!iso) return '';
+      const s = String(iso);
+      return s.length >= 16 ? s.slice(5, 10) + ' ' + s.slice(11, 16) : s;
+    }
+    function loadCardState() {
+      if (!PIN) return;
+      google.script.run
+        .withSuccessHandler((res) => renderCardState(res))
+        .withFailureHandler((err) => {
+          const el = document.getElementById('card-live');
+          if (el) el.innerHTML = '<p class="err">പിശക്: ' + esc(err.message) + '</p>';
+        })
+        .mobileGetCardState(PIN);
+    }
+    function renderCardState(res) {
+      const live = document.getElementById('card-live');
+      const hist = document.getElementById('card-history');
+      if (!live || !hist || !res || !res.state) return;
+      const st = res.state;
+      const waiting = Boolean(st.request_id && st.choices && st.choices.length && !st.cmd_choice);
+      const sent = Boolean(st.request_id && st.cmd_choice);
+      const badgeCls = st.phase === 'error' ? 'danger' : (waiting ? 'warn' : '');
+      const prog = (st.total > 0) ? '<div style="margin:8px 0"><progress style="width:100%;height:12px" max="' + Number(st.total) + '" value="' + Number(st.done) + '"></progress><div class="muted">' + Number(st.done) + ' / ' + Number(st.total) + ' files</div></div>' : '';
+      let actions = '';
+      if (waiting) {
+        actions = '<div style="margin-top:10px;display:grid;gap:8px">' + st.choices.map((c) => {
+          const info = CARD_BTNS[c] || [c, ''];
+          return '<button type="button" class="' + info[1] + '" onclick="sendCardCmd(\'' + esc(st.request_id) + '\',\'' + esc(c) + '\')">' + esc(info[0]) + '</button>';
+        }).join('') + '</div>';
+      } else if (sent) {
+        actions = '<p class="badge" style="margin-top:8px">നിർദ്ദേശം അയച്ചു (' + esc((CARD_BTNS[st.cmd_choice] || [st.cmd_choice])[0]) + ') · Mac സ്വീകരിക്കുന്നു…</p>';
+      }
+      live.innerHTML = '<div class="row"><strong>' + esc(st.title || 'കാർഡിനായി കാത്തിരിക്കുന്നു') + '</strong><span class="badge ' + badgeCls + '">' + esc(st.phase) + '</span></div>' +
+        (st.detail ? '<p class="muted" style="white-space:pre-line;margin:6px 0 0">' + esc(st.detail) + '</p>' : '') +
+        prog +
+        '<div class="muted" style="margin-top:4px">' + esc(fmtCardTime(st.timestamp)) + (st.card_name ? ' · ' + esc(st.card_name) : '') + '</div>' +
+        actions;
+      const items = res.history || [];
+      hist.innerHTML = items.length ? items.map((h) =>
+        '<div style="padding:8px 0;border-bottom:1px solid var(--border)">' +
+        '<div class="row"><strong>' + esc(h.title || h.phase) + '</strong><span class="muted">' + esc(fmtCardTime(h.timestamp)) + '</span></div>' +
+        (h.detail ? '<div class="muted" style="white-space:pre-line">' + esc(h.detail) + '</div>' : '') +
+        '</div>'
+      ).join('') : '<p class="muted">ഇതുവരെ അറിയിപ്പുകൾ ഇല്ല.</p>';
+    }
+    function sendCardCmd(requestId, choice) {
+      google.script.run
+        .withSuccessHandler((res) => { toast(res.message || 'അയച്ചു ✓'); loadCardState(); })
+        .withFailureHandler((err) => { toast('പിശക്: ' + err.message); loadCardState(); })
+        .mobileSendCardCommand(PIN, requestId, choice);
+    }
+    function doLogin() {
+      PIN = document.getElementById('pin-input').value.trim();
+      document.getElementById('login-err').textContent = '';
+      if (!PIN) return;
+      refresh(true);
+    }
+    let refreshId=0;
+    function logout() {
+      refreshId++;DATA={projects:[],deliveries:[]};trashOpen=false;
+      if (cardPollTimer) { clearInterval(cardPollTimer); cardPollTimer = null; }
+      sessionStorage.removeItem('yuvi_last');
+      document.getElementById('pin-input').value='';
+      document.getElementById('last-view').textContent='';
+      PIN = ''; sessionStorage.removeItem('yuvi_cloud_pin');
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('bottom-nav').classList.add('hidden');
+      document.getElementById('logout-btn').classList.add('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
+    }
+    function refresh(fromLogin) {
+      const id=++refreshId, status=document.getElementById('last-view');
+      status.textContent='പുതുക്കുന്നു…';
+      if(fromLogin&&PIN===sessionStorage.getItem('yuvi_cloud_pin')){
+        try{const last=JSON.parse(sessionStorage.getItem('yuvi_last'));
+          if(last&&last.summary){
+            document.getElementById('login-box').classList.add('hidden');
+            status.innerHTML='<div class="card"><b>'+esc(last.summary)+'</b><p>പുതുക്കുന്നു…</p>'+last.plans.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
+          }}catch(e){}
+      }
+      google.script.run
+        .withSuccessHandler((res) => {
+          if(id!==refreshId)return;
+          status.textContent='';
+          try{sessionStorage.setItem('yuvi_last',JSON.stringify({summary:'അവസാനം '+new Date().toLocaleTimeString()+' · സജീവം '+res.activeCount+' · വൈകിയത് '+res.overdueCount,plans:res.projects.filter(p=>['planned','running'].includes(p.stage)).slice(0,10).map(p=>p.shoot_date+' · '+p.client_name)}))}catch(e){}
+          DATA = res;
+          sessionStorage.setItem('yuvi_cloud_pin', PIN);
+          document.getElementById('login-box').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          document.getElementById('bottom-nav').classList.remove('hidden');
+          document.getElementById('logout-btn').classList.remove('hidden');
+          document.getElementById('s-active').textContent = res.activeCount;
+          document.getElementById('s-overdue').textContent = res.overdueCount;
+          if (!document.getElementById('np-date').value) document.getElementById('np-date').value = res.today;
+          renderLists();
+          if (fromLogin) {
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            setTimeout(() => window.scrollTo(0, 0), 50);
+          }
+        })
+        .withFailureHandler((err) => {
+          if(id!==refreshId)return;status.textContent='പുതുക്കാനായില്ല';
+          if (fromLogin){logout();document.getElementById('login-err').textContent = err.message;}
+          else toast('പിശക്: ' + err.message);
+        })
+        .mobileGetState(PIN);
+    }
+let trashOpen=false;
+let listFilter='all';
+let delFilter='all';
+function openStatFilter(mode){
+  if(mode==='active'){
+    trashOpen=false;
+    listFilter='active';
+    switchTab('list');
+    renderLists();
+    updateStatHighlight();
+  }else if(mode==='overdue'){
+    delFilter='overdue';
+    switchTab('del');
+    renderLists();
+    updateStatHighlight();
+  }
+}
+function updateStatHighlight(){
+  const a=document.getElementById('stat-active-btn'),o=document.getElementById('stat-overdue-btn');
+  const inList=!document.getElementById('tab-list').classList.contains('hidden');
+  const inDel=!document.getElementById('tab-del').classList.contains('hidden');
+  if(a)a.classList.toggle('selected',inList&&listFilter==='active'&&!trashOpen);
+  if(o)o.classList.toggle('selected',inDel&&delFilter==='overdue');
+}
+function trashItem(p){return {id:p.project_id,client:p.client_id,version:Number(p.version||1)}}
+function toIstInput(iso){
+  if(!iso)return '';
+  const s=String(iso).trim();
+  if(/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(s)&&!s.endsWith('Z')&&!/[+-]\d\d:\d\d$/.test(s))return s.slice(0,16);
+  const d=new Date(s);
+  if(Number.isNaN(d.getTime()))return s.slice(0,16);
+  const ist=new Date(d.getTime()+330*60000);
+  return ist.toISOString().slice(0,16);
+}
+function fmtShortTime(iso){
+  const t=toIstInput(iso);
+  return t?t.slice(11,16):'';
+}
+function drawBoard(el,projects,send,library=false){
+  const bin=projects.filter(p=>p.stage==='trash');
+  let trash=library&&trashOpen;
+  const indexOf=new Map();
+  const all=projects.slice().sort((a,b)=>String(a.shoot_date).localeCompare(String(b.shoot_date)));
+  const fields=[['client_name','ക്ലയന്റ് പേര്'],['phone','ഫോൺ','tel'],['event_name','ചടങ്ങ്'],['shoot_date','തീയതി','date'],['location','സ്ഥലം'],['photographers','ഫോട്ടോഗ്രാഫർമാർ · Yuvi, Vishnu'],['card_ids','Studio Card IDs · optional'],['package_amount','പാക്കേജ് ₹','number'],['advance_amount','അഡ്വാൻസ് ₹','number'],['notes','കുറിപ്പുകൾ']];
+  const button=(a,i,title,style='')=>'<button type="button" class="btn sm '+style+'" data-op="'+a+'" data-index="'+i+'">'+title+'</button>';
+  let busy=false;
+  el.innerHTML='<div class="card"><div class="row"><input type="search" placeholder="തിരയുക · പേര്, ചടങ്ങ്, തീയതി" aria-label="Search projects">'+'</div>'+(library?'<button class="btn sm" type="button" data-op="toggle">Trash</button>':'')+'</div><div data-confirm></div><div data-results></div>';
+  const search=el.querySelector('input'),out=el.querySelector('[data-results]');
+  all.forEach((p,i)=>indexOf.set(p,i));
+  const toggle=el.querySelector('[data-op=toggle]');
+  const confirmBox=el.querySelector('[data-confirm]');
+  function render(){
+    confirmBox.innerHTML='';
+    if(toggle)toggle.textContent=trash?'← ലിസ്റ്റ്':'🗑️ Trash ('+bin.length+')';
+    const rows=all.filter(p=>{
+      if((p.stage==='trash')!==trash)return false;
+      if(library&&!trash&&listFilter==='active'&&['Closed','Trash'].includes(p.lifecycle_status))return false;
+      return [p.client_name,p.event_name,p.shoot_date,p.project_id,p.phone].join(' ').toLowerCase().includes(search.value.trim().toLowerCase());
+    });
+    const card=p=>{
+      const i=indexOf.get(p),planned=p.stage==='planned',hasShoot=Boolean(p.shoot_id);
+      const timeTag=hasShoot&&p.effective_start?(' · 🕒 '+fmtShortTime(p.effective_start)+(p.effective_end?' – '+fmtShortTime(p.effective_end):'')):'';
+      let buttons='';
+      if(trash) buttons=button('restore',i,'Restore','primary')+button('purge',i,'Delete Permanently','danger');
+      else if(planned) buttons=(library?'':button('start',i,'▶ Start Shoot','primary'))+button('edit',i,'Edit')+button('trash',i,'Delete','danger');
+      else if(!library&&p.stage==='running') buttons=button('finish',i,'Finish Shoot','danger')+(hasShoot?button('edit_time',i,'✏️ സമയം മാറ്റുക'):'');
+      else if(library&&hasShoot) buttons=button('edit_time',i,'✏️ സമയം മാറ്റുക');
+      return '<article class="card"><strong>'+esc(p.client_name)+' · '+esc(p.event_name)+'</strong><div class="muted">'+esc([p.shoot_date,p.location,p.photographers,p.card_ids].filter(Boolean).join(' · '))+esc(timeTag)+'</div>'+
+        (library?'<div class="muted">'+esc([p.project_id,p.lifecycle_status,p.import_status,p.backup_status,p.delivery_status,p.payment_status].filter(Boolean).join(' · '))+'</div>':'')+
+        '<div class="row">'+buttons+'</div><div data-form="'+i+'"></div></article>';
+    };
+    const group=(name,list)=>'<h3>'+name+' · '+list.length+'</h3>'+(list.map(card).join('')||'<p class="muted">ഇവിടെ പ്രോജക്ടുകളില്ല</p>');
+    const activeChip=library&&!trash&&listFilter==='active'?'<div class="row" style="margin-bottom:8px"><span class="badge">സജീവ പ്രോജക്റ്റുകൾ മാത്രം</span><button type="button" class="sm" data-op="show_all">എല്ലാം കാണുക</button></div>':'';
+    out.innerHTML=activeChip+(library?(trash&&bin.length&&!search.value.trim()?button('empty',0,'🗑️ Empty Trash ('+bin.length+')','danger'):'')+group(trash?'Trash':(listFilter==='active'?'സജീവ പ്രോജക്റ്റുകൾ':'Project List'),rows):group('Running Shoots',rows.filter(p=>p.stage==='running'))+group('Planned Shoots',rows.filter(p=>p.stage==='planned')));
+  }
+  search.oninput=render;
+  el.onclick=e=>{
+    const btn=e.target.closest('[data-op]');
+    if(!btn||busy)return;
+    const a=btn.dataset.op,i=Number(btn.dataset.index),p=all[i];
+    if(a==='toggle'){trashOpen=trash=!trash;search.value='';updateStatHighlight();render();return}
+    if(a==='show_all'){listFilter='all';updateStatHighlight();render();return}
+    if(trash&&(a==='empty'||a==='purge')){
+      const batch=a==='empty'?bin:[p];
+      if(!batch.length||batch.some(r=>!r||r.stage!=='trash'))return;
+      confirmBox.innerHTML='<section class="card" role="alert"><strong>'+batch.length+' പ്രോജക്റ്റ് സ്ഥിരമായി നീക്കണോ?</strong><p>'+batch.map(r=>esc(r.client_name+' · '+r.project_id)).join('<br>')+'</p><p>തിരിച്ചെടുക്കാനാവില്ല. ഫോട്ടോ, വീഡിയോ, ബാക്കപ്പ്, ക്ലയന്റ്, അക്കൗണ്ട്, ഡെലിവറി രേഖകൾ നിലനിൽക്കും.</p><button type="button" class="btn danger" data-confirm-delete>അതെ, നീക്കുക</button> <button type="button" class="btn" data-dismiss>Cancel</button><p data-error></p></section>';
+      confirmBox.querySelector('[data-dismiss]').onclick=()=>{if(!busy)confirmBox.innerHTML=''};
+      confirmBox.querySelector('[data-confirm-delete]').onclick=async ev=>{
+        if(busy)return;
+        busy=true;search.disabled=true;ev.currentTarget.disabled=true;
+        try{await send('purge',batch[0],{action:'purge',confirmed:true,items:batch.map(trashItem)});toast('Trash പുതുക്കി')}
+        catch(err){confirmBox.querySelector('[data-error]').textContent=err.message||String(err)}
+        finally{busy=false;search.disabled=false}
+      };
+      confirmBox.scrollIntoView({block:'nearest'});return
+    }
+    const slot=out.querySelector('[data-form="'+i+'"]');
+    if(!slot)return;
+    if(a==='cancel'){slot.innerHTML='';return}
+    if(a==='edit_time'){
+      const sVal=toIstInput(p.effective_start||p.registered_start);
+      const eVal=toIstInput(p.effective_end||p.registered_end);
+      slot.innerHTML='<form><p><strong>'+esc(p.client_name)+'</strong> · ഷൂട്ട് സമയം തിരുത്തുക (IST)</p>'+
+        '<p class="muted">സമയം മാറ്റിയാൽ Mac സിങ്ക് ചെയ്ത ശേഷം പുതിയ സമയം വെച്ച് വിട്ടുപോയ ഫോട്ടോകൾ കോപ്പി ചെയ്യാം.</p>'+
+        '<label>തുടങ്ങിയ സമയം (Start)<input type="datetime-local" name="start" required value="'+esc(sVal)+'"></label>'+
+        '<label>കഴിഞ്ഞ സമയം (End)<input type="datetime-local" name="end" '+(p.stage==='running'?'':'required ')+'value="'+esc(eVal)+'"></label>'+
+        '<label>കാരണം (Reason)<input type="text" name="reason" required placeholder="ഉദാ: ആദ്യത്തെ സമയം വിട്ടുപോയി"></label>'+
+        '<button type="submit" class="btn primary">പുതിയ സമയം സേവ് ചെയ്യുക</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
+      const form=slot.querySelector('form');
+      form.onsubmit=async ev=>{
+        ev.preventDefault();if(busy)return;busy=true;
+        const body=Object.fromEntries(new FormData(form));
+        const startIso=body.start?(body.start.length===16?body.start+':00+05:30':body.start):'';
+        const endIso=body.end?(body.end.length===16?body.end+':00+05:30':body.end):'';
+        form.querySelector('[type=submit]').disabled=true;
+        try{await send('edit_time',p,{shoot_id:p.shoot_id,start:startIso,end:endIso,reason:body.reason});toast('പുതിയ സമയം സേവ് ചെയ്തു');}
+        catch(err){form.querySelector('[role=alert]').textContent=err.message||String(err);form.querySelector('[type=submit]').disabled=false;}
+        finally{busy=false;}
+      };
+      slot.scrollIntoView({block:'nearest'});return
+    }
+    const edit=a==='edit',start=a==='start';
+    const labels={edit:'Save Changes',start:'Confirm Start',finish:'Confirm Finish',trash:'Move to Trash',restore:'Restore Project'};
+    const inputs=edit?fields:start?fields.slice(4,7):[];
+    const time=(!library&&(start||a==='finish')&&el.dataset.mac)?'<label>സമയം · IST (ഒഴിച്ചിട്ടാൽ ഇപ്പോൾ)<input type="datetime-local" name="timestamp"></label>':'';
+    slot.innerHTML='<form><p>'+esc(p.client_name)+' · '+(a==='trash'?'Trash-ലേക്ക് മാറ്റണോ? മീഡിയ മാറ്റില്ല.':labels[a])+'</p>'+inputs.map(([k,l,t])=>'<label>'+l+(k==='notes'?'<textarea name="notes">'+esc(p[k])+'</textarea>':'<input name="'+k+'" type="'+(t||'text')+'" '+(['client_name','event_name','shoot_date'].includes(k)?'required ':'')+(t==='number'?'min="0" step="0.01" ':'')+'value="'+esc(p[k]??'')+'">')+'</label>').join('')+time+'<button type="submit" class="btn primary">'+labels[a]+'</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
+    const form=slot.querySelector('form');
+    form.onsubmit=async ev=>{
+      ev.preventDefault();if(busy)return;busy=true;
+      const body=Object.fromEntries(new FormData(form));
+      if(body.timestamp)body.timestamp+=':00+05:30';
+      form.querySelector('[type=submit]').disabled=true;
+      try{await send(a,p,body);toast('സേവ് ചെയ്തു');}
+      catch(err){form.querySelector('[role=alert]').textContent=err.message||String(err);form.querySelector('[type=submit]').disabled=false;}
+      finally{busy=false;}
+    };
+    slot.scrollIntoView({block:'nearest'});
+  };
+  render();
+}
+
+    function manage(action,p,form){
+      sessionStorage.removeItem('yuvi_last');
+      if(action==='purge')return new Promise((resolve,reject)=>google.script.run
+        .withSuccessHandler(()=>{refresh();resolve()}).withFailureHandler(reject).mobileClearTrash(PIN,form));
+      return new Promise((resolve,reject)=>google.script.run
+        .withSuccessHandler(()=>{refresh();resolve()}).withFailureHandler(reject)
+        .mobileManage(PIN,action,p.project_id,p.version,form));
+    }
+    function renderLists() {
+      updateStatHighlight();
+      drawBoard(document.getElementById('tab-shoot'),DATA.projects,manage);
+      if(!document.getElementById('tab-list').classList.contains('hidden'))drawBoard(document.getElementById('project-list'),DATA.projects,manage,true);
+      if(document.getElementById('tab-del').classList.contains('hidden'))return;
+      const today=DATA.today||new Date().toISOString().slice(0,10);
+      const delItems=delFilter==='overdue'
+        ? DATA.deliveries.filter(d=>d.status!=='Delivered'&&String(d.current_due_date||'').slice(0,10)<today)
+        : DATA.deliveries;
+      const chip=delFilter==='overdue'
+        ? `<div class="row" style="margin-bottom:8px"><span class="badge danger">കഴിഞ്ഞുപോയ ഡെലിവറികൾ മാത്രം (${delItems.length})</span><button type="button" class="sm" onclick="delFilter='all';renderLists()">എല്ലാം കാണുക</button></div>`
+        : '';
+      document.getElementById('delivery-list').innerHTML = chip + (delItems.length
+        ? delItems.map(d => `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div class="row"><strong>${esc(d.client_name)} — ${esc(d.title)}</strong><span class="badge ${d.status === 'Delivered' ? '' : (String(d.current_due_date||'').slice(0,10)<today?'danger':'warn')}">${esc(d.status)}</span></div>
+            <div class="muted">തീയതി: ${esc(d.current_due_date)} (യഥാർത്ഥം: ${esc(d.original_promised_date)})</div>
+            ${d.status !== 'Delivered' ? `<div style="display:flex;gap:6px;margin-top:6px">
+              <button class="sm" onclick="markDel('${esc(d.deliverable_id)}')">✓ Delivered</button>
+              <button class="sm" onclick="reschedDel('${esc(d.deliverable_id)}')">📅 തീയതി മാറ്റുക</button>
+            </div>` : ''}
+          </div>`).join('')
+        : `<p class="muted">${delFilter==='overdue'?'കഴിഞ്ഞുപോയ ഡെലിവറികൾ ഒന്നുമില്ല ✓':'ഡെലിവറികൾ ഒന്നും ഇല്ല.'}</p>`);
+    }
+    function createProject() {
+      const form = {
+        client_name: document.getElementById('np-client').value,
+        phone: document.getElementById('np-phone').value,
+        event_name: document.getElementById('np-event').value,
+        event_type: document.getElementById('np-type').value,
+        shoot_date: document.getElementById('np-date').value,
+        photographers: document.getElementById('np-people').value,
+        card_ids: document.getElementById('np-cards').value,
+        location: document.getElementById('np-loc').value,
+        package_amount: document.getElementById('np-pkg').value,
+        advance_amount: document.getElementById('np-adv').value,
+        delivery_due_date: document.getElementById('np-due').value,
+        notes: document.getElementById('np-notes').value,
+      };
+      google.script.run
+        .withSuccessHandler((res) => { toast(res.message); document.querySelectorAll('#tab-new input,#tab-new textarea').forEach(el=>el.value=el.type==='number'?'0':''); refresh(); switchTab('shoot'); })
+        .withFailureHandler((err) => toast('പിശക്: ' + err.message))
+        .mobileCreateProject(PIN, form);
+    }
+    function markDel(did) {
+      google.script.run
+        .withSuccessHandler((res) => { toast(res.message); refresh(); })
+        .withFailureHandler((err) => toast('പിശക്: ' + err.message))
+        .mobileMarkDelivered(PIN, did);
+    }
+    function reschedDel(did) {
+      const nd = prompt('പുതിയ തീയതി നൽകുക (YYYY-MM-DD):');
+      if (!nd) return;
+      const reason = prompt('തീയതി മാറ്റാനുള്ള കാരണം:');
+      if (!reason) return;
+      const owner = prompt('വൈകിയത് ആരുടെ ഭാഗത്തുനിന്ന്? (studio അല്ലെങ്കിൽ client):', 'studio') || 'studio';
+      google.script.run
+        .withSuccessHandler((res) => { toast(res.message); refresh(); })
+        .withFailureHandler((err) => toast('പിശക്: ' + err.message))
+        .mobileRescheduleDelivery(PIN, did, nd, reason, owner);
+    }
+    if (PIN) refresh(true);
+  </script>
+</body>
+</html>

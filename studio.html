@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="YUVI Studio" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="apple-touch-icon" href="./studio-ios.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./studio-ios.png" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./studio-ios.png" />
+  <link rel="icon" type="image/png" href="./studio-ios.png" />
+  <link rel="manifest" href="./manifest-studio.json" />
+  <title>FRAMES BY YUVI — Studio</title>
+  <style>
+    :root { --bar-h: 44px; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans Malayalam", system-ui, sans-serif; }
+    body.dark-mode { background: #0f171a; }
+
+    #topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: env(safe-area-inset-top, 0px) 10px 0;
+      height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 20;
+      transition: background .18s, border-color .18s;
+    }
+    body.dark-mode #topbar {
+      background: #172328;
+      border-bottom-color: #2c434d;
+    }
+    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; flex-shrink: 1; }
+    .brand img { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; }
+    .brand span { font-size: 12px; font-weight: 800; letter-spacing: .3px; color: #581c2e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.dark-mode .brand span { color: #eef5f4; }
+
+    .switch { display: flex; align-items: center; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 10px; flex-shrink: 0; }
+    body.dark-mode .switch { background: #0f171a; }
+    .sw-btn {
+      border: 0; background: transparent; color: #475569;
+      font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans Malayalam", sans-serif;
+      padding: 7px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+      transition: background .15s, color .15s;
+    }
+    body.dark-mode .sw-btn { color: #9eb3b8; }
+    .sw-btn.active-enq { background: #581c2e; color: #ffffff; }
+    .sw-btn.active-fil { background: #6ce0be; color: #0f2e25; }
+
+    #btnSettings {
+      border: 1px solid #e2e8f0; background: #f8fafc; color: #334155;
+      width: 30px; height: 30px; border-radius: 8px; font-size: 14px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    body.dark-mode #btnSettings { border-color: #2c434d; background: #1d2d34; color: #eef5f4; }
+
+    .pane {
+      position: fixed;
+      top: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+      left: 0; right: 0; bottom: 0;
+      width: 100%;
+      height: calc(100% - var(--bar-h) - env(safe-area-inset-top, 0px));
+      border: 0;
+      display: none;
+      background: #f5f7fb;
+    }
+    .pane.files { background: #0f171a; }
+    .pane.active { display: block; }
+
+    #setup {
+      position: fixed; inset: 0; z-index: 50;
+      display: none; align-items: center; justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(155deg, #1b2842 0%, #2b1320 55%, #0e141c 100%);
+      overflow-y: auto;
+    }
+    #setup.open { display: flex; }
+    .card {
+      width: 100%; max-width: 400px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px; padding: 22px;
+      color: #f8fafc; backdrop-filter: blur(14px);
+    }
+    .card-head { text-align: center; margin-bottom: 16px; }
+    .card-head img { width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 10px; display: block; }
+    .card-head h1 { font-size: 18px; margin: 0 0 4px; }
+    .card-head p { font-size: 12.5px; line-height: 1.45; color: rgba(255,255,255,0.78); margin: 0; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #f8f1e1; margin: 12px 0 4px; }
+    input {
+      width: 100%; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(0,0,0,0.3); color: #fff; font-size: 13px;
+    }
+    .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+    .save-btn {
+      flex: 1; padding: 12px; border-radius: 12px; border: 0;
+      background: #e2b857; color: #1c1208; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .cancel-btn {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
+      background: transparent; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; display: none;
+    }
+    .note { font-size: 11px; color: rgba(255,255,255,0.68); margin-top: 12px; line-height: 1.45; text-align: center; }
+    .err { color: #fda4af; font-size: 12px; margin-top: 8px; min-height: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">
+      <img src="./studio-ios.png" alt="YUVI Studio" />
+      <span>YUVI Studio</span>
+    </div>
+    <div class="switch">
+      <button type="button" id="swEnq" class="sw-btn active-enq">Enquiry</button>
+      <button type="button" id="swFil" class="sw-btn">Files</button>
+    </div>
+    <button type="button" id="btnSettings" title="API Settings" aria-label="API Settings">⚙️</button>
+  </header>
+
+  <iframe id="paneEnq" class="pane active" allow="clipboard-read; clipboard-write" title="FRAMES BY YUVI Enquiry"></iframe>
+  <iframe id="paneFil" class="pane files" allow="clipboard-read; clipboard-write" title="FRAMES BY YUVI Files"></iframe>
+
+  <div id="setup">
+    <div class="card">
+      <div class="card-head">
+        <img src="./studio-ios.png" alt="YUVI Studio" />
+        <h1>FRAMES BY YUVI — Studio</h1>
+        <p>ആദ്യ തവണ മാത്രം: രണ്ട് Web App ലിങ്കുകൾ ഇവിടെ പേസ്റ്റ് ചെയ്യുക. (ലിങ്കുകൾ ഈ ഫോണിൽ/Mac-ൽ മാത്രം സേവ് ആകും — GitHub-ൽ സേവ് ആകില്ല.)</p>
+      </div>
+      <label for="enqIn">Enquiry Web App ലിങ്ക് (/exec)</label>
+      <input id="enqIn" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      <label for="filIn">Files (File Manager) Web App ലിങ്ക് (/exec)</label>
+      <input id="filIn" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      <div class="btn-row">
+        <button type="button" id="cancelSetup" class="cancel-btn">Cancel</button>
+        <button type="button" id="saveSetup" class="save-btn">സേവ് ചെയ്ത് തുറക്കുക</button>
+      </div>
+      <div id="err" class="err"></div>
+      <div class="note">₹0 / മാസം · Mac-ലും iPhone-ലും ഒരേ ആപ്പ് · ഭാവിയിലെ UI അപ്ഡേറ്റുകൾ Apps Script തൊടാതെ തനിയെ വരും.</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const K_ENQ = 'fby_launcher_enquiry_url_v1';
+      const K_FIL = 'fby_launcher_files_url_v1';
+      const K_TAB = 'fby_studio_active_tab_v1';
+      const valid = (u) => /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(String(u || '').trim());
+
+      const paneEnq = document.getElementById('paneEnq');
+      const paneFil = document.getElementById('paneFil');
+      const swEnq = document.getElementById('swEnq');
+      const swFil = document.getElementById('swFil');
+      const setup = document.getElementById('setup');
+      const enqIn = document.getElementById('enqIn');
+      const filIn = document.getElementById('filIn');
+      const err = document.getElementById('err');
+      const cancelBtn = document.getElementById('cancelSetup');
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+      let loadedEnq = false;
+      let loadedFil = false;
+
+      function getUrls() {
+        try {
+          return {
+            enq: (localStorage.getItem(K_ENQ) || '').trim(),
+            fil: (localStorage.getItem(K_FIL) || '').trim()
+          };
+        } catch (e) { return { enq: '', fil: '' }; }
+      }
+
+      function showTab(tab) {
+        const isFil = tab === 'files';
+        try { localStorage.setItem(K_TAB, isFil ? 'files' : 'enquiry'); } catch (e) {}
+        document.body.classList.toggle('dark-mode', isFil);
+        if (metaTheme) metaTheme.setAttribute('content', isFil ? '#172328' : '#ffffff');
+        swEnq.className = 'sw-btn' + (isFil ? '' : ' active-enq');
+        swFil.className = 'sw-btn' + (isFil ? ' active-fil' : '');
+        paneEnq.classList.toggle('active', !isFil);
+        paneFil.classList.toggle('active', isFil);
+
+        const urls = getUrls();
+        if (!isFil && !loadedEnq && valid(urls.enq)) {
+          paneEnq.src = './app-enquiry.html';
+          loadedEnq = true;
+        }
+        if (isFil && !loadedFil && valid(urls.fil)) {
+          paneFil.src = './app-files.html';
+          loadedFil = true;
+        }
+      }
+
+      function openSetup(canCancel) {
+        const urls = getUrls();
+        enqIn.value = urls.enq;
+        filIn.value = urls.fil;
+        err.textContent = '';
+        cancelBtn.style.display = canCancel ? 'block' : 'none';
+        setup.classList.add('open');
+      }
+
+      swEnq.addEventListener('click', () => {
+        if (!valid(getUrls().enq)) { openSetup(true); return; }
+        showTab('enquiry');
+      });
+      swFil.addEventListener('click', () => {
+        if (!valid(getUrls().fil)) { openSetup(true); return; }
+        showTab('files');
+      });
+      document.getElementById('btnSettings').addEventListener('click', () => openSetup(true));
+      cancelBtn.addEventListener('click', () => setup.classList.remove('open'));
+
+      document.getElementById('saveSetup').addEventListener('click', () => {
+        const e = enqIn.value.trim();
+        const f = filIn.value.trim();
+        if (e && !valid(e)) { err.textContent = 'Enquiry ലിങ്ക് ശരിയായ /exec ലിങ്ക് അല്ല.'; return; }
+        if (f && !valid(f)) { err.textContent = 'Files ലിങ്ക് ശരിയായ /exec ലിങ്ക് അല്ല.'; return; }
+        if (!e && !f) { err.textContent = 'കുറഞ്ഞത് ഒരു ലിങ്കെങ്കിലും നൽകുക.'; return; }
+        try {
+          if (e) localStorage.setItem(K_ENQ, e); else localStorage.removeItem(K_ENQ);
+          if (f) localStorage.setItem(K_FIL, f); else localStorage.removeItem(K_FIL);
+        } catch (ex) {}
+        setup.classList.remove('open');
+        loadedEnq = false; loadedFil = false;
+        paneEnq.src = 'about:blank'; paneFil.src = 'about:blank';
+        showTab(valid(e) ? 'enquiry' : 'files');
+      });
+
+      const urls = getUrls();
+      if (!valid(urls.enq) && !valid(urls.fil)) {
+        openSetup(false);
+      } else {
+        let last = 'enquiry';
+        try { last = localStorage.getItem(K_TAB) || 'enquiry'; } catch (e) {}
+        if (last === 'files' && !valid(urls.fil)) last = 'enquiry';
+        if (last === 'enquiry' && !valid(urls.enq)) last = 'files';
+        showTab(last);
+      }
+    })();
+  </script>
+</body>
+</html>
