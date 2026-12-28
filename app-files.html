@@ -132,7 +132,7 @@
         <button type="button" class="stat warn" id="stat-overdue-btn" onclick="openStatFilter('overdue')"><b id="s-overdue">0</b><span class="muted">കഴിഞ്ഞുപോയ ഡെലിവറികൾ ↗</span></button>
       </div>
 
-      <button class="sm" type="button" onclick="trashOpen=true;switchTab('list');renderLists()">🗑️ Trash</button>
+<div class="row" id="due-summary" aria-live="polite" style="margin:10px 0"></div><button class="sm" type="button" onclick="trashOpen=true;switchTab('list');renderLists()">🗑️ Trash</button>
       <!-- Tab: Shoot -->
       <section id="tab-shoot"></section>
       <!-- Tab: Card Control (Remote notifications & next-step approval) -->
@@ -290,7 +290,7 @@
     }
     let refreshId=0;
     function logout() {
-      refreshId++;DATA={projects:[],deliveries:[]};trashOpen=false;
+      document.getElementById('delivery-list').replaceChildren();refreshId++;DATA={projects:[],deliveries:[]};trashOpen=false;
       if (cardPollTimer) { clearInterval(cardPollTimer); cardPollTimer = null; }
       sessionStorage.removeItem('yuvi_last');
       document.getElementById('pin-input').value='';
@@ -315,7 +315,7 @@
         .withSuccessHandler((res) => {
           if(id!==refreshId)return;
           status.textContent='';
-          try{sessionStorage.setItem('yuvi_last',JSON.stringify({summary:'അവസാനം '+new Date().toLocaleTimeString()+' · സജീവം '+res.activeCount+' · വൈകിയത് '+res.overdueCount,plans:res.projects.filter(p=>['planned','running'].includes(p.stage)).slice(0,10).map(p=>p.shoot_date+' · '+p.client_name)}))}catch(e){}
+          try{sessionStorage.setItem('yuvi_last',JSON.stringify({summary:'അവസാനം '+new Date().toLocaleTimeString()+' · സജീവം '+res.activeCount+' · വൈകിയത് '+res.deliveries.filter(d=>classify(d,res.today).key==='overdue').length,plans:res.projects.filter(p=>['planned','running'].includes(p.stage)).slice(0,10).map(p=>p.shoot_date+' · '+p.client_name)}))}catch(e){}
           DATA = res;
           sessionStorage.setItem('yuvi_cloud_pin', PIN);
           document.getElementById('login-box').classList.add('hidden');
@@ -340,6 +340,75 @@
     }
 let trashOpen=false;
 let listFilter='all';
+const groups={overdue:'വൈകി',today:'ഇന്ന്',soon:'അടുത്ത 3 ദിവസം',later:'പിന്നീട്',missing:'തീയതി ഇല്ല',done:'നൽകി'};
+function day(s){
+ const v=String(s||'').trim().slice(0,10);
+ return /^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v)?v:'';
+}
+function pretty(v){return v?v.split('-').reverse().join('-'):'—'}
+function classify(d,today){
+ const due=day(d.current_due_date), actual=day(d.actual_delivery_date), original=day(d.original_promised_date);
+ const diff=(Date.parse(due)-Date.parse(today))/86400000;
+ const key=d.status==='Delivered'?'done':!Number.isFinite(diff)?'missing':diff<0?'overdue':diff===0?'today':diff<=3?'soon':'later';
+ const timing=v=>!actual||!v?'':actual<=v?'സമയത്ത്':'വൈകി';
+ const label=key==='done'?'നൽകി · '+(actual?pretty(actual):'ദിവസം രേഖപ്പെടുത്തിയിട്ടില്ല')+(timing(due)?' · '+timing(due):''):key==='overdue'?(-diff)+' ദിവസം വൈകി':key==='today'?'ഇന്ന് നൽകണം':key==='missing'?groups.missing:diff+' ദിവസം ബാക്കി';
+ return {d,key,label,due,original,actual,first:timing(original)};
+}
+function deliveryRows(){
+ return DATA.deliveries.map(d=>classify(d,DATA.today)).sort((a,b)=>Object.keys(groups).indexOf(a.key)-Object.keys(groups).indexOf(b.key)||a.due.localeCompare(b.due));
+}
+function deliveryFilter(k){delFilter=k;switchTab('del');renderLists()}
+function deliverySummary(){
+ const rows=deliveryRows();
+ const count=k=>rows.filter(x=>x.key===k).length;
+ document.getElementById('s-overdue').textContent=count('overdue');
+ document.getElementById('due-summary').innerHTML=['today','soon','missing','done'].map(k=>'<button class="sm" onclick="deliveryFilter(\''+k+'\')">'+groups[k]+' · '+count(k)+'</button>').join('');
+}
+function messageFor(x,stage){
+ const status=x.key==='done'?'നൽകിയതായി രേഖപ്പെടുത്തിയിട്ടുണ്ട്'+(x.actual?' ('+pretty(x.actual)+')':'')+'.':stage+(x.key==='overdue'?' നിശ്ചയിച്ച തീയതി കഴിഞ്ഞു. വൈകിയതിൽ ക്ഷമിക്കണം.':x.due?' നൽകാൻ നിശ്ചയിച്ച തീയതി '+pretty(x.due)+'.':'');
+ return 'നമസ്കാരം '+(x.d.client_name||'')+',\n'+(x.d.title||'ഡെലിവറി')+' സംബന്ധിച്ച വിവരം അറിയിക്കുകയാണ്. '+status+'\n— Frames by Yuvi';
+}
+function showDeliveries(){
+ const rows=deliveryRows(), list=document.getElementById('delivery-list');
+ list.innerHTML='<div class="row">'+Object.entries({all:'എല്ലാം',...groups}).map(([k,v])=>'<button class="sm '+(delFilter===k?'primary':'')+'" onclick="deliveryFilter(\''+k+'\')">'+v+' ('+rows.filter(x=>k==='all'||x.key===k).length+')</button>').join('')+'</div>';
+ const selected=rows.filter(x=>delFilter==='all'||x.key===delFilter);
+ if(!selected.length)list.insertAdjacentHTML('beforeend','<p>ഈ വിഭാഗത്തിൽ ഡെലിവറികളില്ല.</p>');
+ selected.forEach(x=>{
+ const {d,key,due,original}=x, done=key==='done';
+ const p=DATA.projects.find(p=>p.project_id===d.project_id)||{};
+ const a=document.createElement('article');
+ a.style.cssText='padding:16px 0;border-bottom:1px solid var(--border)';
+ a.innerHTML=`<strong>${esc(d.client_name)} · ${esc(d.title)}</strong>
+ <p><span class="badge ${key==='overdue'?'danger':done?'':'warn'}">${esc(x.label)}</span> ${esc(d.status)}</p>
+ <div>നൽകേണ്ട ദിവസം · ${pretty(due)}</div>
+ ${original&&original!==due?'<div class="muted">ആദ്യം പറഞ്ഞത് · '+pretty(original)+' '+(done?x.first:'')+'</div>':''}
+ <div class="muted">${esc([p.event_name,p.shoot_date,p.lifecycle_status].filter(Boolean).join(' · '))}</div>
+ <div class="row">${done?'':'<button class="sm delivered">✓ നൽകി</button><button class="sm revise">തീയതി മാറ്റുക</button>'}<button class="sm draft">ക്ലയന്റിന് വിവരം</button></div>
+ <div hidden class="editor"><p>നില പരിശോധിച്ച് സന്ദേശം തിരുത്താം. മാറ്റങ്ങൾ ഇവിടെ സേവ് ചെയ്യില്ല.</p>
+ ${done?'':'<label>ഇപ്പോഴത്തെ ഘട്ടം<select><option value="">തിരഞ്ഞെടുക്കുക</option><option>ഫോട്ടോ തിരഞ്ഞെടുപ്പ് നടക്കുന്നു.</option><option>ഫോട്ടോ എഡിറ്റിങ് നടക്കുന്നു.</option><option>കളർ ഗ്രേഡിങ് നടക്കുന്നു.</option><option>ആൽബം ഡിസൈൻ നടക്കുന്നു.</option><option>വീഡിയോ എഡിറ്റിങ് നടക്കുന്നു.</option><option>നൽകാൻ തയ്യാറാണ്.</option></select></label>'}
+ <textarea rows="6" aria-label="സന്ദേശം"></textarea><p class="muted"></p><button class="primary send">WhatsApp തുറക്കുക ↗</button></div>`;
+ const get=s=>a.querySelector(s);
+ if(!done){
+ get('.delivered').onclick=()=>{if(confirm(d.client_name+' · '+d.title+' നൽകി എന്ന് ഇന്നത്തെ തീയതിയിൽ രേഖപ്പെടുത്തണോ?'))markDel(d.deliverable_id)};
+ get('.revise').onclick=()=>reschedDel(d.deliverable_id);
+ }
+ get('.draft').onclick=()=>get('.editor').hidden=!get('.editor').hidden;
+ const box=get('textarea');
+ let last=done?messageFor(x,''):'';
+ box.value=last;
+ if(!done)get('select').onchange=e=>{
+ if(box.value!==last&&!confirm('തിരുത്തിയ സന്ദേശം മാറ്റണോ?')){e.target.value='';return}
+ box.value=last=e.target.value?messageFor(x,e.target.value):'';
+ };
+ const raw=String(p.phone||'').replace(/[ ()-]/g,'');
+ const phone=/^[6-9]\d{9}$/.test(raw)?'91'+raw:/^91[6-9]\d{9}$/.test(raw)?raw:/^\+[1-9]\d{7,14}$/.test(raw)?raw.slice(1):'';
+ get('.editor .muted').textContent=phone?'നമ്പർ ഉറപ്പാക്കുക · +'+phone:'നമ്പർ ലഭ്യമല്ല. സന്ദേശം പകർത്താം.';
+ get('.send').disabled=!phone;
+ get('.send').onclick=()=>{if(!box.value.trim())return alert('സന്ദേശം എഴുതുക');if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(box.value.trim()),'_blank','noopener,noreferrer')};
+ list.appendChild(a);
+ });
+}
+
 let delFilter='all';
 function openStatFilter(mode){
   if(mode==='active'){
@@ -488,27 +557,12 @@ function drawBoard(el,projects,send,library=false){
         .mobileManage(PIN,action,p.project_id,p.version,form));
     }
     function renderLists() {
+      deliverySummary();
       updateStatHighlight();
       drawBoard(document.getElementById('tab-shoot'),DATA.projects,manage);
       if(!document.getElementById('tab-list').classList.contains('hidden'))drawBoard(document.getElementById('project-list'),DATA.projects,manage,true);
       if(document.getElementById('tab-del').classList.contains('hidden'))return;
-      const today=DATA.today||new Date().toISOString().slice(0,10);
-      const delItems=delFilter==='overdue'
-        ? DATA.deliveries.filter(d=>d.status!=='Delivered'&&String(d.current_due_date||'').slice(0,10)<today)
-        : DATA.deliveries;
-      const chip=delFilter==='overdue'
-        ? `<div class="row" style="margin-bottom:8px"><span class="badge danger">കഴിഞ്ഞുപോയ ഡെലിവറികൾ മാത്രം (${delItems.length})</span><button type="button" class="sm" onclick="delFilter='all';renderLists()">എല്ലാം കാണുക</button></div>`
-        : '';
-      document.getElementById('delivery-list').innerHTML = chip + (delItems.length
-        ? delItems.map(d => `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
-            <div class="row"><strong>${esc(d.client_name)} — ${esc(d.title)}</strong><span class="badge ${d.status === 'Delivered' ? '' : (String(d.current_due_date||'').slice(0,10)<today?'danger':'warn')}">${esc(d.status)}</span></div>
-            <div class="muted">തീയതി: ${esc(d.current_due_date)} (യഥാർത്ഥം: ${esc(d.original_promised_date)})</div>
-            ${d.status !== 'Delivered' ? `<div style="display:flex;gap:6px;margin-top:6px">
-              <button class="sm" onclick="markDel('${esc(d.deliverable_id)}')">✓ Delivered</button>
-              <button class="sm" onclick="reschedDel('${esc(d.deliverable_id)}')">📅 തീയതി മാറ്റുക</button>
-            </div>` : ''}
-          </div>`).join('')
-        : `<p class="muted">${delFilter==='overdue'?'കഴിഞ്ഞുപോയ ഡെലിവറികൾ ഒന്നുമില്ല ✓':'ഡെലിവറികൾ ഒന്നും ഇല്ല.'}</p>`);
+      showDeliveries();
     }
     function createProject() {
       const form = {
