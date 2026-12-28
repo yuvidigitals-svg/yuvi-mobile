@@ -177,8 +177,9 @@
       }
       .no-print { display: none !important; }
     }
-  </style>
-</head>
+  .yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
+</style>
+<link rel="prefetch" href="./app-files.html" as="document"></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- CLEAN WHITE NATIVE-STYLE TOP BAR (Non-sticky: zero iPhone Apps Script clipping) -->
@@ -966,6 +967,94 @@
     };
   }
 
+function peerSchedule(id){if(id==='paneEnq')return window.studioSchedule();
+ try{return parent.document.getElementById(id)?.contentWindow.studioSchedule?.()||null}catch{return null}
+}
+function schedule(){
+ const en=peerSchedule('paneEnq'),fi=peerSchedule('paneFil');
+ const book=en?.rows||[], files=fi?.rows||[];
+ const rows=book.concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
+ const age=x=>x&&Date.now()-x.at<90000;
+ const warning=[!age(en)?'Enquiry തുറന്ന് പുതുക്കുക':'',!age(fi)?'Files തുറന്ന് പുതുക്കുക':''].filter(Boolean).join(' · ');
+ return {rows,warning};
+}
+function ymStep(ym,n){
+ const [y,m]=ym.split('-').map(Number),v=new Date(y,m-1+n,1);
+ return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')
+}
+function monthGrid(ym,selected,rows){
+ const [y,m]=ym.split('-').map(Number),start=new Date(y,m-1,1);
+ let html='<div class="yc-head"><button type="button" data-move="-1" aria-label="Previous month">‹</button><b>'+start.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</b><button type="button" data-move="1" aria-label="Next month">›</button></div><div class="yc-grid">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(start.getDay());
+ for(let i=1;i<=new Date(y,m,0).getDate();i++){
+  const d=ym+'-'+String(i).padStart(2,'0'),a=rows.filter(r=>r.date===d),n=a.filter(r=>!r.tentative).length;
+  html+='<button type="button" data-pick="'+d+'" aria-label="'+d+' · '+n+' bookings" aria-pressed="'+(d===selected)+'" class="'+(n>1?'many':n?'busy':a.length?'maybe':'')+'">'+i+'<span>'+(n>1?n:n?'●':a.length?'○':'')+'</span></button>';
+ }
+ return html+'</div><div class="yc-key">🟠 ബുക്കിങ് / ഷൂട്ട്　🔴 ഒന്നിലധികം　🔵 എൻക്വയറി</div>'
+}
+function dateReport(date,info){
+ const a=info.rows.filter(r=>r.date===date),n=a.filter(r=>!r.tentative).length;
+ return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'ഈ ദിവസം '+n+' ഷൂട്ട് / ബുക്കിങ് ഉണ്ട്':'ലഭ്യമായ വിവരങ്ങളിൽ ബുക്കിങ് കണ്ടില്ല')+'</b>':'ചടങ്ങിന്റെ തീയതി തിരഞ്ഞെടുക്കുക')+
+ a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'എൻക്വയറി':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'സമയം ലഭ്യമല്ല',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
+ (info.warning?'<p>⚠ '+esc(info.warning)+' · ലഭ്യത മുഴുവൻ ഉറപ്പായിട്ടില്ല.</p>':'')+'</div>'
+}
+let scheduleAt=0;
+function confirmedRows(s){
+ const byId=new Map(s.bookings.filter(b=>b.booking_status==='Confirmed').map(b=>[b.booking_id,b]));
+ const clients=new Map(s.clients.map(c=>[c.client_id,c.full_name]));
+ return s.events.filter(e=>byId.has(e.booking_id)).map(e=>{
+ const b=byId.get(e.booking_id);
+ return {source:'Booked',booking:e.booking_id,project:b.studio_project_id,date:e.event_date,name:clients.get(b.client_id),event:e.event_name,time:formatEventTimeRange_(e,b),place:e.venue_location,team:e.assigned_team}
+ })
+}
+window.studioSchedule=()=>{
+ if(!scheduleAt||!pinSessionToken_()||document.getElementById('yuviPinLockOverlay')?.classList.contains('hidden')===false)return null;
+ return {at:scheduleAt,rows:confirmedRows(state).concat(state.enquiries.filter(e=>!e.converted_booking_id&&!/lost|cancel|deleted|closed/i.test(e.status)).map(e=>({date:e.function_date,name:getClient(e.client_id).full_name,event:e.function_type,place:e.venue_location,tentative:true,id:e.enquiry_id})))}
+};
+function bindDates(form,skip){
+ const field=form.elements.event_date||form.elements.function_date;
+ const slot=document.createElement('div');slot.className='yc-wrap';
+ field.parentElement.after(slot);
+ let ym=(field.value||indiaMonth()).slice(0,7),expanded=false;
+ const paint=()=>{
+ const info=schedule();
+ if(!scheduleAt&&pinSessionToken_())info.rows.push(...confirmedRows(state));
+ info.rows=info.rows.filter(r=>!skip||!r.tentative||r.id!==skip);
+ slot.innerHTML='<button type="button" class="yc-open" data-month>📅 '+(expanded?'കലണ്ടർ അടയ്ക്കുക':'ബുക്കിങ് കലണ്ടർ നോക്കാം')+'</button>'+(expanded?monthGrid(ym,field.value,info.rows):'')+dateReport(field.value,info);
+ };
+ field.oninput=field.onchange=()=>{if(field.value)ym=field.value.slice(0,7);if(form.elements.conflict_override)form.elements.conflict_override.checked=false;paint()};
+ slot.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-month'))expanded=!expanded;
+ if(b.dataset.move)ym=ymStep(ym,+b.dataset.move);
+ if(b.dataset.pick){field.value=b.dataset.pick;expanded=false;field.dispatchEvent(new Event('change',{bubbles:true}));return}
+ paint()
+ };
+ const update=()=>{if(form.isConnected&&!document.getElementById('modalRoot').classList.contains('hidden'))paint();else window.removeEventListener('yuvi-files-change',update)};
+ window.addEventListener('yuvi-files-change',update);slot.addEventListener('schedule-update',paint);paint();return paint
+}
+function checkFreshDate(form,paint){
+ const submit=form.querySelector('[type=submit]'),date=form.elements.event_date.value;
+ if(form.dataset.checking)return;
+ form.dataset.checking='1';if(submit)submit.disabled=true;
+ const before=submit?.textContent;
+ if(submit)submit.textContent='തീയതി പരിശോധിക്കുന്നു…';
+ let finished=false;
+ const timeout=setTimeout(()=>{if(!finished)failed()},20000);
+ const restore=()=>{finished=true;clearTimeout(timeout);delete form.dataset.checking;if(submit){submit.disabled=false;submit.textContent=before}};
+ 
+ const failed=()=>{if(finished)return;restore();toast('ബുക്കിങ് പരിശോധിക്കാനായില്ല. പുതുക്കിയ ശേഷം വീണ്ടും ശ്രമിക്കുക.')};
+ google.script.run.withSuccessHandler(res=>{
+ if(finished)return;
+ if(!form.isConnected||date!==form.elements.event_date.value){restore();return}
+ if(!res?.ok||!res.state||!Array.isArray(res.state.events)){failed();return}
+ const current=JSON.stringify(confirmedRows(state).filter(r=>r.date===date));
+ const latest=JSON.stringify(confirmedRows(res.state).filter(r=>r.date===date));
+ restore();
+ if(latest!==current){alert('ഈ തീയതിയിലെ ബുക്കിങ് മാറി. ഫോം അടച്ച് പുതുക്കിയ ശേഷം വീണ്ടും പരിശോധിക്കുക.');return}
+ paint();form.dataset.reviewed='yes';try{form.requestSubmit()}finally{delete form.dataset.reviewed}
+ }).withFailureHandler(failed).getLiveAppState(pinSessionToken_())
+}
+
   let state = loadState();
   let currentTab = 'dashboard';
   let enquiryStatusFilter = 'ALL';
@@ -1067,7 +1156,7 @@ function yuviDates_(e){
             if (!res.packagesFromSheet) {
               res.state.packages = upgradePackagesIfLegacy_(res.state.packages);
             }
-            state = res.state;
+            state = res.state;scheduleAt=Date.now();
             saveState(true);
             render();
             if (showMsg) toast('Synced latest data ✓');
@@ -2027,7 +2116,7 @@ function yuviDates_(e){
       </form>
     `);
     const enqFrm = document.getElementById('frmEnquiry');
-    const enqPicker = wirePackagePicker(enqFrm, { amountField: 'expected_amount', fnField: 'function_type' });
+    bindDates(enqFrm);const enqPicker = wirePackagePicker(enqFrm, { amountField: 'expected_amount', fnField: 'function_type' });
     enqFrm.function_type.addEventListener('change', () => {
       const m = matchCategoryForFunction(enqFrm.function_type.value);
       if (m && enqPicker) enqPicker.setCategory(m, false);
@@ -2103,7 +2192,7 @@ function yuviDates_(e){
         </div>
       </form>
     `);
-    const editFrm = document.getElementById('frmEditEnquiry');
+    const editFrm = document.getElementById('frmEditEnquiry');bindDates(editFrm,enqId);
     const editPicker = wirePackagePicker(editFrm, {
       amountField: 'expected_amount',
       fnField: 'function_type',
@@ -2273,13 +2362,13 @@ function yuviDates_(e){
           <div><label class="font-semibold block mb-1">Venue / Location</label><input name="venue_location" value="${esc(enq?.venue_location || '')}" class="w-full border rounded-lg px-2.5 py-2" /></div>
         </div>
         <label class="flex items-center gap-2 text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-200">
-          <input type="checkbox" name="conflict_override" /> Authorize multi-team overlap if date already booked
+          <input type="checkbox" name="conflict_override" /> ഈ ദിവസം മറ്റൊരു ടീം ലഭ്യമാണെന്ന് പരിശോധിച്ചു. അധിക ബുക്കിങ് അനുവദിക്കുക
         </label>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Confirm Booking (Advance Optional)</button>
       </form>
     `);
     const frmBkg = document.getElementById('frmBooking');
-    const bkgPicker = wirePackagePicker(frmBkg, { amountField: 'total_amount', fnField: 'event_name', preselectPkgId: defaultPkg ? defaultPkg.package_id : '' });
+    const paintDates=bindDates(frmBkg,prefillEnqId);const bkgPicker = wirePackagePicker(frmBkg, { amountField: 'total_amount', fnField: 'event_name', preselectPkgId: defaultPkg ? defaultPkg.package_id : '' });
     wireWhatsAppPaste_(frmBkg, {
       onFunctionDetected: (fnType) => {
         const matched = matchCategoryForFunction(fnType);
@@ -2291,11 +2380,12 @@ function yuviDates_(e){
       ev.preventDefault();
       const fd = new FormData(ev.target);
       const eventDate = fd.get('event_date');
-      const hasConflict = state.events.some(e => e.event_date === eventDate);
+      const hasConflict = confirmedRows(state).some(e=>e.date===eventDate)||schedule().rows.some(e=>!e.tentative&&e.date===eventDate);
       if (hasConflict && !fd.get('conflict_override')) {
-        toast(`Conflict on ${eventDate}! Check the multi-team override box to authorize.`);
+        toast(`ഈ തീയതിയിൽ നേരത്തേ ബുക്കിങ് ഉണ്ട്. മറ്റൊരു ടീം ലഭ്യമാണെന്ന് ഉറപ്പാക്കുക.`);
         return;
       }
+      if(IS_APPS_SCRIPT&&!frmBkg.dataset.reviewed){checkFreshDate(frmBkg,paintDates);return}
       const norm = normalizePhone(fd.get('phone_raw'));
       let c = state.clients.find(x => x.phone_normalized === norm);
       if (!c) {
@@ -2969,6 +3059,7 @@ function yuviDates_(e){
   }
 
   function bindViewEvents() {
+    if(document.querySelector('#modalRoot form .yc-wrap'))document.querySelector('#modalRoot form .yc-wrap').dispatchEvent(new Event('schedule-update'));
     document.querySelectorAll('[data-book-mode]').forEach(el=>el.onclick=()=>{
       currentTab='bookings';bookingMode=el.dataset.bookMode;
       if(bookingMode==='today')focusShoot(indiaMonth());
@@ -3337,7 +3428,7 @@ function yuviDates_(e){
     try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (e) {}
     hidePinOverlay_();
     render();
-    if (IS_APPS_SCRIPT && !_syncStarted) {
+    if(IS_APPS_SCRIPT&&_syncStarted)pullFromCloud(false);if (IS_APPS_SCRIPT && !_syncStarted) {
       _syncStarted = true;
       pullFromCloud(false);
       setInterval(() => {
@@ -3356,7 +3447,7 @@ function yuviDates_(e){
     return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  function openPinOverlay_(reason) {
+  function openPinOverlay_(reason) {scheduleAt=0;
     const el = ensurePinOverlayEl_();
     _pinDigits = '';
     _pinTempFirst = '';

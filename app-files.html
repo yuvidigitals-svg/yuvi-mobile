@@ -25,6 +25,7 @@
           const payload = { op: OP, fn: String(prop), args: args };
           if (OP === "mobileApiV1" && args.length) payload.token = String(args[0] || "");
           fetch(url, {
+            ...(String(prop)==='mobileGetState'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(30000)}:{}),
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload),
@@ -62,7 +63,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>YUVI Files · frames by yuvi</title>
   <meta name="apple-mobile-web-app-title" content="YUVI Files">
-  <style>
+  <link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com"><style>
 /* yuvi-brand-v1 */
 @font-face { font-family: "Yuvi Sans"; font-weight: 400 900; font-style: normal; font-display: swap; src: url("data:font/woff2;base64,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") format("woff2"); }
     :root { --bg:#0f171a; --panel:#172328; --card:#1d2d34; --border:#2c434d; --text:#eef5f4; --muted:#9eb3b8; --accent:#6ce0be; --dark:#0f2e25; --warn:#f5b95b; --danger:#f06d6d; color-scheme: dark; }
@@ -101,7 +102,9 @@
     nav.bottom button.active { color:var(--accent); background:var(--card); }
     #msg { position:fixed; bottom:74px; left:50%; transform:translateX(-50%); background:var(--accent); color:var(--dark); padding:9px 16px; border-radius:99px; font-weight:700; font-size:13px; z-index:30; }
     .err { color:var(--danger); font-size:13px; margin-top:8px; }
-  .row{flex-wrap:wrap}.row button{width:auto;min-height:42px}article form{padding:12px 0}article button{margin-top:8px}article{overflow-wrap:anywhere} [role=alert]{color:#ffaaa2}</style>
+  .row{flex-wrap:wrap}.row button{width:auto;min-height:42px}article form{padding:12px 0}article button{margin-top:8px}article{overflow-wrap:anywhere} [role=alert]{color:#ffaaa2}.yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
+main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:center;padding:24px}#pin-input{letter-spacing:6px;text-align:center;font-size:22px!important}#meter{margin:12px;color:var(--accent)}#mode{margin-top:12px}nav.bottom{grid-template-columns:repeat(6,minmax(0,1fr))}nav.bottom button{font-size:10px;padding:7px 0}#tab-home{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.2fr);gap:16px;align-items:start}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#filters [aria-pressed=true]{color:var(--dark);background:var(--accent)}.work summary{cursor:pointer;overflow-wrap:anywhere}.work[open]{border-color:var(--accent)}.work .badge{margin-top:8px}.step{display:flex;justify-content:space-between;gap:5px;border-top:1px solid var(--border);padding:10px 0;font-size:13px}.yes{color:var(--accent)}summary{padding:4px 0}.work[open] summary{margin-bottom:12px}#due-summary{justify-content:flex-start}#due-summary button{min-height:36px}#tab-home h3{margin:4px 0}#login-box button{white-space:normal}@media(max-width:750px){#tab-home{display:block}.stats{margin:4px 0}#due-summary{gap:4px}#due-summary button{padding:6px}.stat{padding:5px}.stat b{font-size:21px}}
+</style>
 </head>
 <body>
   <header>
@@ -115,26 +118,22 @@
   <main>
     <!-- Login -->
     <div id="login-box" class="card">
-      <h3>PIN നൽകി പ്രവേശിക്കുക</h3>
-      <p class="muted">Mac ഓഫ് ആയിരുന്നാലും 4G/5G-യിൽ എവിടെ നിന്നും ഉപയോഗിക്കാം. (Script Properties-ലെ <code>YUVI_SYNC_TOKEN</code> നൽകുക.)</p>
-      <label>PIN / പാസ്‌വേഡ്
-        <input id="pin-input" type="password" inputmode="text" placeholder="നിങ്ങളുടെ PIN">
-      </label>
-      <button class="primary" onclick="doLogin()">തുറക്കുക</button>
+<h3>Files · PIN</h3><label>ആറ് അക്കങ്ങൾ നൽകുക<input id="pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><div id="meter" role="status"></div><button id="unlock" class="primary" onclick="doLogin()">തുറക്കുക</button><button class="sm" id="mode">പാസ്‌വേഡ് ഉപയോഗിക്കുക</button>
       <div id="login-err" class="err"></div>
     </div>
 
     <!-- App -->
     <div id="last-view" class="muted" role="status"></div>
     <div id="app" class="hidden">
-      <div class="stats">
+      <div id="summaries"><div class="stats">
         <button type="button" class="stat" id="stat-active-btn" onclick="openStatFilter('active')"><b id="s-active">0</b><span class="muted">സജീവ പ്രോജക്റ്റുകൾ ↗</span></button>
         <button type="button" class="stat warn" id="stat-overdue-btn" onclick="openStatFilter('overdue')"><b id="s-overdue">0</b><span class="muted">കഴിഞ്ഞുപോയ ഡെലിവറികൾ ↗</span></button>
       </div>
 
 <div class="row" id="due-summary" aria-live="polite" style="margin:10px 0"></div><button class="sm" type="button" onclick="trashOpen=true;switchTab('list');renderLists()">🗑️ Trash</button>
-      <!-- Tab: Shoot -->
-      <section id="tab-shoot"></section>
+      </div><section id="tab-home"><div class="card"><div class="row"><h3>ഷൂട്ട് കലണ്ടർ</h3><button id="todayJob" class="sm">ഇന്ന്</button><button class="sm" onclick="refresh()">പുതുക്കുക</button></div><small id="homeStamp" class="muted"></small><div id="month"></div></div>
+<div><h3>എന്റെ വർക്കുകൾ</h3><input id="findJob" type="search" placeholder="പേര്, ചടങ്ങ്, തീയതി തിരയുക"><div id="filters"></div><div id="jobs"></div></div></section>
+      <section id="tab-shoot" class="hidden"></section>
       <!-- Tab: Card Control (Remote notifications & next-step approval) -->
       <section id="tab-card" class="hidden">
         <div class="card">
@@ -192,7 +191,7 @@
   </main>
 
   <nav id="bottom-nav" class="bottom hidden">
-    <button class="active" data-t="shoot" onclick="switchTab('shoot')">▶️<br>ഷൂട്ട്</button>
+    <button class="active" data-t="home" onclick="switchTab('home')">⌂<br>ഹോം</button><button data-t="shoot"  onclick="switchTab('shoot')">▶️<br>ഷൂട്ട്</button>
     <button data-t="card" onclick="switchTab('card');loadCardState()">📡<br>കാർഡ്</button>
     <button data-t="new" onclick="switchTab('new')">➕<br>പുതിയത്</button>
     <button data-t="list" onclick="trashOpen=false;listFilter='all';switchTab('list');renderLists()">📁<br>ലിസ്റ്റ്</button>
@@ -215,9 +214,12 @@
     }
     let cardPollTimer = null;
     function switchTab(t) {
-      ['shoot','card','new','list','del'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
+      ['home','shoot','card','new','list','del'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
       document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
       if (cardPollTimer) { clearInterval(cardPollTimer); cardPollTimer = null; }
+      by('summaries').classList.toggle('hidden',t!=='home');
+      if(t==='home'&&filesAt)displayHome();
+      if(t==='shoot'&&filesAt)drawBoard(by('tab-shoot'),DATA.projects,manage);
       if (t === 'card' && PIN) {
         cardPollTimer = setInterval(() => { if (!document.hidden && !document.getElementById('tab-card').classList.contains('hidden')) loadCardState(); }, 8000);
       }
@@ -282,14 +284,104 @@
         .withFailureHandler((err) => { toast('പിശക്: ' + err.message); loadCardState(); })
         .mobileSendCardCommand(PIN, requestId, choice);
     }
-    function doLogin() {
-      PIN = document.getElementById('pin-input').value.trim();
-      document.getElementById('login-err').textContent = '';
-      if (!PIN) return;
-      refresh(true);
-    }
+function peerSchedule(id){if(id==='paneFil')return window.studioSchedule();
+ try{return parent.document.getElementById(id)?.contentWindow.studioSchedule?.()||null}catch{return null}
+}
+function schedule(){
+ const en=peerSchedule('paneEnq'),fi=peerSchedule('paneFil');
+ const book=en?.rows||[], files=fi?.rows||[];
+ const rows=book.concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
+ const age=x=>x&&Date.now()-x.at<90000;
+ const warning=[!age(en)?'Enquiry തുറന്ന് പുതുക്കുക':'',!age(fi)?'Files തുറന്ന് പുതുക്കുക':''].filter(Boolean).join(' · ');
+ return {rows,warning};
+}
+function ymStep(ym,n){
+ const [y,m]=ym.split('-').map(Number),v=new Date(y,m-1+n,1);
+ return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')
+}
+function monthGrid(ym,selected,rows){
+ const [y,m]=ym.split('-').map(Number),start=new Date(y,m-1,1);
+ let html='<div class="yc-head"><button type="button" data-move="-1" aria-label="Previous month">‹</button><b>'+start.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</b><button type="button" data-move="1" aria-label="Next month">›</button></div><div class="yc-grid">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(start.getDay());
+ for(let i=1;i<=new Date(y,m,0).getDate();i++){
+  const d=ym+'-'+String(i).padStart(2,'0'),a=rows.filter(r=>r.date===d),n=a.filter(r=>!r.tentative).length;
+  html+='<button type="button" data-pick="'+d+'" aria-label="'+d+' · '+n+' bookings" aria-pressed="'+(d===selected)+'" class="'+(n>1?'many':n?'busy':a.length?'maybe':'')+'">'+i+'<span>'+(n>1?n:n?'●':a.length?'○':'')+'</span></button>';
+ }
+ return html+'</div><div class="yc-key">🟠 ബുക്കിങ് / ഷൂട്ട്　🔴 ഒന്നിലധികം　🔵 എൻക്വയറി</div>'
+}
+function dateReport(date,info){
+ const a=info.rows.filter(r=>r.date===date),n=a.filter(r=>!r.tentative).length;
+ return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'ഈ ദിവസം '+n+' ഷൂട്ട് / ബുക്കിങ് ഉണ്ട്':'ലഭ്യമായ വിവരങ്ങളിൽ ബുക്കിങ് കണ്ടില്ല')+'</b>':'ചടങ്ങിന്റെ തീയതി തിരഞ്ഞെടുക്കുക')+
+ a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'എൻക്വയറി':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'സമയം ലഭ്യമല്ല',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
+ (info.warning?'<p>⚠ '+esc(info.warning)+' · ലഭ്യത മുഴുവൻ ഉറപ്പായിട്ടില്ല.</p>':'')+'</div>'
+}
+const by=id=>document.getElementById(id),pinBox=by('pin-input');
+let logging=false,filesAt=0,chosenDate='',shownMonth='',filterHome='active',lastInfo='';
+function meter(){
+ const n=pinBox.value.length;
+ by('meter').textContent=pinBox.inputMode==='numeric'?('● '.repeat(n)+'○ '.repeat(6-n)+'　'+n+' / 6'):'പാസ്‌വേഡ് നൽകിയ ശേഷം തുറക്കുക';
+}
+function pending(v){logging=v;pinBox.disabled=v;by('unlock').disabled=v;by('unlock').textContent=v?'പരിശോധിക്കുന്നു…':'തുറക്കുക'}
+function doLogin(){
+ if(logging)return;
+ if(pinBox.inputMode==='numeric'&&!/^\d{6}$/.test(pinBox.value)){by('login-err').textContent='6 അക്കങ്ങൾ വേണം';return}
+ PIN=pinBox.value.trim();if(!PIN)return;
+ by('login-err').textContent='';pending(true);refresh(true)
+}
+pinBox.oninput=()=>{if(pinBox.inputMode==='numeric')pinBox.value=pinBox.value.replace(/\D/g,'').slice(0,6);meter();if(pinBox.inputMode==='numeric'&&pinBox.value.length===6)doLogin()};
+pinBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
+by('mode').onclick=()=>{if(logging)return;const numeric=pinBox.inputMode!=='numeric';pinBox.inputMode=numeric?'numeric':'text';pinBox.maxLength=numeric?6:256;pinBox.value='';by('mode').textContent=numeric?'പാസ്‌വേഡ് ഉപയോഗിക്കുക':'ആറ് അക്ക PIN';meter();pinBox.focus()};meter();
+function usable(p){return p.stage!=='trash'&&!['Purged','Trash','Cancelled','Canceled'].includes(p.lifecycle_status)}
+window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({date:day(p.shoot_date),project:p.project_id,booking:String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1],source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:p.registered_start?fmtShortTime(p.registered_start):''}))}:null;
+function projectSteps(p){
+ const copy=p.import_status==='Import Verified',safe=p.backup_status==='Backup Verified',shot=!!p.registered_end||p.lifecycle_status==='Shoot Finished';
+ const items=DATA.deliveries.filter(d=>d.project_id===p.project_id).map(d=>classify(d,DATA.today));
+ const late=items.some(x=>x.key==='overdue'),done=items.length?items.every(x=>x.key==='done'):p.delivery_status==='Delivered';
+ const next=p.lifecycle_status==='Closed'?'അടച്ച വർക്ക്':p.stage==='running'?'ഷൂട്ട് നടക്കുന്നു':p.stage==='planned'?'ഷൂട്ട് നിശ്ചയിച്ചു':!copy?'കോപ്പി പരിശോധിക്കുക':!safe?'ബാക്കപ്പ് പരിശോധിക്കുക':done?'ഡെലിവറി കഴിഞ്ഞു':'എഡിറ്റിങ് നില പരിശോധിക്കുക';
+ const rows=[['ഷൂട്ട്',shot?'കഴിഞ്ഞു':p.stage==='running'?'നടക്കുന്നു':p.stage==='planned'?'നിശ്ചയിച്ചു':'രേഖയില്ല',shot],['ഫയൽ കോപ്പി',copy?'പരിശോധിച്ചു':p.import_status==='Import Pending'?'സ്ഥിരീകരിച്ചിട്ടില്ല':p.import_status||'വിവരം ലഭ്യമല്ല',copy],['ബാക്കപ്പ്',safe?'പരിശോധിച്ചു':p.backup_status==='Backup Pending'?'സ്ഥിരീകരിച്ചിട്ടില്ല':p.backup_status||'വിവരം ലഭ്യമല്ല',safe],['സോർട്ടിങ്','വിവരം ലഭ്യമല്ല'],['സെലക്ഷൻ','വിവരം ലഭ്യമല്ല'],['കളർ ഗ്രേഡിങ്','വിവരം ലഭ്യമല്ല'],['ഡെലിവറി',done?'നൽകി':late?'വൈകി':items.length?'ബാക്കി':'രേഖ പരിശോധിക്കുക',done]];
+ return {copy,safe,late,next,items,rows}
+}
+function displayHome(){
+ const info=schedule();lastInfo=JSON.stringify(info);
+ if(!chosenDate)chosenDate=DATA.today;
+ if(!shownMonth)shownMonth=chosenDate.slice(0,7);
+ by('month').innerHTML=monthGrid(shownMonth,chosenDate,info.rows)+(chosenDate.startsWith(shownMonth)?dateReport(chosenDate,info):'');
+ by('homeStamp').textContent='Files · '+new Date(filesAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+ displayJobs()
+}
+function displayJobs(){
+ const q=by('findJob').value.trim().toLowerCase();
+ const all=DATA.projects.filter(usable).map(p=>({p,...projectSteps(p)}));
+ const groups={active:['സജീവം',x=>x.p.lifecycle_status!=='Closed'],late:['വൈകി',x=>x.late],copy:['കോപ്പി പരിശോധിച്ചു',x=>x.copy],safe:['ബാക്കപ്പ് പരിശോധിച്ചു',x=>x.safe],day:[pretty(chosenDate),x=>day(x.p.shoot_date)===chosenDate],all:['എല്ലാം',()=>true]};
+ by('filters').innerHTML=Object.entries(groups).map(([k,[name,test]])=>'<button class="sm" data-group="'+k+'" aria-pressed="'+(filterHome===k)+'">'+name+' · '+all.filter(test).length+'</button>').join('');
+ by('jobs').innerHTML=all.filter(x=>groups[filterHome][1](x)&&[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
+ '<details class="card work"><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">ഡെലിവറി വൈകി</span>':'')+'</summary>'+
+ rows.map(([n,s,ok])=>'<div class="step"><span>'+n+'</span><span class="'+(ok?'yes':'muted')+'">'+(ok?'✓ ':'')+esc(s)+'</span></div>').join('')+
+ items.map(x=>'<p>'+esc(x.d.title)+' · '+pretty(x.due)+' · '+esc(x.label)+'</p>').join('')+
+ '<p class="muted">ഷീറ്റിൽ ലഭ്യമായ വിവരങ്ങൾ മാത്രം. രേഖയില്ലാത്ത ജോലിയുടെ നില ടീമിനോട് പരിശോധിക്കുക.</p></details>').join('')||'<p class="muted">ഈ വിഭാഗത്തിൽ Files വർക്കുകളില്ല.</p>'
+}
+by('findJob').oninput=displayJobs;
+by('tab-home').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.group){filterHome=b.dataset.group;by('findJob').value='';displayJobs();return}
+ if(b.dataset.move){shownMonth=ymStep(shownMonth,+b.dataset.move);if(filterHome==='day')filterHome='active'}
+ else if(b.dataset.pick||b.id==='todayJob'){chosenDate=b.dataset.pick||DATA.today;shownMonth=chosenDate.slice(0,7);filterHome='day';by('findJob').value=''}
+ else return;
+ displayHome()
+};
+function notifyEnquiry(){
+ try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
+}
+function resetHome(){
+ filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
+ for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
+ pending(false);pinBox.value='';meter();switchTab('home')
+}
+setInterval(()=>{if(filesAt&&!document.hidden&&!by('tab-home').classList.contains('hidden')&&window.frameElement?.classList.contains('active')){
+ const info=schedule();if(lastInfo!==JSON.stringify(info)){lastInfo=JSON.stringify(info);by('month').innerHTML=monthGrid(shownMonth,chosenDate,info.rows)+(chosenDate.startsWith(shownMonth)?dateReport(chosenDate,info):'')}
+}},3000);
+
     let refreshId=0;
-    function logout() {
+    function logout() {resetHome();by('card-history').replaceChildren();
       document.getElementById('delivery-list').replaceChildren();refreshId++;DATA={projects:[],deliveries:[]};trashOpen=false;
       if (cardPollTimer) { clearInterval(cardPollTimer); cardPollTimer = null; }
       sessionStorage.removeItem('yuvi_last');
@@ -304,19 +396,13 @@
     function refresh(fromLogin) {
       const id=++refreshId, status=document.getElementById('last-view');
       status.textContent='പുതുക്കുന്നു…';
-      if(fromLogin&&PIN===sessionStorage.getItem('yuvi_cloud_pin')){
-        try{const last=JSON.parse(sessionStorage.getItem('yuvi_last'));
-          if(last&&last.summary){
-            document.getElementById('login-box').classList.add('hidden');
-            status.innerHTML='<div class="card"><b>'+esc(last.summary)+'</b><p>പുതുക്കുന്നു…</p>'+last.plans.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>';
-          }}catch(e){}
-      }
+      if(fromLogin){pending(true);status.textContent='PIN പരിശോധിക്കുന്നു…'}
       google.script.run
         .withSuccessHandler((res) => {
           if(id!==refreshId)return;
           status.textContent='';
-          try{sessionStorage.setItem('yuvi_last',JSON.stringify({summary:'അവസാനം '+new Date().toLocaleTimeString()+' · സജീവം '+res.activeCount+' · വൈകിയത് '+res.deliveries.filter(d=>classify(d,res.today).key==='overdue').length,plans:res.projects.filter(p=>['planned','running'].includes(p.stage)).slice(0,10).map(p=>p.shoot_date+' · '+p.client_name)}))}catch(e){}
-          DATA = res;
+          pending(false);pinBox.value='';meter();filesAt=Date.now();sessionStorage.removeItem('yuvi_last');
+          DATA = res;notifyEnquiry();
           sessionStorage.setItem('yuvi_cloud_pin', PIN);
           document.getElementById('login-box').classList.add('hidden');
           document.getElementById('app').classList.remove('hidden');
@@ -333,7 +419,7 @@
         })
         .withFailureHandler((err) => {
           if(id!==refreshId)return;status.textContent='പുതുക്കാനായില്ല';
-          if (fromLogin){logout();document.getElementById('login-err').textContent = err.message;}
+          if (fromLogin){logout();pinBox.focus();document.getElementById('login-err').textContent = err.message;}
           else toast('പിശക്: ' + err.message);
         })
         .mobileGetState(PIN);
@@ -559,7 +645,7 @@ function drawBoard(el,projects,send,library=false){
     function renderLists() {
       deliverySummary();
       updateStatHighlight();
-      drawBoard(document.getElementById('tab-shoot'),DATA.projects,manage);
+      if(!by('tab-home').classList.contains('hidden'))displayHome();if(!by('tab-shoot').classList.contains('hidden'))drawBoard(by('tab-shoot'),DATA.projects,manage);
       if(!document.getElementById('tab-list').classList.contains('hidden'))drawBoard(document.getElementById('project-list'),DATA.projects,manage,true);
       if(document.getElementById('tab-del').classList.contains('hidden'))return;
       showDeliveries();
@@ -601,7 +687,7 @@ function drawBoard(el,projects,send,library=false){
         .withFailureHandler((err) => toast('പിശക്: ' + err.message))
         .mobileRescheduleDelivery(PIN, did, nd, reason, owner);
     }
-    if (PIN) refresh(true);
+    if(PIN)refresh(true);
   </script>
 </body>
 </html>
