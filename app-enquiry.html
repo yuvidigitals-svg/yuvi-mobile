@@ -986,6 +986,65 @@
     } catch (e) {}
   }
 
+  function directPushToFiles_(payload, bkg, manualClick, fallbackReason) {
+    const sEl = document.getElementById('fmSyncStatus');
+    let fmUrl = '';
+    let fmPin = '';
+    try {
+      fmUrl = (localStorage.getItem('fby_launcher_files_url_v1') || '').trim();
+      fmPin = (sessionStorage.getItem('yuvi_cloud_pin') || '').trim();
+    } catch (e) {}
+    if (!fmUrl) {
+      if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ സിങ്ക് ആയില്ല (${esc(fallbackReason || 'Files API link missing')}).`;
+      if (manualClick) toast(`Sync failed: ${fallbackReason || 'Files link missing in Studio Settings'}`);
+      return;
+    }
+    if (!fmPin) {
+      if (!manualClick) {
+        if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ ആദ്യം മുകളിലെ <strong>Files</strong> ടാബിൽ PIN നൽകി ലോഗിൻ ചെയ്യുക, എന്നിട്ട് <strong>Bookings → Sync</strong> അമർത്തുക.`;
+        return;
+      }
+      const typed = window.prompt('Files ആപ്പിലെ PIN നൽകുക (ഈ സെഷനിൽ ഒറ്റ തവണ മാത്രം):');
+      if (!typed || !typed.trim()) {
+        if (sEl) sEl.innerHTML = '<strong>YUVI File Manager:</strong> PIN നൽകിയില്ല.';
+        return;
+      }
+      fmPin = typed.trim();
+      try { sessionStorage.setItem('yuvi_cloud_pin', fmPin); } catch (e) {}
+    }
+    if (sEl) sEl.innerHTML = '<strong>YUVI File Manager:</strong> നേരിട്ട് ചേർക്കുന്നു…';
+    fetch(fmUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ op: 'bookingSyncV1', token: fmPin }, payload)),
+      redirect: 'follow'
+    })
+      .then((r) => r.text())
+      .then((txt) => {
+        const t = String(txt || '').trim();
+        if (!t || t.charAt(0) === '<') throw new Error('Files server returned HTML');
+        const data = JSON.parse(t);
+        if (data && data.ok && data.project_id) {
+          const ref = state.bookings.find(x => x.booking_id === bkg.booking_id);
+          if (ref) { ref.studio_project_id = data.project_id; saveState(false); render(); }
+          const curEl = document.getElementById('fmSyncStatus');
+          if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ ഉടൻ ചേർത്തു (<strong>${esc(data.project_id)}</strong>)`;
+          toast(`Added to Files (${data.project_id}) ✓`);
+        } else {
+          const errMsg = (data && data.error) || 'Wrong Files PIN or error';
+          if (/PIN|പാസ്/.test(errMsg)) { try { sessionStorage.removeItem('yuvi_cloud_pin'); } catch (e) {} }
+          const curEl = document.getElementById('fmSyncStatus');
+          if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ ${esc(errMsg)}`;
+          toast(`Sync failed: ${errMsg}`);
+        }
+      })
+      .catch((err) => {
+        const curEl = document.getElementById('fmSyncStatus');
+        if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ ${esc(err && err.message || err)}`;
+        if (manualClick) toast(`Sync error: ${err && err.message || err}`);
+      });
+  }
+
   function pushBookingInstant_(bkg, cli, ev, manualClick) {
     if (!IS_APPS_SCRIPT) {
       if (manualClick) toast('Apps Script web app-ൽ നിന്ന് മാത്രം Sync ചെയ്യാം.');
@@ -1006,6 +1065,13 @@
         advance_amount: bookingFinancials(bkg).paid || 0,
         notes: `${bkg.package_name}${bkg.services_summary ? ' · ' + bkg.services_summary : ''}`
       };
+      // Inside Unified Studio (GitHub Pages), push directly to Files API (zero UrlFetchApp permission needed!)
+      let hasFmUrl = false;
+      try { hasFmUrl = Boolean((localStorage.getItem('fby_launcher_files_url_v1') || '').trim()); } catch (e) {}
+      if (hasFmUrl) {
+        directPushToFiles_(payload, bkg, manualClick, '');
+        return;
+      }
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.authError) { handlePinAuthExpired_(); return; }
@@ -1016,15 +1082,11 @@
             if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ ഉടൻ ചേർത്തു (<strong>${esc(res.project_id)}</strong>)`;
             toast(`Added to YUVI File Manager (${res.project_id}) ✓`);
           } else {
-            const why = (res && res.reason) ? String(res.reason) : 'Script Properties setup pending';
-            if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ ഉടൻ സിങ്ക് ആയില്ല (${esc(why)}). <em>Enquiry Apps Script → Project Settings → Script Properties</em>-ൽ <code>FILE_MANAGER_WEBAPP_URL</code>, <code>YUVI_SYNC_TOKEN</code> ചേർത്താൽ ഉടനടി എത്തും.`;
-            if (manualClick) toast(`Sync failed: ${why}`);
+            directPushToFiles_(payload, bkg, manualClick, (res && res.reason) || 'Script Properties setup pending');
           }
         })
         .withFailureHandler((err) => {
-          const sEl = document.getElementById('fmSyncStatus');
-          if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ കണക്റ്റ് ചെയ്യാനായില്ല (${esc(err && err.message || err)})`;
-          if (manualClick) toast('File Manager sync failed.');
+          directPushToFiles_(payload, bkg, manualClick, String(err && err.message || err));
         })
         .pushBookingToFileManager(JSON.stringify(payload), pinSessionToken_());
     } catch (e) {}
