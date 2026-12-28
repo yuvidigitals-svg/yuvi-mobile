@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ml">
+<html lang="en">
 <head>
 <script>
 /* yuvi-unified-api-bridge-v1 (CORS-free POST text/plain -> Apps Script JSON API) */
@@ -104,7 +104,7 @@
     .err { color:var(--danger); font-size:13px; margin-top:8px; }
   .row{flex-wrap:wrap}.row button{width:auto;min-height:42px}article form{padding:12px 0}article button{margin-top:8px}article{overflow-wrap:anywhere} [role=alert]{color:#ffaaa2}.yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
 main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:center;padding:24px}#pin-input{letter-spacing:6px;text-align:center;font-size:22px!important}#meter{margin:12px;color:var(--accent)}#mode{margin-top:12px}nav.bottom{grid-template-columns:repeat(6,minmax(0,1fr))}nav.bottom button{font-size:10px;padding:7px 0}#tab-home{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.2fr);gap:16px;align-items:start}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#filters [aria-pressed=true]{color:var(--dark);background:var(--accent)}.work summary{cursor:pointer;overflow-wrap:anywhere}.work[open]{border-color:var(--accent)}.work .badge{margin-top:8px}.step{display:flex;justify-content:space-between;gap:5px;border-top:1px solid var(--border);padding:10px 0;font-size:13px}.yes{color:var(--accent)}summary{padding:4px 0}.work[open] summary{margin-bottom:12px}#due-summary{justify-content:flex-start}#due-summary button{min-height:36px}#tab-home h3{margin:4px 0}#login-box button{white-space:normal}@media(max-width:750px){#tab-home{display:block}.stats{margin:4px 0}#due-summary{gap:4px}#due-summary button{padding:6px}.stat{padding:5px}.stat b{font-size:21px}}
-</style>
+.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}</style>
 </head>
 <body>
   <header>
@@ -112,13 +112,13 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
       <div style="display:flex;align-items:center;gap:8px"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMDgiIGZpbGw9IiMwRjE0MTkiLz4KICA8cmVjdCB4PSI4NiIgeT0iODYiIHdpZHRoPSIzNDAiIGhlaWdodD0iMzQwIiByeD0iNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y4RjlGQSIgc3Ryb2tlLXdpZHRoPSIxOCIvPgogIDxjaXJjbGUgY3g9IjIxOCIgY3k9IjI1NiIgcj0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UyQjg1NyIgc3Ryb2tlLXdpZHRoPSIxNiIvPgogIDxjaXJjbGUgY3g9IjI5NCIgY3k9IjI1NiIgcj0iNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UyQjg1NyIgc3Ryb2tlLXdpZHRoPSIxNiIvPgogIDxjaXJjbGUgY3g9IjM2NiIgY3k9IjE0NiIgcj0iMTgiIGZpbGw9IiNFMkI4NTciLz4KPC9zdmc+Cg==" alt="frames by yuvi" style="width:30px;height:30px;border-radius:7px;flex-shrink:0"><div class="brand">frames by yuvi · 24×7 CLOUD</div></div>
       <h1>YUVI Studio Manager</h1>
     </div>
-    <button class="sm hidden" id="logout-btn" onclick="logout()">പുറത്ത്</button>
+    <button class="sm hidden" id="logout-btn" onclick="logout()">Sign out</button>
   </header>
 
   <main>
     <!-- Login -->
     <div id="login-box" class="card">
-<h3>Files · PIN</h3><label>ആറ് അക്കങ്ങൾ നൽകുക<input id="pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><div id="meter" role="status"></div><button id="unlock" class="primary" onclick="doLogin()">തുറക്കുക</button><button class="sm" id="mode">പാസ്‌വേഡ് ഉപയോഗിക്കുക</button>
+<h3>Files · PIN</h3><label>Enter six digits<input id="pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><div id="meter" role="status"></div><button id="unlock" class="primary" onclick="doLogin()">Open</button><button class="sm" id="mode">Use password</button>
       <div id="login-err" class="err"></div>
     </div>
 
@@ -126,56 +126,56 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
     <div id="last-view" class="muted" role="status"></div>
     <div id="app" class="hidden">
       <div id="summaries"><div class="stats">
-        <button type="button" class="stat" id="stat-active-btn" onclick="openStatFilter('active')"><b id="s-active">0</b><span class="muted">സജീവ പ്രോജക്റ്റുകൾ ↗</span></button>
-        <button type="button" class="stat warn" id="stat-overdue-btn" onclick="openStatFilter('overdue')"><b id="s-overdue">0</b><span class="muted">കഴിഞ്ഞുപോയ ഡെലിവറികൾ ↗</span></button>
+        <button type="button" class="stat" id="stat-active-btn" onclick="openStatFilter('active')"><b id="s-active">0</b><span class="muted">Active projects ↗</span></button>
+        <button type="button" class="stat warn" id="stat-overdue-btn" onclick="openStatFilter('overdue')"><b id="s-overdue">0</b><span class="muted">Overdue deliveries ↗</span></button>
       </div>
 
 <div class="row" id="due-summary" aria-live="polite" style="margin:10px 0"></div><button class="sm" type="button" onclick="trashOpen=true;switchTab('list');renderLists()">🗑️ Trash</button>
-      </div><section id="tab-home"><div class="card"><div class="row"><h3>ഷൂട്ട് കലണ്ടർ</h3><button id="todayJob" class="sm">ഇന്ന്</button><button class="sm" onclick="refresh()">പുതുക്കുക</button></div><small id="homeStamp" class="muted"></small><div id="month"></div></div>
-<div><h3>എന്റെ വർക്കുകൾ</h3><input id="findJob" type="search" placeholder="പേര്, ചടങ്ങ്, തീയതി തിരയുക"><div id="filters"></div><div id="jobs"></div></div></section>
+      </div><section id="tab-home"><div class="card"><div class="row"><h3>Shoot calendar</h3><button id="todayJob" class="sm">Today</button><button class="sm" onclick="refresh()">Refresh</button></div><small id="homeStamp" class="muted"></small><div id="month"></div></div>
+<div><h3>My projects</h3><input id="findJob" type="search" placeholder="Search name, event, phone, date or ID"><div id="filters"></div><div id="jobs"></div></div></section>
       <section id="tab-shoot" class="hidden"></section>
       <!-- Tab: Card Control (Remote notifications & next-step approval) -->
       <section id="tab-card" class="hidden">
         <div class="card">
-          <div class="row"><h3>📡 കാർഡ് കൺട്രോൾ</h3><button class="sm" onclick="loadCardState()">പുതുക്കുക</button></div>
-          <div id="card-live"><p class="muted">ലഭിക്കുന്നു…</p></div>
+          <div class="row"><h3>📡 Card control</h3><button class="sm" onclick="loadCardState()">Refresh</button></div>
+          <div id="card-live"><p class="muted">Loading…</p></div>
         </div>
         <div class="card">
-          <h3>🔔 കഴിഞ്ഞ അറിയിപ്പുകൾ</h3>
-          <div id="card-history"><p class="muted">ഇതുവരെ അറിയിപ്പുകൾ ഇല്ല.</p></div>
+          <h3>🔔 Recent alerts</h3>
+          <div id="card-history"><p class="muted">No alerts yet.</p></div>
         </div>
       </section>
       <!-- Tab: New Project -->
       <section id="tab-new" class="hidden">
         <div class="card">
-          <h3>➕ പുതിയ പ്രോജക്റ്റ്</h3>
-          <label>ക്ലയന്റ് പേര് *<input id="np-client" placeholder="ഉദാ: അരുൺ & ദേവിക"></label>
-          <label>ഫോൺ / WhatsApp<input id="np-phone" type="tel" placeholder="+91..."></label>
-          <label>ചടങ്ങിന്റെ പേര് *<input id="np-event" placeholder="ഉദാ: Wedding / Reception"></label>
-          <label>വിഭാഗം
+          <h3>➕ New project</h3>
+          <label>Client name *<input id="np-client" placeholder="e.g.: Arun & Devika"></label>
+          <label>Phone / WhatsApp<input id="np-phone" type="tel" placeholder="+91..."></label>
+          <label>Event name *<input id="np-event" placeholder="e.g.: Wedding / Reception"></label>
+          <label>Category
             <select id="np-type">
               <option>Wedding</option><option>Engagement</option><option>Save the Date</option>
               <option>Reception</option><option>Maternity</option><option>Birthday</option><option>Other</option>
             </select>
           </label>
-          <label>ഷൂട്ട് തീയതി<input id="np-date" type="date"></label>
-          <label>ഫോട്ടോഗ്രാഫർമാർ<input id="np-people" placeholder="Yuvi, Vishnu"></label>
+          <label>Shoot date<input id="np-date" type="date"></label>
+          <label>Photographers<input id="np-people" placeholder="Yuvi, Vishnu"></label>
           <label>Studio Card IDs (optional)<input id="np-cards"></label>
-          <label>സ്ഥലം<input id="np-loc" placeholder="Venue"></label>
+          <label>Location<input id="np-loc" placeholder="Venue"></label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label>പാക്കേജ് (₹)<input id="np-pkg" type="number" min="0" value="0"></label>
-            <label>അഡ്വാൻസ് (₹)<input id="np-adv" type="number" min="0" value="0"></label>
+            <label>Package (₹)<input id="np-pkg" type="number" min="0" value="0"></label>
+            <label>Advance (₹)<input id="np-adv" type="number" min="0" value="0"></label>
           </div>
-          <label>ആദ്യ ഡെലിവറി തീയതി (ഓപ്ഷണൽ)<input id="np-due" type="date"></label>
-          <label>കുറിപ്പുകൾ<textarea id="np-notes" rows="2" placeholder="മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ടൈപ്പ്/വോയ്സ് ചെയ്യാം"></textarea></label>
-          <button class="primary" onclick="createProject()">സേവ് ചെയ്യുക</button>
+          <label>First delivery due (optional)<input id="np-due" type="date"></label>
+          <label>Notes<textarea id="np-notes" rows="2" placeholder="Type in English or Malayalam/or use voice input"></textarea></label>
+          <button class="primary" onclick="createProject()">Save</button>
         </div>
       </section>
 
       <!-- Tab: List -->
       <section id="tab-list" class="hidden">
         <div class="card">
-          <div class="row"><h3>📁 പ്രോജക്റ്റ് ലിസ്റ്റ്</h3><button class="sm" onclick="refresh()">പുതുക്കുക</button></div>
+          <div class="row"><h3>📁 Project list</h3><button class="sm" onclick="refresh()">Refresh</button></div>
           <div id="project-list"></div>
         </div>
       </section>
@@ -183,7 +183,7 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
       <!-- Tab: Deliveries -->
       <section id="tab-del" class="hidden">
         <div class="card">
-          <div class="row"><h3>🚚 ഡെലിവറി മാനേജ്മെന്റ്</h3><button class="sm" onclick="refresh()">പുതുക്കുക</button></div>
+          <div class="row"><h3>🚚 Delivery tracker</h3><button class="sm" onclick="refresh()">Refresh</button></div>
           <div id="delivery-list"></div>
         </div>
       </section>
@@ -191,11 +191,11 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
   </main>
 
   <nav id="bottom-nav" class="bottom hidden">
-    <button class="active" data-t="home" onclick="switchTab('home')">⌂<br>ഹോം</button><button data-t="shoot"  onclick="switchTab('shoot')">▶️<br>ഷൂട്ട്</button>
-    <button data-t="card" onclick="switchTab('card');loadCardState()">📡<br>കാർഡ്</button>
-    <button data-t="new" onclick="switchTab('new')">➕<br>പുതിയത്</button>
-    <button data-t="list" onclick="trashOpen=false;listFilter='all';switchTab('list');renderLists()">📁<br>ലിസ്റ്റ്</button>
-    <button data-t="del" onclick="delFilter='all';switchTab('del');renderLists()">🚚<br>ഡെലിവറി</button>
+    <button class="active" data-t="home" onclick="switchTab('home')">⌂<br>Home</button><button data-t="shoot"  onclick="switchTab('shoot')">▶️<br>Shoot</button>
+    <button data-t="card" onclick="switchTab('card');loadCardState()">📡<br>Cards</button>
+    <button data-t="new" onclick="switchTab('new')">➕<br>New</button>
+    <button data-t="list" onclick="trashOpen=false;listFilter='all';switchTab('list');renderLists()">📁<br>List</button>
+    <button data-t="del" onclick="delFilter='all';switchTab('del');renderLists()">🚚<br>Delivery</button>
   </nav>
 
   <div id="msg" class="hidden"></div>
@@ -225,12 +225,12 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
       }
     }
     const CARD_BTNS = {
-      run: ['▶ റൺ ചെയ്യുക', 'primary'],
-      open: ['📂 കാർഡ് തുറക്കുക', ''],
-      skip: ['വേണ്ട', 'danger'],
-      copy: ['▶ കോപ്പി തുടങ്ങുക', 'primary'],
-      backup: ['🛡 ബാക്കപ്പ് തുടങ്ങുക', 'primary'],
-      later: ['പിന്നത്തേക്ക് മാറ്റുക', ''],
+      run: ['▶ Run', 'primary'],
+      open: ['📂 Open card', ''],
+      skip: ['Skip', 'danger'],
+      copy: ['▶ Start copy', 'primary'],
+      backup: ['🛡 Start backup', 'primary'],
+      later: ['Later', ''],
     };
     function fmtCardTime(iso) {
       if (!iso) return '';
@@ -243,7 +243,7 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
         .withSuccessHandler((res) => renderCardState(res))
         .withFailureHandler((err) => {
           const el = document.getElementById('card-live');
-          if (el) el.innerHTML = '<p class="err">പിശക്: ' + esc(err.message) + '</p>';
+          if (el) el.innerHTML = '<p class="err">Error: ' + esc(err.message) + '</p>';
         })
         .mobileGetCardState(PIN);
     }
@@ -263,9 +263,9 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
           return '<button type="button" class="' + info[1] + '" onclick="sendCardCmd(\'' + esc(st.request_id) + '\',\'' + esc(c) + '\')">' + esc(info[0]) + '</button>';
         }).join('') + '</div>';
       } else if (sent) {
-        actions = '<p class="badge" style="margin-top:8px">നിർദ്ദേശം അയച്ചു (' + esc((CARD_BTNS[st.cmd_choice] || [st.cmd_choice])[0]) + ') · Mac സ്വീകരിക്കുന്നു…</p>';
+        actions = '<p class="badge" style="margin-top:8px">Command sent (' + esc((CARD_BTNS[st.cmd_choice] || [st.cmd_choice])[0]) + ') · Mac Receiving…</p>';
       }
-      live.innerHTML = '<div class="row"><strong>' + esc(st.title || 'കാർഡിനായി കാത്തിരിക്കുന്നു') + '</strong><span class="badge ' + badgeCls + '">' + esc(st.phase) + '</span></div>' +
+      live.innerHTML = '<div class="row"><strong>' + esc(st.title || 'Waiting for a card') + '</strong><span class="badge ' + badgeCls + '">' + esc(st.phase) + '</span></div>' +
         (st.detail ? '<p class="muted" style="white-space:pre-line;margin:6px 0 0">' + esc(st.detail) + '</p>' : '') +
         prog +
         '<div class="muted" style="margin-top:4px">' + esc(fmtCardTime(st.timestamp)) + (st.card_name ? ' · ' + esc(st.card_name) : '') + '</div>' +
@@ -276,12 +276,12 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
         '<div class="row"><strong>' + esc(h.title || h.phase) + '</strong><span class="muted">' + esc(fmtCardTime(h.timestamp)) + '</span></div>' +
         (h.detail ? '<div class="muted" style="white-space:pre-line">' + esc(h.detail) + '</div>' : '') +
         '</div>'
-      ).join('') : '<p class="muted">ഇതുവരെ അറിയിപ്പുകൾ ഇല്ല.</p>';
+      ).join('') : '<p class="muted">No alerts yet.</p>';
     }
     function sendCardCmd(requestId, choice) {
       google.script.run
-        .withSuccessHandler((res) => { toast(res.message || 'അയച്ചു ✓'); loadCardState(); })
-        .withFailureHandler((err) => { toast('പിശക്: ' + err.message); loadCardState(); })
+        .withSuccessHandler((res) => { toast(res.message || 'Sent ✓'); loadCardState(); })
+        .withFailureHandler((err) => { toast('Error: ' + err.message); loadCardState(); })
         .mobileSendCardCommand(PIN, requestId, choice);
     }
 function peerSchedule(id){if(id==='paneFil')return window.studioSchedule();
@@ -292,7 +292,7 @@ function schedule(){
  const book=en?.rows||[], files=fi?.rows||[];
  const rows=book.concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
  const age=x=>x&&Date.now()-x.at<90000;
- const warning=[!age(en)?'Enquiry തുറന്ന് പുതുക്കുക':'',!age(fi)?'Files തുറന്ന് പുതുക്കുക':''].filter(Boolean).join(' · ');
+ const warning=[!age(en)?'Enquiry needs a refresh':'',!age(fi)?'Files needs a refresh':''].filter(Boolean).join(' · ');
  return {rows,warning};
 }
 function ymStep(ym,n){
@@ -304,40 +304,41 @@ function monthGrid(ym,selected,rows){
  let html='<div class="yc-head"><button type="button" data-move="-1" aria-label="Previous month">‹</button><b>'+start.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</b><button type="button" data-move="1" aria-label="Next month">›</button></div><div class="yc-grid">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(start.getDay());
  for(let i=1;i<=new Date(y,m,0).getDate();i++){
   const d=ym+'-'+String(i).padStart(2,'0'),a=rows.filter(r=>r.date===d),n=a.filter(r=>!r.tentative).length;
-  html+='<button type="button" data-pick="'+d+'" aria-label="'+d+' · '+n+' bookings" aria-pressed="'+(d===selected)+'" class="'+(n>1?'many':n?'busy':a.length?'maybe':'')+'">'+i+'<span>'+(n>1?n:n?'●':a.length?'○':'')+'</span></button>';
+  const t=a.length-n;
+  html+='<button type="button" data-pick="'+d+'" aria-label="'+d+' · '+n+' shoots · '+t+' enquiries" aria-pressed="'+(d===selected)+'" class="'+(n>1?'many':n?'busy':t?'maybe':'')+'">'+i+'<span>'+(n?'<i class="ymark '+(n>1?'multi':'')+'">'+n+'</i>':'')+(t?'<i class="ymark lead">'+t+'</i>':'')+'</span></button>';
  }
- return html+'</div><div class="yc-key">🟠 ബുക്കിങ് / ഷൂട്ട്　🔴 ഒന്നിലധികം　🔵 എൻക്വയറി</div>'
+ return html+'</div><div class="yc-key">🟠 Booked / shoot　🔴 Multiple shoots　🔵 Enquiry</div>'
 }
 function dateReport(date,info){
  const a=info.rows.filter(r=>r.date===date),n=a.filter(r=>!r.tentative).length;
- return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'ഈ ദിവസം '+n+' ഷൂട്ട് / ബുക്കിങ് ഉണ്ട്':'ലഭ്യമായ വിവരങ്ങളിൽ ബുക്കിങ് കണ്ടില്ല')+'</b>':'ചടങ്ങിന്റെ തീയതി തിരഞ്ഞെടുക്കുക')+
- a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'എൻക്വയറി':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'സമയം ലഭ്യമല്ല',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
- (info.warning?'<p>⚠ '+esc(info.warning)+' · ലഭ്യത മുഴുവൻ ഉറപ്പായിട്ടില്ല.</p>':'')+'</div>'
+ return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'Scheduled: '+n+' shoot(s)':'No bookings found in loaded records')+'</b>':'Choose an event date')+
+ a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'Enquiry':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'Time unavailable',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
+ (info.warning?'<p>⚠ '+esc(info.warning)+' · Availability is not fully verified.</p>':'')+'</div>'
 }
 const by=id=>document.getElementById(id),pinBox=by('pin-input');
 let logging=false,filesAt=0,chosenDate='',shownMonth='',filterHome='active',lastInfo='';
 function meter(){
  const n=pinBox.value.length;
- by('meter').textContent=pinBox.inputMode==='numeric'?('● '.repeat(n)+'○ '.repeat(6-n)+'　'+n+' / 6'):'പാസ്‌വേഡ് നൽകിയ ശേഷം തുറക്കുക';
+ by('meter').textContent=pinBox.inputMode==='numeric'?('● '.repeat(n)+'○ '.repeat(6-n)+'　'+n+' / 6'):'Enter your password and tap Open';
 }
-function pending(v){logging=v;pinBox.disabled=v;by('unlock').disabled=v;by('unlock').textContent=v?'പരിശോധിക്കുന്നു…':'തുറക്കുക'}
+function pending(v){logging=v;pinBox.disabled=v;by('unlock').disabled=v;by('unlock').textContent=v?'Checking…':'Open'}
 function doLogin(){
  if(logging)return;
- if(pinBox.inputMode==='numeric'&&!/^\d{6}$/.test(pinBox.value)){by('login-err').textContent='6 അക്കങ്ങൾ വേണം';return}
+ if(pinBox.inputMode==='numeric'&&!/^\d{6}$/.test(pinBox.value)){by('login-err').textContent='Enter all six digits';return}
  PIN=pinBox.value.trim();if(!PIN)return;
  by('login-err').textContent='';pending(true);refresh(true)
 }
 pinBox.oninput=()=>{if(pinBox.inputMode==='numeric')pinBox.value=pinBox.value.replace(/\D/g,'').slice(0,6);meter();if(pinBox.inputMode==='numeric'&&pinBox.value.length===6)doLogin()};
 pinBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
-by('mode').onclick=()=>{if(logging)return;const numeric=pinBox.inputMode!=='numeric';pinBox.inputMode=numeric?'numeric':'text';pinBox.maxLength=numeric?6:256;pinBox.value='';by('mode').textContent=numeric?'പാസ്‌വേഡ് ഉപയോഗിക്കുക':'ആറ് അക്ക PIN';meter();pinBox.focus()};meter();
+by('mode').onclick=()=>{if(logging)return;const numeric=pinBox.inputMode!=='numeric';pinBox.inputMode=numeric?'numeric':'text';pinBox.maxLength=numeric?6:256;pinBox.value='';by('mode').textContent=numeric?'Use password':'Six-digit PIN';meter();pinBox.focus()};meter();
 function usable(p){return p.stage!=='trash'&&!['Purged','Trash','Cancelled','Canceled'].includes(p.lifecycle_status)}
 window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({date:day(p.shoot_date),project:p.project_id,booking:String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1],source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:p.registered_start?fmtShortTime(p.registered_start):''}))}:null;
 function projectSteps(p){
  const copy=p.import_status==='Import Verified',safe=p.backup_status==='Backup Verified',shot=!!p.registered_end||p.lifecycle_status==='Shoot Finished';
  const items=DATA.deliveries.filter(d=>d.project_id===p.project_id).map(d=>classify(d,DATA.today));
  const late=items.some(x=>x.key==='overdue'),done=items.length?items.every(x=>x.key==='done'):p.delivery_status==='Delivered';
- const next=p.lifecycle_status==='Closed'?'അടച്ച വർക്ക്':p.stage==='running'?'ഷൂട്ട് നടക്കുന്നു':p.stage==='planned'?'ഷൂട്ട് നിശ്ചയിച്ചു':!copy?'കോപ്പി പരിശോധിക്കുക':!safe?'ബാക്കപ്പ് പരിശോധിക്കുക':done?'ഡെലിവറി കഴിഞ്ഞു':'എഡിറ്റിങ് നില പരിശോധിക്കുക';
- const rows=[['ഷൂട്ട്',shot?'കഴിഞ്ഞു':p.stage==='running'?'നടക്കുന്നു':p.stage==='planned'?'നിശ്ചയിച്ചു':'രേഖയില്ല',shot],['ഫയൽ കോപ്പി',copy?'പരിശോധിച്ചു':p.import_status==='Import Pending'?'സ്ഥിരീകരിച്ചിട്ടില്ല':p.import_status||'വിവരം ലഭ്യമല്ല',copy],['ബാക്കപ്പ്',safe?'പരിശോധിച്ചു':p.backup_status==='Backup Pending'?'സ്ഥിരീകരിച്ചിട്ടില്ല':p.backup_status||'വിവരം ലഭ്യമല്ല',safe],['സോർട്ടിങ്','വിവരം ലഭ്യമല്ല'],['സെലക്ഷൻ','വിവരം ലഭ്യമല്ല'],['കളർ ഗ്രേഡിങ്','വിവരം ലഭ്യമല്ല'],['ഡെലിവറി',done?'നൽകി':late?'വൈകി':items.length?'ബാക്കി':'രേഖ പരിശോധിക്കുക',done]];
+ const next=p.lifecycle_status==='Closed'?'Closed':p.stage==='running'?'Shoot underway':p.stage==='planned'?'Shoot scheduled':!copy?'Check file copy':!safe?'Check backup':done?'Delivered':'Check editing status';
+ const rows=[['Shoot',shot?'Completed':p.stage==='running'?'In progress':p.stage==='planned'?'Scheduled':'No record',shot],['File copy',copy?'Verified':p.import_status==='Import Pending'?'Unverified':p.import_status||'No update',copy],['Backup',safe?'Verified':p.backup_status==='Backup Pending'?'Unverified':p.backup_status||'No update',safe],['Sorting','No update'],['Selection','No update'],['Colour grading','No update'],['Delivery',done?'Delivered':late?'Overdue':items.length?'Pending':'Check record',done]];
  return {copy,safe,late,next,items,rows}
 }
 function displayHome(){
@@ -348,20 +349,48 @@ function displayHome(){
  by('homeStamp').textContent='Files · '+new Date(filesAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
  displayJobs()
 }
+function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
+window.bookingStage=b=>filesAt&&PIN?DATA.projects.find(p=>p.project_id===b.studio_project_id||bookingTag(p)===b.booking_id)?.stage:null;
+window.prepareBookingChange=async(b,undo)=>{
+ if(!filesAt||!PIN)return null;
+ const session=PIN;
+ const current=await new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).mobileGetState(PIN));
+ if(!PIN||session!==PIN||!current?.projects)throw Error('Unlock Files and refresh.');
+ const matches=current.projects.filter(p=>p.project_id===b.studio_project_id||bookingTag(p)===b.booking_id);
+ if(!matches.length)return null;
+ const p=matches[0],when=filesAt;
+ if(matches.length!==1||bookingTag(p)&&bookingTag(p)!==b.booking_id||b.studio_project_id&&b.studio_project_id!==p.project_id)throw Error('Project link mismatch. Check Files.');
+ if(p.stage===(undo?'planned':'trash'))return async()=>{};
+ if(p.stage!==(undo?'trash':'planned'))throw Error('Only planned shoots can move to Trash. Active or completed work is protected.');
+ return async()=>{if(!PIN||session!==PIN||when!==filesAt)throw Error('Refresh Files.');await manage(undo?'restore':'trash',p,{})}
+};
+async function manageProject(p,undo){
+ if(!p||!PIN||p.stage!==(undo?'trash':'planned'))return;
+ const id=bookingTag(p);
+ if(id){
+ const en=parent.document.getElementById('paneEnq')?.contentWindow;
+ if(!en?.manageFromFiles){alert('Open and unlock Enquiry first.');return}
+ if(en.manageFromFiles(id,undo)!=='already')return
+ }
+ if(!confirm([undo?'Restore this project?':'Delete this planned project? It will move to Trash. Media and payments stay intact.',p.client_name,p.event_name,p.shoot_date,p.project_id,'Recorded advance: ₹'+Number(p.advance_amount||0)].join('\n')))return;
+ try{await manage(undo?'restore':'trash',p,{})}catch(err){alert(err.message)}
+}
+
 function displayJobs(){
  const q=by('findJob').value.trim().toLowerCase();
  const all=DATA.projects.filter(usable).map(p=>({p,...projectSteps(p)}));
- const groups={active:['സജീവം',x=>x.p.lifecycle_status!=='Closed'],late:['വൈകി',x=>x.late],copy:['കോപ്പി പരിശോധിച്ചു',x=>x.copy],safe:['ബാക്കപ്പ് പരിശോധിച്ചു',x=>x.safe],day:[pretty(chosenDate),x=>day(x.p.shoot_date)===chosenDate],all:['എല്ലാം',()=>true]};
+ const groups={active:['Active',x=>x.p.lifecycle_status!=='Closed'],late:['Overdue',x=>x.late],copy:['Copy verified',x=>x.copy],safe:['Backup verified',x=>x.safe],day:[pretty(chosenDate),x=>day(x.p.shoot_date)===chosenDate],all:['All',()=>true]};
  by('filters').innerHTML=Object.entries(groups).map(([k,[name,test]])=>'<button class="sm" data-group="'+k+'" aria-pressed="'+(filterHome===k)+'">'+name+' · '+all.filter(test).length+'</button>').join('');
- by('jobs').innerHTML=all.filter(x=>groups[filterHome][1](x)&&[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
- '<details class="card work"><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">ഡെലിവറി വൈകി</span>':'')+'</summary>'+
+ by('jobs').innerHTML=all.filter(x=>groups[filterHome][1](x)&&[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location,x.p.project_id,bookingTag(x.p),x.p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
+ '<article class="card work"><details><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">Delivery overdue</span>':'')+'</summary>'+ '<small>'+esc(p.project_id)+'</small>'+
  rows.map(([n,s,ok])=>'<div class="step"><span>'+n+'</span><span class="'+(ok?'yes':'muted')+'">'+(ok?'✓ ':'')+esc(s)+'</span></div>').join('')+
  items.map(x=>'<p>'+esc(x.d.title)+' · '+pretty(x.due)+' · '+esc(x.label)+'</p>').join('')+
- '<p class="muted">ഷീറ്റിൽ ലഭ്യമായ വിവരങ്ങൾ മാത്രം. രേഖയില്ലാത്ത ജോലിയുടെ നില ടീമിനോട് പരിശോധിക്കുക.</p></details>').join('')||'<p class="muted">ഈ വിഭാഗത്തിൽ Files വർക്കുകളില്ല.</p>'
+ '<p class="muted">Based on recorded updates. Ask the team about unreported steps.</p></details>'+(p.stage==='planned'?'<button class="sm danger" data-project-action="'+esc(p.project_id)+'">'+('Delete')+'</button>':'')+'</article>').join('')||'<p class="muted">No matching projects.</p>'
 }
-by('findJob').oninput=displayJobs;
+by('findJob').placeholder='Search name, event, date or ID';by('findJob').oninput=()=>{if(by('findJob').value)filterHome='all';displayJobs()};
 by('tab-home').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.projectAction){manageProject(DATA.projects.find(p=>p.project_id===b.dataset.projectAction),false);return}
  if(b.dataset.group){filterHome=b.dataset.group;by('findJob').value='';displayJobs();return}
  if(b.dataset.move){shownMonth=ymStep(shownMonth,+b.dataset.move);if(filterHome==='day')filterHome='active'}
  else if(b.dataset.pick||b.id==='todayJob'){chosenDate=b.dataset.pick||DATA.today;shownMonth=chosenDate.slice(0,7);filterHome='day';by('findJob').value=''}
@@ -395,8 +424,8 @@ setInterval(()=>{if(filesAt&&!document.hidden&&!by('tab-home').classList.contain
     }
     function refresh(fromLogin) {
       const id=++refreshId, status=document.getElementById('last-view');
-      status.textContent='പുതുക്കുന്നു…';
-      if(fromLogin){pending(true);status.textContent='PIN പരിശോധിക്കുന്നു…'}
+      status.textContent='Refreshing…';
+      if(fromLogin){pending(true);status.textContent='Checking PIN…'}
       google.script.run
         .withSuccessHandler((res) => {
           if(id!==refreshId)return;
@@ -418,15 +447,15 @@ setInterval(()=>{if(filesAt&&!document.hidden&&!by('tab-home').classList.contain
           }
         })
         .withFailureHandler((err) => {
-          if(id!==refreshId)return;status.textContent='പുതുക്കാനായില്ല';
+          if(id!==refreshId)return;status.textContent='Unable to refresh';
           if (fromLogin){logout();pinBox.focus();document.getElementById('login-err').textContent = err.message;}
-          else toast('പിശക്: ' + err.message);
+          else toast('Error: ' + err.message);
         })
         .mobileGetState(PIN);
     }
 let trashOpen=false;
 let listFilter='all';
-const groups={overdue:'വൈകി',today:'ഇന്ന്',soon:'അടുത്ത 3 ദിവസം',later:'പിന്നീട്',missing:'തീയതി ഇല്ല',done:'നൽകി'};
+const groups={overdue:'Overdue',today:'Today',soon:'Next 3 days',later:'Later',missing:'Undated',done:'Delivered'};
 function day(s){
  const v=String(s||'').trim().slice(0,10);
  return /^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().startsWith(v)?v:'';
@@ -436,8 +465,8 @@ function classify(d,today){
  const due=day(d.current_due_date), actual=day(d.actual_delivery_date), original=day(d.original_promised_date);
  const diff=(Date.parse(due)-Date.parse(today))/86400000;
  const key=d.status==='Delivered'?'done':!Number.isFinite(diff)?'missing':diff<0?'overdue':diff===0?'today':diff<=3?'soon':'later';
- const timing=v=>!actual||!v?'':actual<=v?'സമയത്ത്':'വൈകി';
- const label=key==='done'?'നൽകി · '+(actual?pretty(actual):'ദിവസം രേഖപ്പെടുത്തിയിട്ടില്ല')+(timing(due)?' · '+timing(due):''):key==='overdue'?(-diff)+' ദിവസം വൈകി':key==='today'?'ഇന്ന് നൽകണം':key==='missing'?groups.missing:diff+' ദിവസം ബാക്കി';
+ const timing=v=>!actual||!v?'':actual<=v?'On time':'Overdue';
+ const label=key==='done'?'Delivered · '+(actual?pretty(actual):'Date not recorded')+(timing(due)?' · '+timing(due):''):key==='overdue'?(-diff)+' days late':key==='today'?'Due today':key==='missing'?groups.missing:diff+' days left';
  return {d,key,label,due,original,actual,first:timing(original)};
 }
 function deliveryRows(){
@@ -456,9 +485,9 @@ function messageFor(x,stage){
 }
 function showDeliveries(){
  const rows=deliveryRows(), list=document.getElementById('delivery-list');
- list.innerHTML='<div class="row">'+Object.entries({all:'എല്ലാം',...groups}).map(([k,v])=>'<button class="sm '+(delFilter===k?'primary':'')+'" onclick="deliveryFilter(\''+k+'\')">'+v+' ('+rows.filter(x=>k==='all'||x.key===k).length+')</button>').join('')+'</div>';
+ list.innerHTML='<div class="row">'+Object.entries({all:'All',...groups}).map(([k,v])=>'<button class="sm '+(delFilter===k?'primary':'')+'" onclick="deliveryFilter(\''+k+'\')">'+v+' ('+rows.filter(x=>k==='all'||x.key===k).length+')</button>').join('')+'</div>';
  const selected=rows.filter(x=>delFilter==='all'||x.key===delFilter);
- if(!selected.length)list.insertAdjacentHTML('beforeend','<p>ഈ വിഭാഗത്തിൽ ഡെലിവറികളില്ല.</p>');
+ if(!selected.length)list.insertAdjacentHTML('beforeend','<p>No deliveries in this view.</p>');
  selected.forEach(x=>{
  const {d,key,due,original}=x, done=key==='done';
  const p=DATA.projects.find(p=>p.project_id===d.project_id)||{};
@@ -466,16 +495,16 @@ function showDeliveries(){
  a.style.cssText='padding:16px 0;border-bottom:1px solid var(--border)';
  a.innerHTML=`<strong>${esc(d.client_name)} · ${esc(d.title)}</strong>
  <p><span class="badge ${key==='overdue'?'danger':done?'':'warn'}">${esc(x.label)}</span> ${esc(d.status)}</p>
- <div>നൽകേണ്ട ദിവസം · ${pretty(due)}</div>
- ${original&&original!==due?'<div class="muted">ആദ്യം പറഞ്ഞത് · '+pretty(original)+' '+(done?x.first:'')+'</div>':''}
+ <div>Due date · ${pretty(due)}</div>
+ ${original&&original!==due?'<div class="muted">Originally due · '+pretty(original)+' '+(done?x.first:'')+'</div>':''}
  <div class="muted">${esc([p.event_name,p.shoot_date,p.lifecycle_status].filter(Boolean).join(' · '))}</div>
- <div class="row">${done?'':'<button class="sm delivered">✓ നൽകി</button><button class="sm revise">തീയതി മാറ്റുക</button>'}<button class="sm draft">ക്ലയന്റിന് വിവരം</button></div>
- <div hidden class="editor"><p>നില പരിശോധിച്ച് സന്ദേശം തിരുത്താം. മാറ്റങ്ങൾ ഇവിടെ സേവ് ചെയ്യില്ല.</p>
- ${done?'':'<label>ഇപ്പോഴത്തെ ഘട്ടം<select><option value="">തിരഞ്ഞെടുക്കുക</option><option>ഫോട്ടോ തിരഞ്ഞെടുപ്പ് നടക്കുന്നു.</option><option>ഫോട്ടോ എഡിറ്റിങ് നടക്കുന്നു.</option><option>കളർ ഗ്രേഡിങ് നടക്കുന്നു.</option><option>ആൽബം ഡിസൈൻ നടക്കുന്നു.</option><option>വീഡിയോ എഡിറ്റിങ് നടക്കുന്നു.</option><option>നൽകാൻ തയ്യാറാണ്.</option></select></label>'}
- <textarea rows="6" aria-label="സന്ദേശം"></textarea><p class="muted"></p><button class="primary send">WhatsApp തുറക്കുക ↗</button></div>`;
+ <div class="row">${done?'':'<button class="sm delivered">✓ Delivered</button><button class="sm revise">Reschedule</button>'}<button class="sm draft">Client update</button></div>
+ <div hidden class="editor"><p>Review the status and edit your message. Drafts are not saved.</p>
+ ${done?'':'<label>Current stage<select><option value="">Select</option><option value="ഫോട്ടോ തിരഞ്ഞെടുപ്പ് നടക്കുന്നു.">Photo selection</option><option value="ഫോട്ടോ എഡിറ്റിങ് നടക്കുന്നു.">Photo editing</option><option value="കളർ ഗ്രേഡിങ് നടക്കുന്നു.">Colour grading</option><option value="ആൽബം ഡിസൈൻ നടക്കുന്നു.">Album design</option><option value="വീഡിയോ എഡിറ്റിങ് നടക്കുന്നു.">Video editing</option><option value="നൽകാൻ തയ്യാറാണ്.">Ready to deliver</option></select></label>'}
+ <textarea rows="6" aria-label="Message"></textarea><p class="muted"></p><button class="primary send">Open WhatsApp ↗</button></div>`;
  const get=s=>a.querySelector(s);
  if(!done){
- get('.delivered').onclick=()=>{if(confirm(d.client_name+' · '+d.title+' നൽകി എന്ന് ഇന്നത്തെ തീയതിയിൽ രേഖപ്പെടുത്തണോ?'))markDel(d.deliverable_id)};
+ get('.delivered').onclick=()=>{if(confirm(d.client_name+' · '+d.title+' Mark as delivered today?'))markDel(d.deliverable_id)};
  get('.revise').onclick=()=>reschedDel(d.deliverable_id);
  }
  get('.draft').onclick=()=>get('.editor').hidden=!get('.editor').hidden;
@@ -483,14 +512,14 @@ function showDeliveries(){
  let last=done?messageFor(x,''):'';
  box.value=last;
  if(!done)get('select').onchange=e=>{
- if(box.value!==last&&!confirm('തിരുത്തിയ സന്ദേശം മാറ്റണോ?')){e.target.value='';return}
+ if(box.value!==last&&!confirm('Replace your edited message?')){e.target.value='';return}
  box.value=last=e.target.value?messageFor(x,e.target.value):'';
  };
  const raw=String(p.phone||'').replace(/[ ()-]/g,'');
  const phone=/^[6-9]\d{9}$/.test(raw)?'91'+raw:/^91[6-9]\d{9}$/.test(raw)?raw:/^\+[1-9]\d{7,14}$/.test(raw)?raw.slice(1):'';
- get('.editor .muted').textContent=phone?'നമ്പർ ഉറപ്പാക്കുക · +'+phone:'നമ്പർ ലഭ്യമല്ല. സന്ദേശം പകർത്താം.';
+ get('.editor .muted').textContent=phone?'Check the number · +'+phone:'Number unavailable. Copy the message.';
  get('.send').disabled=!phone;
- get('.send').onclick=()=>{if(!box.value.trim())return alert('സന്ദേശം എഴുതുക');if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(box.value.trim()),'_blank','noopener,noreferrer')};
+ get('.send').onclick=()=>{if(!box.value.trim())return alert('Enter a message');if(phone)window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(box.value.trim()),'_blank','noopener,noreferrer')};
  list.appendChild(a);
  });
 }
@@ -536,17 +565,17 @@ function drawBoard(el,projects,send,library=false){
   let trash=library&&trashOpen;
   const indexOf=new Map();
   const all=projects.slice().sort((a,b)=>String(a.shoot_date).localeCompare(String(b.shoot_date)));
-  const fields=[['client_name','ക്ലയന്റ് പേര്'],['phone','ഫോൺ','tel'],['event_name','ചടങ്ങ്'],['shoot_date','തീയതി','date'],['location','സ്ഥലം'],['photographers','ഫോട്ടോഗ്രാഫർമാർ · Yuvi, Vishnu'],['card_ids','Studio Card IDs · optional'],['package_amount','പാക്കേജ് ₹','number'],['advance_amount','അഡ്വാൻസ് ₹','number'],['notes','കുറിപ്പുകൾ']];
+  const fields=[['client_name','Client name'],['phone','Phone','tel'],['event_name','Event'],['shoot_date','Date','date'],['location','Location'],['photographers','Photographers · Yuvi, Vishnu'],['card_ids','Studio Card IDs · optional'],['package_amount','Package ₹','number'],['advance_amount','Advance ₹','number'],['notes','Notes']];
   const button=(a,i,title,style='')=>'<button type="button" class="btn sm '+style+'" data-op="'+a+'" data-index="'+i+'">'+title+'</button>';
   let busy=false;
-  el.innerHTML='<div class="card"><div class="row"><input type="search" placeholder="തിരയുക · പേര്, ചടങ്ങ്, തീയതി" aria-label="Search projects">'+'</div>'+(library?'<button class="btn sm" type="button" data-op="toggle">Trash</button>':'')+'</div><div data-confirm></div><div data-results></div>';
+  el.innerHTML='<div class="card"><div class="row"><input type="search" placeholder="Search · Search name, event, phone, date or ID" aria-label="Search projects">'+'</div>'+(library?'<button class="btn sm" type="button" data-op="toggle">Trash</button>':'')+'</div><div data-confirm></div><div data-results></div>';
   const search=el.querySelector('input'),out=el.querySelector('[data-results]');
   all.forEach((p,i)=>indexOf.set(p,i));
   const toggle=el.querySelector('[data-op=toggle]');
   const confirmBox=el.querySelector('[data-confirm]');
   function render(){
     confirmBox.innerHTML='';
-    if(toggle)toggle.textContent=trash?'← ലിസ്റ്റ്':'🗑️ Trash ('+bin.length+')';
+    if(toggle)toggle.textContent=trash?'← List':'🗑️ Trash ('+bin.length+')';
     const rows=all.filter(p=>{
       if((p.stage==='trash')!==trash)return false;
       if(library&&!trash&&listFilter==='active'&&['Closed','Trash'].includes(p.lifecycle_status))return false;
@@ -556,17 +585,17 @@ function drawBoard(el,projects,send,library=false){
       const i=indexOf.get(p),planned=p.stage==='planned',hasShoot=Boolean(p.shoot_id);
       const timeTag=hasShoot&&p.effective_start?(' · 🕒 '+fmtShortTime(p.effective_start)+(p.effective_end?' – '+fmtShortTime(p.effective_end):'')):'';
       let buttons='';
-      if(trash) buttons=button('restore',i,'Restore','primary')+button('purge',i,'Delete Permanently','danger');
+      if(trash) buttons=button('restore',i,'Restore','primary');
       else if(planned) buttons=(library?'':button('start',i,'▶ Start Shoot','primary'))+button('edit',i,'Edit')+button('trash',i,'Delete','danger');
-      else if(!library&&p.stage==='running') buttons=button('finish',i,'Finish Shoot','danger')+(hasShoot?button('edit_time',i,'✏️ സമയം മാറ്റുക'):'');
-      else if(library&&hasShoot) buttons=button('edit_time',i,'✏️ സമയം മാറ്റുക');
+      else if(!library&&p.stage==='running') buttons=button('finish',i,'Finish Shoot','danger')+(hasShoot?button('edit_time',i,'✏️ Edit time'):'');
+      else if(library&&hasShoot) buttons=button('edit_time',i,'✏️ Edit time');
       return '<article class="card"><strong>'+esc(p.client_name)+' · '+esc(p.event_name)+'</strong><div class="muted">'+esc([p.shoot_date,p.location,p.photographers,p.card_ids].filter(Boolean).join(' · '))+esc(timeTag)+'</div>'+
         (library?'<div class="muted">'+esc([p.project_id,p.lifecycle_status,p.import_status,p.backup_status,p.delivery_status,p.payment_status].filter(Boolean).join(' · '))+'</div>':'')+
         '<div class="row">'+buttons+'</div><div data-form="'+i+'"></div></article>';
     };
-    const group=(name,list)=>'<h3>'+name+' · '+list.length+'</h3>'+(list.map(card).join('')||'<p class="muted">ഇവിടെ പ്രോജക്ടുകളില്ല</p>');
-    const activeChip=library&&!trash&&listFilter==='active'?'<div class="row" style="margin-bottom:8px"><span class="badge">സജീവ പ്രോജക്റ്റുകൾ മാത്രം</span><button type="button" class="sm" data-op="show_all">എല്ലാം കാണുക</button></div>':'';
-    out.innerHTML=activeChip+(library?(trash&&bin.length&&!search.value.trim()?button('empty',0,'🗑️ Empty Trash ('+bin.length+')','danger'):'')+group(trash?'Trash':(listFilter==='active'?'സജീവ പ്രോജക്റ്റുകൾ':'Project List'),rows):group('Running Shoots',rows.filter(p=>p.stage==='running'))+group('Planned Shoots',rows.filter(p=>p.stage==='planned')));
+    const group=(name,list)=>'<h3>'+name+' · '+list.length+'</h3>'+(list.map(card).join('')||'<p class="muted">No matching projects</p>');
+    const activeChip=library&&!trash&&listFilter==='active'?'<div class="row" style="margin-bottom:8px"><span class="badge">Active projects only</span><button type="button" class="sm" data-op="show_all">Show all</button></div>':'';
+    out.innerHTML=activeChip+(library?group(trash?'Trash':(listFilter==='active'?'Active projects':'Project List'),rows):group('Running Shoots',rows.filter(p=>p.stage==='running'))+group('Planned Shoots',rows.filter(p=>p.stage==='planned')));
   }
   search.oninput=render;
   el.onclick=e=>{
@@ -575,32 +604,19 @@ function drawBoard(el,projects,send,library=false){
     const a=btn.dataset.op,i=Number(btn.dataset.index),p=all[i];
     if(a==='toggle'){trashOpen=trash=!trash;search.value='';updateStatHighlight();render();return}
     if(a==='show_all'){listFilter='all';updateStatHighlight();render();return}
-    if(trash&&(a==='empty'||a==='purge')){
-      const batch=a==='empty'?bin:[p];
-      if(!batch.length||batch.some(r=>!r||r.stage!=='trash'))return;
-      confirmBox.innerHTML='<section class="card" role="alert"><strong>'+batch.length+' പ്രോജക്റ്റ് സ്ഥിരമായി നീക്കണോ?</strong><p>'+batch.map(r=>esc(r.client_name+' · '+r.project_id)).join('<br>')+'</p><p>തിരിച്ചെടുക്കാനാവില്ല. ഫോട്ടോ, വീഡിയോ, ബാക്കപ്പ്, ക്ലയന്റ്, അക്കൗണ്ട്, ഡെലിവറി രേഖകൾ നിലനിൽക്കും.</p><button type="button" class="btn danger" data-confirm-delete>അതെ, നീക്കുക</button> <button type="button" class="btn" data-dismiss>Cancel</button><p data-error></p></section>';
-      confirmBox.querySelector('[data-dismiss]').onclick=()=>{if(!busy)confirmBox.innerHTML=''};
-      confirmBox.querySelector('[data-confirm-delete]').onclick=async ev=>{
-        if(busy)return;
-        busy=true;search.disabled=true;ev.currentTarget.disabled=true;
-        try{await send('purge',batch[0],{action:'purge',confirmed:true,items:batch.map(trashItem)});toast('Trash പുതുക്കി')}
-        catch(err){confirmBox.querySelector('[data-error]').textContent=err.message||String(err)}
-        finally{busy=false;search.disabled=false}
-      };
-      confirmBox.scrollIntoView({block:'nearest'});return
-    }
+    if(a==='trash'||a==='restore'){manageProject(p,a==='restore');return}
     const slot=out.querySelector('[data-form="'+i+'"]');
     if(!slot)return;
     if(a==='cancel'){slot.innerHTML='';return}
     if(a==='edit_time'){
       const sVal=toIstInput(p.effective_start||p.registered_start);
       const eVal=toIstInput(p.effective_end||p.registered_end);
-      slot.innerHTML='<form><p><strong>'+esc(p.client_name)+'</strong> · ഷൂട്ട് സമയം തിരുത്തുക (IST)</p>'+
-        '<p class="muted">സമയം മാറ്റിയാൽ Mac സിങ്ക് ചെയ്ത ശേഷം പുതിയ സമയം വെച്ച് വിട്ടുപോയ ഫോട്ടോകൾ കോപ്പി ചെയ്യാം.</p>'+
-        '<label>തുടങ്ങിയ സമയം (Start)<input type="datetime-local" name="start" required value="'+esc(sVal)+'"></label>'+
-        '<label>കഴിഞ്ഞ സമയം (End)<input type="datetime-local" name="end" '+(p.stage==='running'?'':'required ')+'value="'+esc(eVal)+'"></label>'+
-        '<label>കാരണം (Reason)<input type="text" name="reason" required placeholder="ഉദാ: ആദ്യത്തെ സമയം വിട്ടുപോയി"></label>'+
-        '<button type="submit" class="btn primary">പുതിയ സമയം സേവ് ചെയ്യുക</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
+      slot.innerHTML='<form><p><strong>'+esc(p.client_name)+'</strong> · Edit shoot time (IST)</p>'+
+        '<p class="muted">After changing the time Mac sync to copy any missed photos.</p>'+
+        '<label>Start (Start)<input type="datetime-local" name="start" required value="'+esc(sVal)+'"></label>'+
+        '<label>End (End)<input type="datetime-local" name="end" '+(p.stage==='running'?'':'required ')+'value="'+esc(eVal)+'"></label>'+
+        '<label>Reason (Reason)<input type="text" name="reason" required placeholder="e.g.: Start time was missed"></label>'+
+        '<button type="submit" class="btn primary">Save time</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
       const form=slot.querySelector('form');
       form.onsubmit=async ev=>{
         ev.preventDefault();if(busy)return;busy=true;
@@ -608,7 +624,7 @@ function drawBoard(el,projects,send,library=false){
         const startIso=body.start?(body.start.length===16?body.start+':00+05:30':body.start):'';
         const endIso=body.end?(body.end.length===16?body.end+':00+05:30':body.end):'';
         form.querySelector('[type=submit]').disabled=true;
-        try{await send('edit_time',p,{shoot_id:p.shoot_id,start:startIso,end:endIso,reason:body.reason});toast('പുതിയ സമയം സേവ് ചെയ്തു');}
+        try{await send('edit_time',p,{shoot_id:p.shoot_id,start:startIso,end:endIso,reason:body.reason});toast('Time saved');}
         catch(err){form.querySelector('[role=alert]').textContent=err.message||String(err);form.querySelector('[type=submit]').disabled=false;}
         finally{busy=false;}
       };
@@ -617,15 +633,15 @@ function drawBoard(el,projects,send,library=false){
     const edit=a==='edit',start=a==='start';
     const labels={edit:'Save Changes',start:'Confirm Start',finish:'Confirm Finish',trash:'Move to Trash',restore:'Restore Project'};
     const inputs=edit?fields:start?fields.slice(4,7):[];
-    const time=(!library&&(start||a==='finish')&&el.dataset.mac)?'<label>സമയം · IST (ഒഴിച്ചിട്ടാൽ ഇപ്പോൾ)<input type="datetime-local" name="timestamp"></label>':'';
-    slot.innerHTML='<form><p>'+esc(p.client_name)+' · '+(a==='trash'?'Trash-ലേക്ക് മാറ്റണോ? മീഡിയ മാറ്റില്ല.':labels[a])+'</p>'+inputs.map(([k,l,t])=>'<label>'+l+(k==='notes'?'<textarea name="notes">'+esc(p[k])+'</textarea>':'<input name="'+k+'" type="'+(t||'text')+'" '+(['client_name','event_name','shoot_date'].includes(k)?'required ':'')+(t==='number'?'min="0" step="0.01" ':'')+'value="'+esc(p[k]??'')+'">')+'</label>').join('')+time+'<button type="submit" class="btn primary">'+labels[a]+'</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
+    const time=(!library&&(start||a==='finish')&&el.dataset.mac)?'<label>Time · IST (leave blank for now)<input type="datetime-local" name="timestamp"></label>':'';
+    slot.innerHTML='<form><p>'+esc(p.client_name)+' · '+(a==='trash'?'Trash-Move to Trash? Media stays intact.':labels[a])+'</p>'+inputs.map(([k,l,t])=>'<label>'+l+(k==='notes'?'<textarea name="notes">'+esc(p[k])+'</textarea>':'<input name="'+k+'" type="'+(t||'text')+'" '+(['client_name','event_name','shoot_date'].includes(k)?'required ':'')+(t==='number'?'min="0" step="0.01" ':'')+'value="'+esc(p[k]??'')+'">')+'</label>').join('')+time+'<button type="submit" class="btn primary">'+labels[a]+'</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
     const form=slot.querySelector('form');
     form.onsubmit=async ev=>{
       ev.preventDefault();if(busy)return;busy=true;
       const body=Object.fromEntries(new FormData(form));
       if(body.timestamp)body.timestamp+=':00+05:30';
       form.querySelector('[type=submit]').disabled=true;
-      try{await send(a,p,body);toast('സേവ് ചെയ്തു');}
+      try{await send(a,p,body);toast('Saved');}
       catch(err){form.querySelector('[role=alert]').textContent=err.message||String(err);form.querySelector('[type=submit]').disabled=false;}
       finally{busy=false;}
     };
@@ -636,8 +652,7 @@ function drawBoard(el,projects,send,library=false){
 
     function manage(action,p,form){
       sessionStorage.removeItem('yuvi_last');
-      if(action==='purge')return new Promise((resolve,reject)=>google.script.run
-        .withSuccessHandler(()=>{refresh();resolve()}).withFailureHandler(reject).mobileClearTrash(PIN,form));
+      if(action==='purge')return Promise.reject(Error('Permanent deletion disabled'));
       return new Promise((resolve,reject)=>google.script.run
         .withSuccessHandler(()=>{refresh();resolve()}).withFailureHandler(reject)
         .mobileManage(PIN,action,p.project_id,p.version,form));
@@ -667,24 +682,24 @@ function drawBoard(el,projects,send,library=false){
       };
       google.script.run
         .withSuccessHandler((res) => { toast(res.message); document.querySelectorAll('#tab-new input,#tab-new textarea').forEach(el=>el.value=el.type==='number'?'0':''); refresh(); switchTab('shoot'); })
-        .withFailureHandler((err) => toast('പിശക്: ' + err.message))
+        .withFailureHandler((err) => toast('Error: ' + err.message))
         .mobileCreateProject(PIN, form);
     }
     function markDel(did) {
       google.script.run
         .withSuccessHandler((res) => { toast(res.message); refresh(); })
-        .withFailureHandler((err) => toast('പിശക്: ' + err.message))
+        .withFailureHandler((err) => toast('Error: ' + err.message))
         .mobileMarkDelivered(PIN, did);
     }
     function reschedDel(did) {
-      const nd = prompt('പുതിയ തീയതി നൽകുക (YYYY-MM-DD):');
+      const nd = prompt('Enter the new date (YYYY-MM-DD):');
       if (!nd) return;
-      const reason = prompt('തീയതി മാറ്റാനുള്ള കാരണം:');
+      const reason = prompt('Reason for change:');
       if (!reason) return;
-      const owner = prompt('വൈകിയത് ആരുടെ ഭാഗത്തുനിന്ന്? (studio അല്ലെങ്കിൽ client):', 'studio') || 'studio';
+      const owner = prompt('Delay owner? (studio or client):', 'studio') || 'studio';
       google.script.run
         .withSuccessHandler((res) => { toast(res.message); refresh(); })
-        .withFailureHandler((err) => toast('പിശക്: ' + err.message))
+        .withFailureHandler((err) => toast('Error: ' + err.message))
         .mobileRescheduleDelivery(PIN, did, nd, reason, owner);
     }
     if(PIN)refresh(true);

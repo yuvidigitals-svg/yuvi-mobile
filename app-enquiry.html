@@ -178,7 +178,7 @@
       .no-print { display: none !important; }
     }
   .yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
-</style>
+.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}</style>
 <link rel="prefetch" href="./app-files.html" as="document"></head>
 <body class="min-h-screen flex flex-col">
 
@@ -389,7 +389,7 @@
     return `
       <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2" data-pkg-picker>
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-slate-800">🎨 Session &amp; Package തിരഞ്ഞെടുക്കുക</span>
+          <span class="font-bold text-slate-800">🎨 Session &amp; Package Select</span>
           <span data-pkg-cat-badge class="badge border ${catStyle(selCat).badge}">${esc(selCat === 'ALL' ? 'All Sessions' : selCat)}</span>
         </div>
         <div class="flex flex-wrap gap-1.5" data-pkg-pills>
@@ -401,32 +401,32 @@
         </div>
         <div>
           <select name="package_id" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 font-medium">
-            <option value="">-- പാക്കേജ് തിരഞ്ഞെടുക്കുക --</option>
+            <option value="">-- Select package --</option>
             ${list.map(p => `<option value="${esc(p.package_id)}">${esc(p.package_name)}${p.badge ? ' [' + esc(p.badge) + ']' : ''} — ${inr(p.base_amount)}</option>`).join('')}
-            <option value="__CUSTOM__">➕ Custom / Manual Package (പുതിയത് ചേർക്കുക)</option>
+            <option value="__CUSTOM__">➕ Custom / Manual Package (Add new)</option>
           </select>
         </div>
         <div data-pkg-preview class="hidden rounded-lg p-2 text-[11px] border"></div>
         <div data-custom-box class="hidden bg-indigo-50 border border-indigo-200 rounded-lg p-2.5 space-y-2">
-          <div class="font-bold text-indigo-900">➕ മാനുവൽ / പുതിയ പാക്കേജ്</div>
+          <div class="font-bold text-indigo-900">➕ New custom package</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div><label class="font-semibold text-indigo-900 block mb-0.5">Package Name *</label><input name="custom_pkg_name" placeholder="ഉദാ: Haldi + Reel Special" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
-            <div><label class="font-semibold text-indigo-900 block mb-0.5">Session / Category</label><input name="custom_pkg_cat" value="${esc(selCat === 'ALL' ? 'Custom' : selCat)}" placeholder="ഉദാ: Wedding / Haldi" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
-            <div><label class="font-semibold text-indigo-900 block mb-0.5">Package Amount (₹)</label><input type="number" min="0" name="custom_pkg_amount" placeholder="ഉദാ: 18000" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
-            <div><label class="font-semibold text-indigo-900 block mb-0.5">Services / Deliverables</label><input name="custom_pkg_services" placeholder="ഉദാ: Stills + Reel (Soft Copy)" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
+            <div><label class="font-semibold text-indigo-900 block mb-0.5">Package Name *</label><input name="custom_pkg_name" placeholder="e.g. Haldi + Reel Special" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
+            <div><label class="font-semibold text-indigo-900 block mb-0.5">Session / Category</label><input name="custom_pkg_cat" value="${esc(selCat === 'ALL' ? 'Custom' : selCat)}" placeholder="e.g. Wedding / Haldi" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
+            <div><label class="font-semibold text-indigo-900 block mb-0.5">Package Amount (₹)</label><input type="number" min="0" name="custom_pkg_amount" placeholder="e.g. 18000" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
+            <div><label class="font-semibold text-indigo-900 block mb-0.5">Services / Deliverables</label><input name="custom_pkg_services" placeholder="e.g. Stills + Reel (Soft Copy)" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
             <div>
-              <label class="font-semibold text-indigo-900 block mb-0.5">Album / Output Type (ആൽബം / ലഭിക്കുന്നത്)</label>
+              <label class="font-semibold text-indigo-900 block mb-0.5">Album / Output Type (Album / Deliverables)</label>
               <select name="custom_pkg_has_album" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5">
                 <option value="0">No — Digital / No Album</option>
                 <option value="1">Yes — Album Included</option>
-                <option value="CUSTOM">➕ Manual / Custom (സ്വയം എഴുതുക)</option>
+                <option value="CUSTOM">➕ Manual / Custom (enter manually)</option>
               </select>
-              <input name="custom_pkg_deliverable_type" placeholder="ഉദാ: Reels Only / Framed Print / Stills Only" class="hidden mt-1.5 w-full border border-indigo-300 bg-white rounded-lg px-2 py-1.5" />
+              <input name="custom_pkg_deliverable_type" placeholder="e.g. Reels Only / Framed Print / Stills Only" class="hidden mt-1.5 w-full border border-indigo-300 bg-white rounded-lg px-2 py-1.5" />
             </div>
-            <div><label class="font-semibold text-indigo-900 block mb-0.5">Time / Duration (സമയം)</label><input name="custom_pkg_duration" placeholder="ഉദാ: 3 Hours / 10am–1pm" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
+            <div><label class="font-semibold text-indigo-900 block mb-0.5">Time / Duration</label><input name="custom_pkg_duration" placeholder="e.g. 3 Hours / 10am–1pm" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
           </div>
           <label class="flex items-center gap-2 text-[11px] font-semibold text-indigo-900">
-            <input type="checkbox" name="save_custom_pkg" value="1" checked /> ഈ പാക്കേജ് ലിസ്റ്റിലും Google Sheet-ലും സേവ് ചെയ്യുക
+            <input type="checkbox" name="save_custom_pkg" value="1" checked /> Save this package to the list and Google Sheets
           </label>
         </div>
         <input type="hidden" name="package_category" value="${esc(selCat)}" data-amount-target="${esc(amountField)}" />
@@ -525,9 +525,9 @@
       catHidden.value = cat;
       paintPills(cat);
       const list = cat === 'ALL' ? state.packages : state.packages.filter(p => p.category === cat);
-      pkgSel.innerHTML = `<option value="">-- പാക്കേജ് തിരഞ്ഞെടുക്കുക --</option>` +
+      pkgSel.innerHTML = `<option value="">-- Select package --</option>` +
         list.map(p => `<option value="${esc(p.package_id)}">${esc(p.package_name)}${p.badge ? ' [' + esc(p.badge) + ']' : ''} — ${inr(p.base_amount)}</option>`).join('') +
-        `<option value="__CUSTOM__">➕ Custom / Manual Package (പുതിയത് ചേർക്കുക)</option>`;
+        `<option value="__CUSTOM__">➕ Custom / Manual Package (Add new)</option>`;
       if (cat !== 'ALL' && formEl.custom_pkg_cat) formEl.custom_pkg_cat.value = cat;
       if (cat === 'Other' && !list.length) {
         pkgSel.value = '__CUSTOM__';
@@ -610,7 +610,7 @@
       const customOutputLabel = albumChoice === 'CUSTOM' ? String(fd.get('custom_pkg_deliverable_type') || '').trim() : '';
       const hasAlbum = albumChoice === '1';
       const dur = String(fd.get('custom_pkg_duration') || '').trim();
-      if (!name) return { error: 'ദയവായി Custom Package പേര് നൽകുക!' };
+      if (!name) return { error: 'Please enter a custom package name.' };
       const customPkg = {
         package_id: nextPackageId(),
         package_name: name,
@@ -975,7 +975,7 @@ function schedule(){
  const book=en?.rows||[], files=fi?.rows||[];
  const rows=book.concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
  const age=x=>x&&Date.now()-x.at<90000;
- const warning=[!age(en)?'Enquiry തുറന്ന് പുതുക്കുക':'',!age(fi)?'Files തുറന്ന് പുതുക്കുക':''].filter(Boolean).join(' · ');
+ const warning=[!age(en)?'Enquiry needs a refresh':'',!age(fi)?'Files needs a refresh':''].filter(Boolean).join(' · ');
  return {rows,warning};
 }
 function ymStep(ym,n){
@@ -987,15 +987,16 @@ function monthGrid(ym,selected,rows){
  let html='<div class="yc-head"><button type="button" data-move="-1" aria-label="Previous month">‹</button><b>'+start.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+'</b><button type="button" data-move="1" aria-label="Next month">›</button></div><div class="yc-grid">'+['Su','Mo','Tu','We','Th','Fr','Sa'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(start.getDay());
  for(let i=1;i<=new Date(y,m,0).getDate();i++){
   const d=ym+'-'+String(i).padStart(2,'0'),a=rows.filter(r=>r.date===d),n=a.filter(r=>!r.tentative).length;
-  html+='<button type="button" data-pick="'+d+'" aria-label="'+d+' · '+n+' bookings" aria-pressed="'+(d===selected)+'" class="'+(n>1?'many':n?'busy':a.length?'maybe':'')+'">'+i+'<span>'+(n>1?n:n?'●':a.length?'○':'')+'</span></button>';
+  const t=a.length-n;
+  html+='<button type="button" data-pick="'+d+'" aria-label="'+d+' · '+n+' shoots · '+t+' enquiries" aria-pressed="'+(d===selected)+'" class="'+(n>1?'many':n?'busy':t?'maybe':'')+'">'+i+'<span>'+(n?'<i class="ymark '+(n>1?'multi':'')+'">'+n+'</i>':'')+(t?'<i class="ymark lead">'+t+'</i>':'')+'</span></button>';
  }
- return html+'</div><div class="yc-key">🟠 ബുക്കിങ് / ഷൂട്ട്　🔴 ഒന്നിലധികം　🔵 എൻക്വയറി</div>'
+ return html+'</div><div class="yc-key">🟠 Booked / shoot　🔴 Multiple shoots　🔵 Enquiry</div>'
 }
 function dateReport(date,info){
  const a=info.rows.filter(r=>r.date===date),n=a.filter(r=>!r.tentative).length;
- return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'ഈ ദിവസം '+n+' ഷൂട്ട് / ബുക്കിങ് ഉണ്ട്':'ലഭ്യമായ വിവരങ്ങളിൽ ബുക്കിങ് കണ്ടില്ല')+'</b>':'ചടങ്ങിന്റെ തീയതി തിരഞ്ഞെടുക്കുക')+
- a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'എൻക്വയറി':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'സമയം ലഭ്യമല്ല',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
- (info.warning?'<p>⚠ '+esc(info.warning)+' · ലഭ്യത മുഴുവൻ ഉറപ്പായിട്ടില്ല.</p>':'')+'</div>'
+ return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'Scheduled: '+n+' shoot(s)':'No bookings found in loaded records')+'</b>':'Choose an event date')+
+ a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'Enquiry':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'Time unavailable',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
+ (info.warning?'<p>⚠ '+esc(info.warning)+' · Availability is not fully verified.</p>':'')+'</div>'
 }
 let scheduleAt=0;
 function confirmedRows(s){
@@ -1008,7 +1009,7 @@ function confirmedRows(s){
 }
 window.studioSchedule=()=>{
  if(!scheduleAt||!pinSessionToken_()||document.getElementById('yuviPinLockOverlay')?.classList.contains('hidden')===false)return null;
- return {at:scheduleAt,rows:confirmedRows(state).concat(state.enquiries.filter(e=>!e.converted_booking_id&&!/lost|cancel|deleted|closed/i.test(e.status)).map(e=>({date:e.function_date,name:getClient(e.client_id).full_name,event:e.function_type,place:e.venue_location,tentative:true,id:e.enquiry_id})))}
+ return {at:scheduleAt,rows:confirmedRows(state).concat(state.enquiries.filter(openLead).filter(e=>!e.converted_booking_id&&!/lost|cancel|deleted|closed/i.test(e.status)).map(e=>({date:e.function_date,name:getClient(e.client_id).full_name,event:e.function_type,place:e.venue_location,tentative:true,id:e.enquiry_id})))}
 };
 function bindDates(form,skip){
  const field=form.elements.event_date||form.elements.function_date;
@@ -1019,7 +1020,7 @@ function bindDates(form,skip){
  const info=schedule();
  if(!scheduleAt&&pinSessionToken_())info.rows.push(...confirmedRows(state));
  info.rows=info.rows.filter(r=>!skip||!r.tentative||r.id!==skip);
- slot.innerHTML='<button type="button" class="yc-open" data-month>📅 '+(expanded?'കലണ്ടർ അടയ്ക്കുക':'ബുക്കിങ് കലണ്ടർ നോക്കാം')+'</button>'+(expanded?monthGrid(ym,field.value,info.rows):'')+dateReport(field.value,info);
+ slot.innerHTML='<button type="button" class="yc-open" data-month>📅 '+(expanded?'Close calendar':'Check booking calendar')+'</button>'+(expanded?monthGrid(ym,field.value,info.rows):'')+dateReport(field.value,info);
  };
  field.oninput=field.onchange=()=>{if(field.value)ym=field.value.slice(0,7);if(form.elements.conflict_override)form.elements.conflict_override.checked=false;paint()};
  slot.onclick=e=>{
@@ -1037,12 +1038,12 @@ function checkFreshDate(form,paint){
  if(form.dataset.checking)return;
  form.dataset.checking='1';if(submit)submit.disabled=true;
  const before=submit?.textContent;
- if(submit)submit.textContent='തീയതി പരിശോധിക്കുന്നു…';
+ if(submit)submit.textContent='Checking date…';
  let finished=false;
  const timeout=setTimeout(()=>{if(!finished)failed()},20000);
  const restore=()=>{finished=true;clearTimeout(timeout);delete form.dataset.checking;if(submit){submit.disabled=false;submit.textContent=before}};
  
- const failed=()=>{if(finished)return;restore();toast('ബുക്കിങ് പരിശോധിക്കാനായില്ല. പുതുക്കിയ ശേഷം വീണ്ടും ശ്രമിക്കുക.')};
+ const failed=()=>{if(finished)return;restore();toast('Could not check bookings. Refresh and try again.')};
  google.script.run.withSuccessHandler(res=>{
  if(finished)return;
  if(!form.isConnected||date!==form.elements.event_date.value){restore();return}
@@ -1050,7 +1051,7 @@ function checkFreshDate(form,paint){
  const current=JSON.stringify(confirmedRows(state).filter(r=>r.date===date));
  const latest=JSON.stringify(confirmedRows(res.state).filter(r=>r.date===date));
  restore();
- if(latest!==current){alert('ഈ തീയതിയിലെ ബുക്കിങ് മാറി. ഫോം അടച്ച് പുതുക്കിയ ശേഷം വീണ്ടും പരിശോധിക്കുക.');return}
+ if(latest!==current){alert('The bookings for this date changed. Close the form and refresh before trying again.');return}
  paint();form.dataset.reviewed='yes';try{form.requestSubmit()}finally{delete form.dataset.reviewed}
  }).withFailureHandler(failed).getLiveAppState(pinSessionToken_())
 }
@@ -1095,7 +1096,7 @@ function yuviDates_(e){
       const params=new URLSearchParams({action:'TEMPLATE',text:[cli.full_name,e.event_name].filter(Boolean).join(' · '),location:e.venue_location||'',details:[b.booking_id,cli.phone_normalized||cli.phone_raw].filter(Boolean).join(' · '),ctz:'Asia/Kolkata'});
       params.set('dates',yuviDates_(e));
       return '<a class="block my-2 text-blue-800 underline font-semibold" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?'+esc(params.toString())+'">📅 Add to Google Calendar · '+esc(e.event_date)+' · '+esc(e.event_name)+'</a>';
-    }).join('')+'<small>Calendar-ൽ നേരത്തേ ചേർത്തിട്ടുണ്ടെങ്കിൽ വീണ്ടും Save ചെയ്യരുത്.</small>';
+    }).join('')+'<small>If already added, do not save this event again.</small>';
   }
   function dayPanel(ds){
     if(!ds||!ds.startsWith(calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'))return '';
@@ -1104,7 +1105,7 @@ function yuviDates_(e){
       if(!b||b.booking_status!=='Confirmed')return '';
       const cli=getClient(b.client_id);
       return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-share-bkg="'+esc(b.booking_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+calendarActions(b,cli,[e])+'</div>';
-    }).concat(state.enquiries.filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<button class="block bg-blue-50 p-2 rounded-lg" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button>')).join('');
+    }).concat(state.enquiries.filter(openLead).filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<button class="block bg-blue-50 p-2 rounded-lg" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button>')).join('');
     return '<section class="space-y-2 text-xs bg-white border p-3 rounded-xl"><b>'+ds.split('-').reverse().join('-')+'</b>'+(cards||'<p>No bookings or enquiries</p>')+'</section>';
   }
   function loadState() {
@@ -1152,7 +1153,7 @@ function yuviDates_(e){
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.authError) { handlePinAuthExpired_(); return; }
-          if (res && res.ok && res.state && Array.isArray(res.state.clients)) {
+          if(changing)return; if (res && res.ok && res.state && Array.isArray(res.state.clients)) {
             if (!res.packagesFromSheet) {
               res.state.packages = upgradePackagesIfLegacy_(res.state.packages);
             }
@@ -1184,24 +1185,24 @@ function yuviDates_(e){
       fmPin = (sessionStorage.getItem('yuvi_cloud_pin') || '').trim();
     } catch (e) {}
     if (!fmUrl) {
-      if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ സിങ്ക് ആയില്ല (${esc(fallbackReason || 'Files API link missing')}).`;
+      if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ Sync failed (${esc(fallbackReason || 'Files API link missing')}).`;
       if (manualClick) toast(`Sync failed: ${fallbackReason || 'Files link missing in Studio Settings'}`);
       return;
     }
     if (!fmPin) {
       if (!manualClick) {
-        if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ ആദ്യം മുകളിലെ <strong>Files</strong> ടാബിൽ PIN നൽകി ലോഗിൻ ചെയ്യുക, എന്നിട്ട് <strong>Bookings → Sync</strong> അമർത്തുക.`;
+        if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ Open <strong>Files</strong> and sign in, then tap <strong>Bookings → Sync</strong>.`;
         return;
       }
-      const typed = window.prompt('Files ആപ്പിലെ PIN നൽകുക (ഈ സെഷനിൽ ഒറ്റ തവണ മാത്രം):');
+      const typed = window.prompt('Enter your Files PIN for this session');
       if (!typed || !typed.trim()) {
-        if (sEl) sEl.innerHTML = '<strong>YUVI File Manager:</strong> PIN നൽകിയില്ല.';
+        if (sEl) sEl.innerHTML = '<strong>YUVI File Manager:</strong> PIN not entered.';
         return;
       }
       fmPin = typed.trim();
       try { sessionStorage.setItem('yuvi_cloud_pin', fmPin); } catch (e) {}
     }
-    if (sEl) sEl.innerHTML = '<strong>YUVI File Manager:</strong> നേരിട്ട് ചേർക്കുന്നു…';
+    if (sEl) sEl.innerHTML = '<strong>YUVI File Manager:</strong> Adding directly…';
     fetch(fmUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1219,23 +1220,23 @@ function yuviDates_(e){
           state.notifications.unshift({
             notification_id: nextId('NOT-', state.notifications, 'notification_id'),
             type: 'FILES_SYNC_OK',
-            title: `✓ Files-ൽ ആഡ് ആയി · ${bkg.booking_id}`,
-            message: `${payload.client_name || bkg.booking_id} (${data.project_id}) YUVI Files ആപ്പിൽ സുരക്ഷിതമായി ചേർത്തു. Mac-ലും 2 മിനിറ്റിനുള്ളിൽ എത്തും.`,
+            title: `✓ Files-linked · ${bkg.booking_id}`,
+            message: `${payload.client_name || bkg.booking_id} (${data.project_id}) YUVI Files Added. Mac-and 2 minutes.`,
             created_at: new Date().toISOString(),
             is_read: false
           });
           saveState(false); render();
           const curEl = document.getElementById('fmSyncStatus');
-          if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ ഉടൻ ചേർത്തു (<strong>${esc(data.project_id)}</strong>)`;
-          toast(`✓ ${payload.client_name || bkg.booking_id} Files-ൽ ആഡ് ആയി (${data.project_id})`);
+          if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ Added (<strong>${esc(data.project_id)}</strong>)`;
+          toast(`✓ ${payload.client_name || bkg.booking_id} Files-linked (${data.project_id})`);
         } else {
           const errMsg = (data && data.error) || 'Wrong Files PIN or error';
-          if (/PIN|പാസ്/.test(errMsg)) { try { sessionStorage.removeItem('yuvi_cloud_pin'); } catch (e) {} }
+          if (/PIN|password/.test(errMsg)) { try { sessionStorage.removeItem('yuvi_cloud_pin'); } catch (e) {} }
           state.notifications.unshift({
             notification_id: nextId('NOT-', state.notifications, 'notification_id'),
             type: 'FILES_SYNC_PENDING',
-            title: `⚠️ Files സിങ്ക് ബാക്കിയുണ്ട് · ${bkg.booking_id}`,
-            message: `${payload.client_name || bkg.booking_id} — ${errMsg}. ഹോം സ്ക്രീനിലെ Sync Now അമർത്തുക.`,
+            title: `⚠️ Files Sync pending · ${bkg.booking_id}`,
+            message: `${payload.client_name || bkg.booking_id} — ${errMsg}. Home screen Sync Now tap.`,
             created_at: new Date().toISOString(),
             is_read: false
           });
@@ -1254,12 +1255,12 @@ function yuviDates_(e){
 
   function pushBookingInstant_(bkg, cli, ev, manualClick) {
     if (!IS_APPS_SCRIPT) {
-      if (manualClick) toast('Apps Script web app-ൽ നിന്ന് മാത്രം Sync ചെയ്യാം.');
+      if (manualClick) toast('Apps Script web app-only Sync available.');
       return;
     }
     try {
       const statusEl = document.getElementById('fmSyncStatus');
-      if (statusEl) statusEl.innerHTML = '<strong>YUVI File Manager:</strong> അയക്കുന്നു…';
+      if (statusEl) statusEl.innerHTML = '<strong>YUVI File Manager:</strong> Sending…';
       const payload = {
         booking_id: bkg.booking_id,
         client_name: cli.full_name,
@@ -1286,7 +1287,7 @@ function yuviDates_(e){
           if (res && res.instant && res.project_id) {
             const ref = state.bookings.find(x => x.booking_id === bkg.booking_id);
             if (ref) { ref.studio_project_id = res.project_id; saveState(false); render(); }
-            if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ ഉടൻ ചേർത്തു (<strong>${esc(res.project_id)}</strong>)`;
+            if (sEl) sEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ Added (<strong>${esc(res.project_id)}</strong>)`;
             toast(`Added to YUVI File Manager (${res.project_id}) ✓`);
           } else {
             directPushToFiles_(payload, bkg, manualClick, (res && res.reason) || 'Script Properties setup pending');
@@ -1447,13 +1448,108 @@ function yuviDates_(e){
     else if (currentTab === 'payments') main.innerHTML = viewPayments();
     else if (currentTab === 'receipts') main.innerHTML = viewReceipts();
     else if (currentTab === 'reports') main.innerHTML = viewReports();
+    if(['dashboard','enquiries','bookings'].includes(currentTab))main.insertAdjacentHTML('afterbegin',management());
     bindViewEvents();
   }
 
+function openLead(e){return !e.trashedAt&&!e.converted_booking_id&&e.status!=='Confirmed'&&!state.bookings.some(b=>b.source_enquiry_id===e.enquiry_id)}
+function activeFollow(f){return !f.enquiry_id||state.enquiries.some(e=>e.enquiry_id===f.enquiry_id&&openLead(e))}
+function actionButton(kind,id,label){
+ return '<button type="button" data-studio-action="'+kind+'" data-ref="'+esc(id)+'" class="rounded-lg px-3 py-2 text-xs font-bold border '+(kind==='restore'||kind==='recover'?'text-emerald-800 bg-emerald-50':'text-rose-800 bg-rose-50')+'">'+label+'</button>'
+}
+let binOpen=false,changing=false;
+function deleteBookingButton(b){
+ if(b.booking_status!=='Confirmed')return '';
+ const stage=linkedFiles()?.bookingStage?.(b);
+ if(stage&&stage!=='planned')return '<small>Work protected</small>';
+ return actionButton('cancel',b.booking_id,'Delete')
+}
+function management(){
+ const q=document.getElementById('globalSearch').value.trim().toLowerCase();
+ const lead=state.enquiries.filter(e=>binOpen?!!e.trashedAt:openLead(e));
+ const bks=state.bookings.filter(b=>binOpen?b.booking_status==='Cancelled':b.booking_status==='Confirmed');
+ const match=(r,info)=>[getClient(r.client_id).full_name,getClient(r.client_id).phone_normalized,...info].join(' ').toLowerCase().includes(q);
+ const rows=[];
+ if(q||binOpen){
+ for(const e of lead)if(match(e,[e.enquiry_id,e.function_type,e.function_date]))rows.push([e,'Enquiry',e.enquiry_id,e.function_type,e.function_date,binOpen?actionButton('recover',e.enquiry_id,'Restore'):actionButton('trash',e.enquiry_id,'Delete')]);
+ for(const b of bks){
+ const dates=state.events.filter(e=>e.booking_id===b.booking_id).map(e=>e.event_date).join(', ');
+ if(match(b,[b.booking_id,b.studio_project_id,b.package_name,dates]))rows.push([b,binOpen?'Cancelled':'Booking',b.booking_id,b.package_name,dates,binOpen?actionButton('restore',b.booking_id,'Restore booking'):deleteBookingButton(b)]);
+ }}
+ return '<section class="bg-white rounded-xl p-3 mb-3 border text-xs"><div class="flex items-center justify-between gap-2"><strong>'+(binOpen?'Trash & cancelled bookings':'Find a client or booking')+'</strong><button type="button" data-studio-action="bin" class="border rounded-lg px-3 py-2">'+(binOpen?'Back to active':'Trash & cancelled')+'</button></div>'+
+ (q||binOpen?rows.map(([r,type,id,title,date,btn])=>'<div class="flex flex-wrap gap-2 justify-between items-center border-t py-2"><div><b>'+esc(getClient(r.client_id).full_name)+'</b> · '+type+'<br>'+esc([id,title,date].filter(Boolean).join(' · '))+'</div>'+btn+'</div>').join('')||'<p>No matching records.</p>':'<p class="text-slate-500">Use Search above to manage enquiries and bookings.</p>')+'</section>'
+}
+function linkedFiles(){try{return parent.document.getElementById('paneFil')?.contentWindow}catch{return null}}
+function unlocked(){return scheduleAt&&pinSessionToken_()&&document.getElementById('yuviPinLockOverlay')?.classList.contains('hidden')!==false}
+function runCloud(fn,...args){return new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error('Request timed out. Refresh before retrying.')),30000);
+ google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v)}).withFailureHandler(e=>{clearTimeout(timer);reject(e)})[fn](...args)
+})}
+async function changeRecord(kind,id){
+ if(changing)return;
+ const isLead=['trash','recover'].includes(kind),undo=['recover','restore'].includes(kind);
+ const item=isLead?state.enquiries.find(e=>e.enquiry_id===id):state.bookings.find(b=>b.booking_id===id);
+ if(!item||(isLead?(undo?!item.trashedAt:!openLead(item)):item.booking_status!==(undo?'Cancelled':'Confirmed')))return;
+ if(!unlocked()||_syncTimer){alert('Unlock Enquiry and wait for sync to finish.');return}
+ const who=getClient(item.client_id).full_name;
+ const message=isLead?(undo?'Restore enquiry and its follow-ups?':'Delete this enquiry? It will move to Trash and its follow-ups will be hidden.'):(undo?'Restore this booking? Check the team schedule first.':'Delete this unstarted booking? It will be marked Cancelled. Advance and receipt records are kept. No refund is issued.');
+ const dates=isLead?item.function_date:state.events.filter(e=>e.booking_id===id).map(e=>e.event_date).join(', ');
+ if(!confirm([message,who,id,dates,isLead?'':'Recorded payments: '+inr(bookingFinancials(item).paid),!isLead?'Linked planned projects will move to or from Files Trash. Media stays intact.':''].filter(Boolean).join('\n')))return;
+ changing=true;
+ const oldInert=document.body.inert;document.body.inert=true;
+ let saved=false;
+ try{
+ const token=pinSessionToken_(),snapshot=JSON.stringify(state);
+ const latest=await runCloud('getLiveAppState',token);
+ if(!latest?.ok||!unlocked()||token!==pinSessionToken_()||snapshot!==JSON.stringify(state))throw Error('Refresh Enquiry before retrying.');
+ const draft=latest.state;
+ if(JSON.stringify(draft.clients.find(c=>c.client_id===item.client_id))!==JSON.stringify(getClient(item.client_id)))throw Error('Client details changed. Please refresh.');
+ if(!isLead&&JSON.stringify(draft.events.filter(e=>e.booking_id===id))!==JSON.stringify(state.events.filter(e=>e.booking_id===id)))throw Error('Shoot details changed. Please refresh.');
+ const target=isLead?draft.enquiries.find(e=>e.enquiry_id===id):draft.bookings.find(b=>b.booking_id===id);
+ if(!target||JSON.stringify(target)!==JSON.stringify(item))throw Error('This record changed. Refresh and review it again.');
+ if(isLead){
+ if(target.converted_booking_id||draft.bookings.some(b=>b.source_enquiry_id===id))throw Error('This enquiry was converted. Manage its booking instead.');
+ if(undo)delete target.trashedAt;else target.trashedAt=new Date().toISOString();
+ }else{
+ if(JSON.stringify(draft.payments.filter(p=>p.booking_id===id))!==JSON.stringify(state.payments.filter(p=>p.booking_id===id)))throw Error('Payments changed. Refresh before retrying.');
+ if(undo){
+ const booked=confirmedRows(draft);
+ const conflict=draft.events.some(e=>e.booking_id===id&&booked.some(r=>r.date===e.event_date));
+ if(conflict&&!confirm('Another booking is scheduled on this date. Restore only if a team is available. Continue?'))return
+ }
+ target.booking_status=undo?'Confirmed':'Cancelled';
+ target.status_changed_at=new Date().toISOString();
+ }
+ const files=isLead?null:linkedFiles();
+ const job=await files?.prepareBookingChange?.(target,undo);
+ if(!isLead&&target.studio_project_id&&!job)throw Error('Open Files, unlock and refresh it first. Then retry.');
+ if(!unlocked()||snapshot!==JSON.stringify(state))throw Error('Data changed. Try again.');
+ const result=await runCloud('saveLiveAppState',JSON.stringify(draft),token);
+ if(!result?.ok)throw Error('Save not confirmed. Refresh to check.');
+ saved=true;
+ if(unlocked()&&pinSessionToken_()===token){state=draft;saveState(true);scheduleAt=Date.now();closeModal();render()}
+ if(job)await job();
+ toast(undo?'Restored':isLead?'Moved to Trash':'Booking cancelled');
+ }catch(err){alert((saved?'Enquiry saved. Check Files separately. ':'')+err.message)}
+ finally{changing=false;document.body.inert=oldInert}
+}
+window.manageFromFiles=(id,undo)=>{
+ if(!unlocked()){alert('Unlock Enquiry first.');return}
+ const b=state.bookings.find(b=>b.booking_id===id);
+ if(!b){alert('Refresh Enquiry and verify the booking.');return}
+ if(b.booking_status===(undo?'Confirmed':'Cancelled'))return 'already';
+ changeRecord(undo?'restore':'cancel',id)
+};
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-studio-action]');if(!btn)return;
+ if(btn.dataset.studioAction==='bin'){binOpen=!binOpen;render();return}
+ changeRecord(btn.dataset.studioAction,btn.dataset.ref)
+});
+
   function viewDashboard() {
-    const enqAll = state.enquiries;
+    const enqAll = state.enquiries.filter(openLead);
     const newEnq = enqAll.filter(e => e.status === 'New Enquiry').length;
-    const pendingFup = state.followups.filter(f => f.status === 'Pending').length;
+    const pendingFup = state.followups.filter(activeFollow).filter(f => f.status === 'Pending').length;
     const confirmedBkgs = state.bookings.filter(b => b.booking_status === 'Confirmed');
     const unlinkedCount = confirmedBkgs.filter(b => !b.studio_project_id).length;
     const advPending = confirmedBkgs.filter(b => bookingFinancials(b).paid === 0).length;
@@ -1462,11 +1558,11 @@ function yuviDates_(e){
     const totalOutstanding = confirmedBkgs.reduce((s, b) => s + bookingFinancials(b).balance, 0);
 
     const today = new Date().toISOString().slice(0, 10);
-    const urgentFups = state.followups.filter(f => f.status === 'Pending').slice(0, 4);
+    const urgentFups = state.followups.filter(activeFollow).filter(f => f.status === 'Pending').slice(0, 4);
 
     const modules = [
       ['Follow-ups', pendingFup + ' pending', 'followups', '⏰', 'bg-amber-50 text-amber-700'],
-      ['Booking Calendar', state.events.length + ' events', 'calendar', '📅', 'bg-blue-50 text-blue-700'],
+      ['Booking Calendar', confirmedRows(state).length + ' events', 'calendar', '📅', 'bg-blue-50 text-blue-700'],
       ['Quotations', state.quotations.length + ' ready', 'quotations', '📄', 'bg-purple-50 text-purple-700'],
       ['Agreements', state.agreements.filter(a => a.status !== 'Signed').length + ' unsigned', 'agreements', '✍️', 'bg-slate-100 text-slate-700'],
       ['Payments', inr(totalCollected), 'payments', '💳', 'bg-emerald-50 text-emerald-700'],
@@ -1494,7 +1590,7 @@ function yuviDates_(e){
         <div class="rounded-2xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-blue-900">🔄 ${unlinkedCount} Booking${unlinkedCount > 1 ? 's' : ''} Pending Sync to Files</div>
-            <div class="text-[11px] text-blue-700">ടാപ്പ് ചെയ്താൽ ഉടനെ Files ആപ്പിലും Mac-ലും കയറും.</div>
+            <div class="text-[11px] text-blue-700">Tap to sync bookings to Files.</div>
           </div>
           <button id="btnHomeSyncAll" class="pill-btn shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm">Sync Now</button>
         </div>` : `
@@ -1617,7 +1713,7 @@ function yuviDates_(e){
   }
 
   function viewEnquiries() {
-    const filtered = state.enquiries.filter(e => {
+    const filtered = state.enquiries.filter(openLead).filter(e => {
       const cli = getClient(e.client_id);
       if (enquiryStatusFilter !== 'ALL' && e.status !== enquiryStatusFilter) return false;
       return matchesFilters(e.actual_enquiry_date, `${e.enquiry_id} ${cli.full_name} ${cli.phone_normalized} ${e.source} ${e.function_type} ${e.venue_location}`);
@@ -1651,7 +1747,7 @@ function yuviDates_(e){
                   <div><strong>Phone:</strong> ${esc(cli.phone_normalized)}</div>
                 </div>
                 <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-1.5">
-                  <button data-edit-enq="${e.enquiry_id}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">✏️ Edit</button>
+                  ${actionButton('trash',e.enquiry_id,'Delete')}<button data-edit-enq="${e.enquiry_id}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">✏️ Edit</button>
                   <button data-open-enq="${e.enquiry_id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Details / Status</button>
                   <a href="tel:${esc(cli.phone_normalized)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs">📞 Call</a>
                   <a href="${waLink(cli.whatsapp_number, `Hello ${cli.full_name}, thank you for contacting FRAMES BY YUVI regarding your ${e.function_type}.`)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium">💬 WhatsApp</a>
@@ -1667,7 +1763,7 @@ function yuviDates_(e){
 
   function viewFollowUps() {
     const today = new Date().toISOString().slice(0, 10);
-    const items = state.followups.filter(f => {
+    const items = state.followups.filter(activeFollow).filter(f => {
       const cli = getClient(f.client_id);
       return matchesFilters(f.scheduled_date, `${f.followup_id} ${cli.full_name} ${f.notes}`);
     });
@@ -1716,7 +1812,7 @@ function yuviDates_(e){
   }
 
   function viewBookings() {
-    const list = state.bookings.filter(b => {
+    const list = state.bookings.filter(b=>b.booking_status!=='Cancelled').filter(b => {
       const cli = getClient(b.client_id);
       return matchesFilters(b.booking_date, `${b.booking_id} ${cli.full_name} ${b.package_name} ${b.services_summary}`);
     });
@@ -1757,7 +1853,7 @@ function yuviDates_(e){
                   <button data-add-pay="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">+ Payment / Receipt</button>
                   <button data-share-bkg="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">💬 WhatsApp (EN/ML)</button>
                   <button data-gen-agr="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Agreement PDF</button>
-                  <button data-studio-proj="${b.booking_id}" class="px-2.5 py-1 rounded-lg ${b.studio_project_id ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-blue-600 text-white'} text-xs font-medium">
+                  ${deleteBookingButton(b)}<button data-studio-proj="${b.booking_id}" class="px-2.5 py-1 rounded-lg ${b.studio_project_id ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-blue-600 text-white'} text-xs font-medium">
                     ${b.studio_project_id ? '✓ ' + esc(b.studio_project_id) : '🔄 Sync to File Manager'}
                   </button>
                 </div>
@@ -1778,16 +1874,17 @@ function yuviDates_(e){
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const evs = state.events.filter(e => e.event_date === ds && state.bookings.some(b=>b.booking_id===e.booking_id && b.booking_status==='Confirmed'));
-      const enqs = state.enquiries.filter(e => e.function_date === ds && !e.converted_booking_id);
+      const enqs = state.enquiries.filter(openLead).filter(e => e.function_date === ds && !e.converted_booking_id);
       const hasConflict = evs.length > 1;
       cells += `
         <div class="min-h-[82px] p-1.5 rounded-lg border ${hasConflict ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-white'}">
           <div class="flex items-center justify-between">
             <button data-day="${ds}" class="w-full py-1 font-bold text-xs rounded ${pickedDay===ds?'bg-[#581c2e] text-white':ds===indiaMonth()?'bg-blue-200':'text-slate-700'}">${d}</button>
-            ${hasConflict ? '<span class="text-[9px] font-bold text-amber-800 bg-amber-200 px-1 rounded" title="Multiple bookings">●</span>' : ''}
+            ${hasConflict ? '<span class="text-[9px] font-bold text-amber-800 bg-amber-200 px-1 rounded" title="Multiple bookings">🔴</span>' : ''}
           </div>
           <div class="mt-1 space-y-1">
-            ${evs.map(e => `<button data-share-bkg="${e.booking_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 truncate">${esc(e.event_name)} (${esc(e.assigned_team)})</button>`).join('')}
+            ${evs.length?'<i class="ymark '+(hasConflict?'multi':'')+'">'+evs.length+'</i>':''}${enqs.length?'<i class="ymark lead">'+enqs.length+'</i>':''}
+            ${evs.map(e => `<button data-share-bkg="${e.booking_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-orange-100 text-orange-900 truncate">${esc(e.event_name)} (${esc(e.assigned_team)})</button>`).join('')}
             ${enqs.map(e => `<button data-open-enq="${e.enquiry_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-blue-100 text-blue-800 truncate">Tent: ${esc(e.function_type)}</button>`).join('')}
           </div>
         </div>
@@ -1804,7 +1901,7 @@ function yuviDates_(e){
           <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
         </div>
         <div class="grid grid-cols-7 gap-1">${cells}</div>
-        <p class="text-xs text-slate-500">Green = Confirmed Booking Event · Blue = Tentative Enquiry · Red = Multiple bookings on the same date.</p>
+        <p class="text-xs text-slate-500">Orange = Booked · Blue = Enquiry · Red = Multiple shoots</p>
       </div>
     `;
   }
@@ -1896,7 +1993,7 @@ function yuviDates_(e){
                 <div class="flex gap-1.5 flex-wrap">
                   <button data-share-bkg="${a.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold">💬 WhatsApp</button>
                   <button data-print-agr="${a.agreement_id}" data-agr-lang="en" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-medium">EN PDF</button>
-                  <button data-print-agr="${a.agreement_id}" data-agr-lang="ml" class="px-2.5 py-1 rounded-lg bg-[#581c2e] text-white text-xs font-medium">മലയാളം PDF</button>
+                  <button data-print-agr="${a.agreement_id}" data-agr-lang="en" class="px-2.5 py-1 rounded-lg bg-[#581c2e] text-white text-xs font-medium">Malayalam PDF</button>
                   ${a.status !== 'Signed' ? `<button data-mark-signed="${a.agreement_id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium">Mark Signed</button>` : ''}
                 </div>
               </div>
@@ -1970,18 +2067,18 @@ function yuviDates_(e){
   }
 
   function viewReports() {
-    const totalEnq = state.enquiries.length;
+    const totalEnq = state.enquiries.filter(e=>!e.trashedAt).length;
     const confirmed = state.bookings.filter(b => b.booking_status === 'Confirmed');
     const convertedEnq = state.enquiries.filter(e => e.status === 'Confirmed' || e.converted_booking_id).length;
     const convRate = totalEnq ? Math.round((convertedEnq / totalEnq) * 100) : 0;
-    const cancelledEnq = state.enquiries.filter(e => e.status === 'Cancelled').length;
+    const cancelledEnq = state.enquiries.filter(e => !e.trashedAt&&e.status === 'Cancelled').length;
     const totalBookingValue = confirmed.reduce((s, b) => s + bookingFinancials(b).net, 0);
     const totalCollected = state.payments.filter(p => p.status === 'Confirmed').reduce((s, p) => s + Number(p.amount || 0), 0);
     const totalAdv = state.payments.filter(p => p.status === 'Confirmed' && p.payment_type === 'Advance').reduce((s, p) => s + Number(p.amount || 0), 0);
     const totalBal = Math.max(0, totalBookingValue - totalCollected);
 
     const bySource = {};
-    state.enquiries.forEach(e => { bySource[e.source] = (bySource[e.source] || 0) + 1; });
+    state.enquiries.filter(e=>!e.trashedAt).forEach(e => { bySource[e.source] = (bySource[e.source] || 0) + 1; });
 
     return `
       <div class="space-y-4">
@@ -2023,7 +2120,7 @@ function yuviDates_(e){
           </button>
           <button data-goto="followups" class="p-3.5 bg-white rounded-xl border border-slate-200 text-left">
             <div class="text-[11px] text-slate-500">Pending Follow-ups</div>
-            <div class="text-lg font-bold text-amber-700">${state.followups.filter(f => f.status === 'Pending').length}</div>
+            <div class="text-lg font-bold text-amber-700">${state.followups.filter(activeFollow).filter(f => f.status === 'Pending').length}</div>
           </button>
         </div>
 
@@ -2066,7 +2163,7 @@ function yuviDates_(e){
     btn.addEventListener('click', () => {
       const parsed = parseWhatsAppSnippet(box.value);
       if (!parsed.phone_normalized && !parsed.full_name) {
-        if (msg) msg.textContent = 'നമ്പർ അല്ലെങ്കിൽ പേര് കണ്ടെത്താനായില്ല. WhatsApp മെസ്സേജ് വീണ്ടും Paste ചെയ്യുക.';
+        if (msg) msg.textContent = 'No name or number found. Paste the message again.';
         return;
       }
       if (parsed.full_name && formEl.full_name && !formEl.full_name.value.trim()) formEl.full_name.value = parsed.full_name;
@@ -2082,8 +2179,8 @@ function yuviDates_(e){
       const existing = parsed.phone_normalized ? state.clients.find(c => c.phone_normalized === parsed.phone_normalized) : null;
       if (msg) {
         msg.textContent = existing
-          ? `പഴയ ക്ലയന്റ് കണ്ടെത്തി: ${existing.full_name} (${existing.phone_normalized}) · സേവ് ചെയ്യുമ്പോൾ ഡ്യൂപ്ലിക്കേറ്റ് ഒഴിവാക്കും ✓`
-          : `Auto-fill പൂർത്തിയായി ✓${parsed.phone_normalized ? ' · ' + parsed.phone_normalized : ''}${parsed.function_type ? ' · ' + parsed.function_type : ''}`;
+          ? `Existing client found: ${existing.full_name} (${existing.phone_normalized}) · The existing contact will be reused ✓`
+          : `Auto-fill complete ✓${parsed.phone_normalized ? ' · ' + parsed.phone_normalized : ''}${parsed.function_type ? ' · ' + parsed.function_type : ''}`;
       }
     });
   }
@@ -2093,10 +2190,10 @@ function yuviDates_(e){
       <form id="frmEnquiry" class="space-y-3 text-xs">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="font-bold text-emerald-900">📋 WhatsApp നമ്പർ / മെസ്സേജ് ഇവിടെ Paste ചെയ്യുക</label>
+            <label class="font-bold text-emerald-900">📋 Paste WhatsApp number or message</label>
             <button type="button" data-wa-fill class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0">✨ Auto-Fill</button>
           </div>
-          <textarea data-wa-box rows="2" class="w-full border border-emerald-200 bg-white rounded-lg px-2 py-1.5" placeholder="ഉദാ: Arya Santhosh&#10;+91 98470 12345&#10;Wedding / Maternity enquiry"></textarea>
+          <textarea data-wa-box rows="2" class="w-full border border-emerald-200 bg-white rounded-lg px-2 py-1.5" placeholder="Paste client details here"></textarea>
           <div data-wa-msg class="text-[11px] text-emerald-800 font-medium"></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2247,69 +2344,9 @@ function yuviDates_(e){
       saveState(); closeModal(); render();
       toast(`Updated ${e.enquiry_id} ✓`);
     });
-    document.getElementById('btnDeleteEnquiry').addEventListener('click', () => {
-      openModal('Confirm Delete Enquiry', `
-        <div class="space-y-3 text-xs">
-          <p class="text-slate-700">Are you sure you want to delete <strong>${esc(e.enquiry_id)}</strong> (<strong>${esc(cli.full_name)}</strong>)? This cannot be undone.</p>
-          <div class="flex gap-2">
-            <button id="btnConfirmDelEnq" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold">Yes, Delete</button>
-            <button id="btnCancelDelEnq" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
-          </div>
-        </div>
-      `);
-      document.getElementById('btnCancelDelEnq').addEventListener('click', () => showEditEnquiryModal(e.enquiry_id));
-      document.getElementById('btnConfirmDelEnq').addEventListener('click', () => {
-        state.enquiries = state.enquiries.filter(x => x.enquiry_id !== e.enquiry_id);
-        state.followups = state.followups.filter(f => f.enquiry_id !== e.enquiry_id);
-        const stillUsed = state.enquiries.some(x => x.client_id === e.client_id) || state.bookings.some(b => b.client_id === e.client_id);
-        if (!stillUsed) { state.clients = state.clients.filter(c => c.client_id !== e.client_id); }
-        logAction('DELETE_ENQUIRY', e.enquiry_id, `Deleted ${cli.full_name}`);
-        saveState(); closeModal(); render();
-        toast(`Deleted ${e.enquiry_id} ✓`);
-      });
-    });
+    document.getElementById('btnDeleteEnquiry').addEventListener('click',()=>changeRecord('trash',e.enquiry_id));
   }
-
-  function clearSampleDataOnly() {
-    const sampleClientIds = new Set(['CLI-0001', 'CLI-0002', 'CLI-0003']);
-    state.clients.forEach(c => { if (c.is_sample === true) sampleClientIds.add(c.client_id); });
-    const sampleEnqIds = new Set(['ENQ-0001', 'ENQ-0002', 'ENQ-0003']);
-    const sampleBkgIds = new Set(['BKG-0001', 'BKG-0002']);
-
-    const sCount = state.enquiries.filter(e => sampleEnqIds.has(e.enquiry_id) || sampleClientIds.has(e.client_id)).length
-      + state.bookings.filter(b => sampleBkgIds.has(b.booking_id) || sampleClientIds.has(b.client_id)).length;
-    if (sCount === 0) {
-      toast('No sample data left to clear!');
-      return;
-    }
-    openModal('Clear Demo / Sample Data', `
-      <div class="space-y-3 text-xs">
-        <p class="text-slate-700">This removes <strong>only the Demo/Sample records</strong> (Clients A/B/C, sample bookings, payments & receipts).</p>
-        <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">Your REAL enquiry and any new clients you added will stay 100% safe!</div>
-        <div class="flex gap-2">
-          <button id="btnConfirmClrSample" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold">Yes, Clear Sample Data</button>
-          <button id="btnCancelClrSample" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancel</button>
-        </div>
-      </div>
-    `);
-    document.getElementById('btnCancelClrSample').addEventListener('click', closeModal);
-    document.getElementById('btnConfirmClrSample').addEventListener('click', () => {
-      state.clients = state.clients.filter(c => !sampleClientIds.has(c.client_id));
-      state.enquiries = state.enquiries.filter(e => !sampleEnqIds.has(e.enquiry_id) && !sampleClientIds.has(e.client_id));
-      state.followups = state.followups.filter(f => !sampleEnqIds.has(f.enquiry_id) && !sampleClientIds.has(f.client_id));
-      state.bookings = state.bookings.filter(b => !sampleBkgIds.has(b.booking_id) && !sampleClientIds.has(b.client_id));
-      state.events = state.events.filter(ev => !sampleBkgIds.has(ev.booking_id));
-      state.quotations = state.quotations.filter(q => !sampleClientIds.has(q.client_id));
-      state.agreements = state.agreements.filter(a => !sampleBkgIds.has(a.booking_id) && !sampleClientIds.has(a.client_id));
-      state.payments = state.payments.filter(p => !sampleBkgIds.has(p.booking_id) && !sampleClientIds.has(p.client_id));
-      state.receipts = state.receipts.filter(r => !sampleBkgIds.has(r.booking_id) && !sampleClientIds.has(r.client_id));
-      state.notifications = state.notifications.filter(n => !String(n.notification_id).startsWith('NOT-000'));
-      logAction('CLEAR_SAMPLE_DATA', 'SYSTEM', 'Cleared demo/sample records while keeping real enquiries safe');
-      saveState(); closeModal(); render();
-      toast('Sample data cleared! Your real enquiry is safe ✓');
-    });
-  }
-
+  function clearSampleDataOnly(){binOpen=true;currentTab='dashboard';render();toast('Search and review individual records before moving them to Trash.')}
   function showDirectBookingModal(prefillEnqId) {
     const enq = prefillEnqId ? state.enquiries.find(e => e.enquiry_id === prefillEnqId) : null;
     const cli = enq ? getClient(enq.client_id) : null;
@@ -2323,22 +2360,22 @@ function yuviDates_(e){
         ${!enq ? `
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <label class="font-bold text-emerald-900">📋 WhatsApp നമ്പർ / മെസ്സേജ് Paste ചെയ്യുക</label>
+            <label class="font-bold text-emerald-900">📋 Paste WhatsApp number or message</label>
             <button type="button" data-wa-fill class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0">✨ Auto-Fill</button>
           </div>
-          <textarea data-wa-box rows="2" class="w-full border border-emerald-200 bg-white rounded-lg px-2 py-1.5" placeholder="പേര്, +91 നമ്പർ, സെഷൻ ഇവിടെ Paste ചെയ്യുക"></textarea>
+          <textarea data-wa-box rows="2" class="w-full border border-emerald-200 bg-white rounded-lg px-2 py-1.5" placeholder="Paste client details here"></textarea>
           <div data-wa-msg class="text-[11px] text-emerald-800 font-medium"></div>
         </div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div><label class="font-semibold block mb-1">Client Name *</label><input name="full_name" required value="${cli ? esc(cli.full_name) : ''}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Phone / WhatsApp *</label><input name="phone_raw" required value="${cli ? esc(cli.phone_normalized) : ''}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           ${buildPackagePickerHtml({ initialCat: initialCat || 'ALL', amountField: 'total_amount' })}
-          <div><label class="font-semibold block mb-1">Services (ഉൾപ്പെടുത്തിയ സേവനങ്ങൾ)</label><input name="booking_services" value="${esc(defaultPkg ? (defaultPkg.services || '') : '')}" placeholder="ഉദാ: Stills only" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <div><label class="font-semibold block mb-1">Deliverables (ലഭിക്കുന്നത്)</label><input name="booking_deliverables" value="${esc(defaultPkg ? (defaultPkg.deliverables || '') : '')}" placeholder="ഉദാ: Soft copies only" class="w-full border rounded-lg px-2.5 py-2" /></div>
+          <div><label class="font-semibold block mb-1">Services</label><input name="booking_services" value="${esc(defaultPkg ? (defaultPkg.services || '') : '')}" placeholder="e.g. Stills only" class="w-full border rounded-lg px-2.5 py-2" /></div>
+          <div><label class="font-semibold block mb-1">Deliverables</label><input name="booking_deliverables" value="${esc(defaultPkg ? (defaultPkg.deliverables || '') : '')}" placeholder="e.g. Soft copies only" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Event Date *</label><input type="date" name="event_date" required value="${enq?.function_date || ''}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Event Name</label><input name="event_name" value="${esc(enq?.function_type || (initialCat && initialCat !== 'ALL' ? initialCat : 'Wedding Ceremony'))}" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <div><label class="font-semibold block mb-1">Start Time (ടൈപ്പ് ചെയ്യാം)</label><input type="text" name="start_time" list="yuviTimePresets" value="9:00 AM" placeholder="ഉദാ: 9:30 AM അല്ലെങ്കിൽ 15:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <div><label class="font-semibold block mb-1">End Time (ടൈപ്പ് ചെയ്യാം)</label><input type="text" name="end_time" list="yuviTimePresets" value="3:00 PM" placeholder="ഉദാ: 2:30 PM അല്ലെങ്കിൽ 17:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
+          <div><label class="font-semibold block mb-1">Start Time (type here)</label><input type="text" name="start_time" list="yuviTimePresets" value="9:00 AM" placeholder="e.g. 9:30 AM or 15:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
+          <div><label class="font-semibold block mb-1">End Time (type here)</label><input type="text" name="end_time" list="yuviTimePresets" value="3:00 PM" placeholder="e.g. 2:30 PM or 17:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <datalist id="yuviTimePresets">
             <option value="6:00 AM"></option><option value="7:00 AM"></option><option value="8:00 AM"></option>
             <option value="9:00 AM"></option><option value="9:30 AM"></option><option value="10:00 AM"></option>
@@ -2348,13 +2385,13 @@ function yuviDates_(e){
             <option value="7:00 PM"></option><option value="8:00 PM"></option><option value="9:00 PM"></option><option value="10:00 PM"></option>
           </datalist>
           <div>
-            <label class="font-semibold block mb-1">Album / Output Type (ആൽബം / ലഭിക്കുന്നത്)</label>
+            <label class="font-semibold block mb-1">Album / Output Type (Album / Deliverables)</label>
             <select name="booking_has_album" class="w-full border rounded-lg px-2.5 py-2">
               <option value="0" ${defaultPkg && !pkgHasAlbum_(defaultPkg, null) ? 'selected' : ''}>No — Digital / No Album</option>
               <option value="1" ${!defaultPkg || pkgHasAlbum_(defaultPkg, null) ? 'selected' : ''}>Yes — Album Included</option>
-              <option value="CUSTOM">➕ Manual / Custom (സ്വയം എഴുതുക)</option>
+              <option value="CUSTOM">➕ Manual / Custom (enter manually)</option>
             </select>
-            <input name="booking_deliverable_type" placeholder="ഉദാ: Reels Only / Framed Print / Stills Only" class="hidden mt-1.5 w-full border border-indigo-300 rounded-lg px-2.5 py-2" />
+            <input name="booking_deliverable_type" placeholder="e.g. Reels Only / Framed Print / Stills Only" class="hidden mt-1.5 w-full border border-indigo-300 rounded-lg px-2.5 py-2" />
           </div>
           <div><label class="font-semibold block mb-1">Assigned Team</label><select name="assigned_team" class="w-full border rounded-lg px-2.5 py-2"><option>Team A</option><option>Team B</option><option>Team C</option></select></div>
           <div><label class="font-semibold block mb-1">Total Amount (₹)</label><input type="number" name="total_amount" value="${enq?.expected_amount || (defaultPkg ? defaultPkg.base_amount : 0)}" class="w-full border rounded-lg px-2.5 py-2" /></div>
@@ -2362,7 +2399,7 @@ function yuviDates_(e){
           <div><label class="font-semibold block mb-1">Venue / Location</label><input name="venue_location" value="${esc(enq?.venue_location || '')}" class="w-full border rounded-lg px-2.5 py-2" /></div>
         </div>
         <label class="flex items-center gap-2 text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-200">
-          <input type="checkbox" name="conflict_override" /> ഈ ദിവസം മറ്റൊരു ടീം ലഭ്യമാണെന്ന് പരിശോധിച്ചു. അധിക ബുക്കിങ് അനുവദിക്കുക
+          <input type="checkbox" name="conflict_override" /> I checked team availability. Allow an additional booking.
         </label>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Confirm Booking (Advance Optional)</button>
       </form>
@@ -2382,7 +2419,7 @@ function yuviDates_(e){
       const eventDate = fd.get('event_date');
       const hasConflict = confirmedRows(state).some(e=>e.date===eventDate)||schedule().rows.some(e=>!e.tentative&&e.date===eventDate);
       if (hasConflict && !fd.get('conflict_override')) {
-        toast(`ഈ തീയതിയിൽ നേരത്തേ ബുക്കിങ് ഉണ്ട്. മറ്റൊരു ടീം ലഭ്യമാണെന്ന് ഉറപ്പാക്കുക.`);
+        toast(`This date already has a booking. Confirm another team is available.`);
         return;
       }
       if(IS_APPS_SCRIPT&&!frmBkg.dataset.reviewed){checkFreshDate(frmBkg,paintDates);return}
@@ -2429,8 +2466,8 @@ function yuviDates_(e){
       state.notifications.unshift({
         notification_id: nextId('NOT-', state.notifications, 'notification_id'),
         type: 'BOOKING_CONFIRMED',
-        title: `ബുക്കിംഗ് സ്ഥിരീകരിച്ചു · ${bkgId}`,
-        message: `${c.full_name} (${pkg.package_name}, ${inr(netAmt)}, ${eventDate}) ബുക്ക് ആയിട്ടുണ്ട്. YUVI File Manager-ലേക്ക് ഉടൻ ആഡ് ചെയ്യാൻ അയച്ചു (5 മിനിറ്റ് സേഫ്റ്റി സിങ്കും സജീവമാണ്).`,
+        title: `Booking confirmed · ${bkgId}`,
+        message: `${c.full_name} (${pkg.package_name}, ${inr(netAmt)}, ${eventDate}) booked. YUVI File Manager-sent to Files (5 sync available).`,
         created_at: new Date().toISOString(),
         is_read: false
       });
@@ -2550,7 +2587,7 @@ function yuviDates_(e){
   }
 
   function showBookingConfirmedModal(bkgId) {
-    const b = state.bookings.find(x => x.booking_id === bkgId);
+    const b = state.bookings.find(x => x.booking_id === bkgId);if(b?.booking_status==='Cancelled'){toast('Booking cancelled');return}
     if (!b) return;
     const cli = getClient(b.client_id);
     const evs = state.events.filter(e => e.booking_id === b.booking_id);
@@ -2840,7 +2877,7 @@ function yuviDates_(e){
   }
 
   function showPaymentModal(bkgId) {
-    const b = state.bookings.find(x => x.booking_id === bkgId);
+    const b = state.bookings.find(x => x.booking_id === bkgId);if(b?.booking_status==='Cancelled'){toast('Booking cancelled');return}
     if (!b) return;
     const fin = bookingFinancials(b);
     openModal(`Record Payment — ${b.booking_id}`, `
@@ -2894,7 +2931,7 @@ function yuviDates_(e){
 
   function openSnapshotPopup(kind) {
     if (kind === 'enquiries') {
-      const items = state.enquiries;
+      const items = state.enquiries.filter(openLead);
       openModal(`All Enquiries (${items.length})`, `
         <div class="space-y-2.5 text-xs">
           ${items.length ? items.map(e => {
@@ -3080,7 +3117,7 @@ function yuviDates_(e){
     document.querySelectorAll('[data-open-client]').forEach(btn => {
       btn.addEventListener('click', () => {
         const c = getClient(btn.dataset.openClient);
-        const enqs = state.enquiries.filter(e => e.client_id === c.client_id);
+        const enqs = state.enquiries.filter(openLead).filter(e => e.client_id === c.client_id);
         const bkgs = state.bookings.filter(b => b.client_id === c.client_id);
         openModal(`Client Profile — ${c.full_name}`, `
           <div class="space-y-3 text-xs">
@@ -3247,9 +3284,9 @@ function yuviDates_(e){
     const cn = document.getElementById('calNext');
     if (cn) cn.addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } render(); });
     const cs = document.getElementById('btnClearSample');
-    if (cs) cs.addEventListener('click', clearSampleDataOnly);
+    if(cs)cs.textContent='Review Trash';if (cs) cs.addEventListener('click', clearSampleDataOnly);
     const rd = document.getElementById('btnResetDemo');
-    if (rd) rd.addEventListener('click', () => { state = defaultState(); saveState(); render(); toast('Reset to isolated sample data.'); });
+    if(rd)rd.hidden=true;
     const exq = document.getElementById('btnExportBackupQuick');
     if (exq) exq.addEventListener('click', exportBackup);
     const ex2 = document.getElementById('btnExportBackup2');
@@ -3353,15 +3390,15 @@ function yuviDates_(e){
         <img src="${FY_LOGO_DATA_URL}" alt="FRAMES BY YUVI" class="w-16 h-16 rounded-2xl shadow-lg mb-3 border border-[#e2b857]/40" />
         <div class="yuvi-brand-wordmark text-xl font-bold text-[#f8f9fa] tracking-wider">FRAMES BY YUVI</div>
         <div class="text-[11px] text-[#f3ce73] tracking-widest uppercase mb-5">Enquiry Management</div>
-        <div id="pinPromptTitle" class="text-sm font-semibold text-white mb-1">6 അക്ക PIN നൽകുക</div>
-        <div id="pinPromptSub" class="text-[11px] text-white/70 mb-5">ആറാം അക്കം നൽകുമ്പോൾ താനേ തുറക്കും</div>
+        <div id="pinPromptTitle" class="text-sm font-semibold text-white mb-1">Enter your six-digit PIN</div>
+        <div id="pinPromptSub" class="text-[11px] text-white/70 mb-5">Opens automatically after the sixth digit</div>
         <div id="pinDotsWrap" class="flex items-center justify-center gap-3.5 mb-3">
           ${[0,1,2,3,4,5].map(i => `<span data-pin-dot="${i}" class="w-3.5 h-3.5 rounded-full border-2 border-[#f3ce73]/70 bg-transparent transition-all duration-150"></span>`).join('')}
         </div>
         <div id="pinErrText" class="min-h-[20px] text-xs font-semibold text-rose-300 mb-4"></div>
         <div class="grid grid-cols-3 gap-3.5" id="pinKeypad">
           ${['1','2','3','4','5','6','7','8','9'].map(n => `<button type="button" class="pin-key" data-pin-key="${n}">${n}</button>`).join('')}
-          <button type="button" id="pinCancelBtn" class="pin-key !text-xs !font-semibold !text-white/75" style="visibility:hidden;">റദ്ദാക്കുക</button>
+          <button type="button" id="pinCancelBtn" class="pin-key !text-xs !font-semibold !text-white/75" style="visibility:hidden;">Cancel</button>
           <button type="button" class="pin-key" data-pin-key="0">0</button>
           <button type="button" class="pin-key !text-lg" data-pin-del="1" aria-label="Delete">⌫</button>
         </div>
@@ -3434,7 +3471,7 @@ function yuviDates_(e){
       setInterval(() => {
         const locked = document.getElementById('yuviPinLockOverlay') && !document.getElementById('yuviPinLockOverlay').classList.contains('hidden');
         const modalClosed = document.getElementById('modalRoot').classList.contains('hidden');
-        if (!locked && !document.hidden && modalClosed && !_syncTimer) {
+        if (!changing && !locked && !document.hidden && modalClosed && !_syncTimer) {
           pullFromCloud(false);
         }
       }, 30000);
@@ -3461,36 +3498,36 @@ function yuviDates_(e){
 
     if (reason === 'change') {
       _pinMode = 'change_old';
-      setPinTexts_('ഇപ്പോഴത്തെ 6 അക്ക PIN നൽകുക', 'PIN മാറ്റാൻ നിലവിലെ PIN ആദ്യം നൽകുക', true);
+      setPinTexts_('Enter current six-digit PIN', 'Verify your current PIN first', true);
       return;
     }
 
     if (IS_APPS_SCRIPT) {
       _pinMode = 'checking';
-      setPinTexts_('പരിശോധിക്കുന്നു...', 'ഒരു നിമിഷം', false);
+      setPinTexts_('Checking...', 'One moment', false);
       google.script.run
         .withSuccessHandler((res) => {
           if (res && res.hasPin) {
             _pinMode = 'unlock';
-            setPinTexts_('6 അക്ക PIN നൽകുക', 'ആറാം അക്കം നൽകുമ്പോൾ താനേ തുറക്കും', false);
+            setPinTexts_('Enter your six-digit PIN', 'Opens automatically after the sixth digit', false);
           } else {
             _pinMode = 'setup1';
-            setPinTexts_('പുതിയ 6 അക്ക PIN സെറ്റ് ചെയ്യുക', 'സുരക്ഷയ്ക്കായി ആദ്യ തവണ മാത്രം', false);
+            setPinTexts_('Set a new six-digit PIN', 'First-time setup only', false);
           }
         })
         .withFailureHandler(() => {
           _pinMode = 'unlock';
-          setPinTexts_('6 അക്ക PIN നൽകുക', 'ആറാം അക്കം നൽകുമ്പോൾ താനേ തുറക്കും', false);
+          setPinTexts_('Enter your six-digit PIN', 'Opens automatically after the sixth digit', false);
         })
         .getPinStatus();
     } else {
       const savedLocal = localStorage.getItem(PIN_LOCAL_KEY);
       if (savedLocal) {
         _pinMode = 'unlock';
-        setPinTexts_('6 അക്ക PIN നൽകുക', 'ആറാം അക്കം നൽകുമ്പോൾ താനേ തുറക്കും', false);
+        setPinTexts_('Enter your six-digit PIN', 'Opens automatically after the sixth digit', false);
       } else {
         _pinMode = 'setup1';
-        setPinTexts_('പുതിയ 6 അക്ക PIN സെറ്റ് ചെയ്യുക', 'സുരക്ഷയ്ക്കായി ആദ്യ തവണ മാത്രം', false);
+        setPinTexts_('Set a new six-digit PIN', 'First-time setup only', false);
       }
     }
   }
@@ -3522,15 +3559,15 @@ function yuviDates_(e){
       _pinDigits = '';
       _pinMode = 'setup2';
       renderPinDots_();
-      setPinTexts_('PIN വീണ്ടും നൽകി ഉറപ്പാക്കുക', 'അതേ 6 അക്ക PIN ഒന്നുകൂടി നൽകുക', false);
+      setPinTexts_('Confirm PIN', 'Enter the same six digits again', false);
       return;
     }
     if (_pinMode === 'setup2') {
       if (pin !== _pinTempFirst) {
         _pinTempFirst = '';
         _pinMode = 'setup1';
-        setPinTexts_('പുതിയ 6 അക്ക PIN സെറ്റ് ചെയ്യുക', 'സുരക്ഷയ്ക്കായി ആദ്യ തവണ മാത്രം', false);
-        pinErrorShake_('രണ്ട് PIN-ഉം ഒരുപോലെയല്ല — വീണ്ടും ശ്രമിക്കൂ');
+        setPinTexts_('Set a new six-digit PIN', 'First-time setup only', false);
+        pinErrorShake_('PINs do not match — Try again');
         return;
       }
       _pinBusy = true;
@@ -3539,9 +3576,9 @@ function yuviDates_(e){
           .withSuccessHandler((res) => {
             _pinBusy = false;
             if (res && res.ok) { if (res.sessionToken) setPinSessionToken_(res.sessionToken); toast('6-digit PIN saved securely ✓'); startUnlockedApp_(); }
-            else { _pinMode = 'setup1'; pinErrorShake_('PIN സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ'); }
+            else { _pinMode = 'setup1'; pinErrorShake_('PIN Could not save — Try again'); }
           })
-          .withFailureHandler(() => { _pinBusy = false; _pinMode = 'setup1'; pinErrorShake_('കണക്ഷൻ പ്രശ്നം — വീണ്ടും ശ്രമിക്കൂ'); })
+          .withFailureHandler(() => { _pinBusy = false; _pinMode = 'setup1'; pinErrorShake_('Connection issue — Try again'); })
           .setupAppPin(pin);
       } else {
         localStorage.setItem(PIN_LOCAL_KEY, await localHashPin_(pin));
@@ -3558,15 +3595,15 @@ function yuviDates_(e){
           .withSuccessHandler((res) => {
             _pinBusy = false;
             if (res && res.valid) { if (res.sessionToken) setPinSessionToken_(res.sessionToken); startUnlockedApp_(); }
-            else pinErrorShake_('PIN തെറ്റാണ് — വീണ്ടും ശ്രമിക്കൂ');
+            else pinErrorShake_('Incorrect PIN — Try again');
           })
-          .withFailureHandler(() => { _pinBusy = false; pinErrorShake_('കണക്ഷൻ പ്രശ്നം — വീണ്ടും ശ്രമിക്കൂ'); })
+          .withFailureHandler(() => { _pinBusy = false; pinErrorShake_('Connection issue — Try again'); })
           .verifyAppPin(pin);
       } else {
         const h = await localHashPin_(pin);
         _pinBusy = false;
         if (h === localStorage.getItem(PIN_LOCAL_KEY)) startUnlockedApp_();
-        else pinErrorShake_('PIN തെറ്റാണ് — വീണ്ടും ശ്രമിക്കൂ');
+        else pinErrorShake_('Incorrect PIN — Try again');
       }
       return;
     }
@@ -3581,21 +3618,21 @@ function yuviDates_(e){
               _pinDigits = '';
               _pinMode = 'change_new1';
               renderPinDots_();
-              setPinTexts_('പുതിയ 6 അക്ക PIN നൽകുക', 'മാറ്റേണ്ട പുതിയ PIN നൽകുക', true);
+              setPinTexts_('Enter your new six-digit PIN', 'Choose six digits', true);
             } else {
-              pinErrorShake_('PIN തെറ്റാണ് — വീണ്ടും ശ്രമിക്കൂ');
+              pinErrorShake_('Incorrect PIN — Try again');
             }
           })
-          .withFailureHandler(() => { _pinBusy = false; pinErrorShake_('കണക്ഷൻ പ്രശ്നം — വീണ്ടും ശ്രമിക്കൂ'); })
+          .withFailureHandler(() => { _pinBusy = false; pinErrorShake_('Connection issue — Try again'); })
           .verifyAppPin(pin);
       } else {
         const h = await localHashPin_(pin);
         _pinBusy = false;
         if (h === localStorage.getItem(PIN_LOCAL_KEY)) {
           _pinOldSaved = pin; _pinDigits = ''; _pinMode = 'change_new1'; renderPinDots_();
-          setPinTexts_('പുതിയ 6 അക്ക PIN നൽകുക', 'മാറ്റേണ്ട പുതിയ PIN നൽകുക', true);
+          setPinTexts_('Enter your new six-digit PIN', 'Choose six digits', true);
         } else {
-          pinErrorShake_('PIN തെറ്റാണ് — വീണ്ടും ശ്രമിക്കൂ');
+          pinErrorShake_('Incorrect PIN — Try again');
         }
       }
       return;
@@ -3605,15 +3642,15 @@ function yuviDates_(e){
       _pinDigits = '';
       _pinMode = 'change_new2';
       renderPinDots_();
-      setPinTexts_('പുതിയ PIN വീണ്ടും നൽകുക', 'അതേ 6 അക്കം ഉറപ്പാക്കുക', true);
+      setPinTexts_('Confirm the new PIN', 'Re-enter the same six digits', true);
       return;
     }
     if (_pinMode === 'change_new2') {
       if (pin !== _pinTempFirst) {
         _pinTempFirst = '';
         _pinMode = 'change_new1';
-        setPinTexts_('പുതിയ 6 അക്ക PIN നൽകുക', 'മാറ്റേണ്ട പുതിയ PIN നൽകുക', true);
-        pinErrorShake_('രണ്ട് PIN-ഉം ഒരുപോലെയല്ല — വീണ്ടും ശ്രമിക്കൂ');
+        setPinTexts_('Enter your new six-digit PIN', 'Choose six digits', true);
+        pinErrorShake_('PINs do not match — Try again');
         return;
       }
       _pinBusy = true;
@@ -3622,9 +3659,9 @@ function yuviDates_(e){
           .withSuccessHandler((res) => {
             _pinBusy = false;
             if (res && res.ok) { if (res.sessionToken) setPinSessionToken_(res.sessionToken); hidePinOverlay_(); toast('6-digit PIN updated ✓'); }
-            else { _pinMode = 'change_new1'; pinErrorShake_('PIN മാറ്റാൻ കഴിഞ്ഞില്ല — വീണ്ടും ശ്രമിക്കൂ'); }
+            else { _pinMode = 'change_new1'; pinErrorShake_('Could not change PIN — Try again'); }
           })
-          .withFailureHandler(() => { _pinBusy = false; pinErrorShake_('കണക്ഷൻ പ്രശ്നം — വീണ്ടും ശ്രമിക്കൂ'); })
+          .withFailureHandler(() => { _pinBusy = false; pinErrorShake_('Connection issue — Try again'); })
           .changeAppPin(_pinOldSaved, pin);
       } else {
         localStorage.setItem(PIN_LOCAL_KEY, await localHashPin_(pin));
