@@ -1,0 +1,12 @@
+{
+  "name": "FRAMES BY YUVI — Files",
+  "short_name": "Files",
+  "start_url": "./files.html",
+  "display": "standalone",
+  "background_color": "#0f171a",
+  "theme_color": "#0f171a",
+  "icons": [
+    { "src": "./files.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./files_1024.png", "sizes": "1024x1024", "type": "image/png" }
+  ]
+}
