@@ -969,9 +969,55 @@
   let state = loadState();
   let currentTab = 'dashboard';
   let enquiryStatusFilter = 'ALL';
-  let calYear = 2027;
-  let calMonth = 0; // Jan 2027 so conflict is immediately visible
-
+function yuviDates_(e){
+  const date=e.event_date,day=date.replace(/-/g,''),ms=Date.parse(date+'T00:00:00Z');
+  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==date)throw Error('Invalid shoot date');
+  const next=new Date(ms+86400000).toISOString().slice(0,10).replace(/-/g,'');
+  function time(v){
+    const m=String(v||'').trim().match(/^(\d{1,2})(?:[:.](\d{1,2}))?\s*(am|pm)?$/i);
+    if(!m||+m[2]>59||+m[1]>23||(m[3]&&(+m[1]<1||+m[1]>12)))return '';
+    const h=m[3]?+m[1]%12+(/pm/i.test(m[3])?12:0):+m[1];
+    return 'T'+String(h).padStart(2,'0')+String(m[2]||0).padStart(2,'0')+'00';
+  }
+  const a=time(e.start_time),b=time(e.end_time);
+  if(!a)return day+'/'+next;
+  if(!b||b===a){
+    const end=new Date(ms+(+a.slice(1,3)*60+Number(a.slice(3,5))+60)*60000);
+    return day+a+'/'+end.toISOString().slice(0,19).replace(/[-:]/g,'');
+  }
+  return day+a+'/'+(b<a?next:day)+b;
+}
+  const indiaMonth=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  let calYear=Number(indiaMonth().slice(0,4)),calMonth=Number(indiaMonth().slice(5,7))-1;
+  let bookingMode='calendar',pickedDay='';
+  function focusShoot(date){
+    if(!/^\d{4}-\d\d-\d\d$/.test(date))return;
+    calYear=Number(date.slice(0,4));calMonth=Number(date.slice(5,7))-1;
+    pickedDay=date;bookingMode='calendar';
+  }
+  function bookingScreen(){
+    const mode=currentTab==='calendar'?'calendar':bookingMode;
+    return '<div class="flex gap-2 mb-3">'+[['calendar','📅 Calendar'],['list','☰ List'],['today','Today']].map(([id,name])=>'<button data-book-mode="'+id+'" class="px-3 py-2 rounded-lg text-xs font-bold '+(mode===id?'bg-[#581c2e] text-white':'bg-white border')+'">'+name+'</button>').join('')+'</div>'+(mode==='list'?viewBookings():viewCalendar());
+  }
+  function calendarActions(b,cli,evs){
+    if(b.booking_status!=='Confirmed')return '';
+    return evs.map(e=>{
+      if(!/^\d{4}-\d\d-\d\d$/.test(e.event_date))return '';
+      const params=new URLSearchParams({action:'TEMPLATE',text:[cli.full_name,e.event_name].filter(Boolean).join(' · '),location:e.venue_location||'',details:[b.booking_id,cli.phone_normalized||cli.phone_raw].filter(Boolean).join(' · '),ctz:'Asia/Kolkata'});
+      params.set('dates',yuviDates_(e));
+      return '<a class="block my-2 text-blue-800 underline font-semibold" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render?'+esc(params.toString())+'">📅 Add to Google Calendar · '+esc(e.event_date)+' · '+esc(e.event_name)+'</a>';
+    }).join('')+'<small>Calendar-ൽ നേരത്തേ ചേർത്തിട്ടുണ്ടെങ്കിൽ വീണ്ടും Save ചെയ്യരുത്.</small>';
+  }
+  function dayPanel(ds){
+    if(!ds||!ds.startsWith(calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'))return '';
+    const cards=state.events.filter(e=>e.event_date===ds).map(e=>{
+      const b=state.bookings.find(b=>b.booking_id===e.booking_id);
+      if(!b||b.booking_status!=='Confirmed')return '';
+      const cli=getClient(b.client_id);
+      return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-share-bkg="'+esc(b.booking_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+calendarActions(b,cli,[e])+'</div>';
+    }).concat(state.enquiries.filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<button class="block bg-blue-50 p-2 rounded-lg" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button>')).join('');
+    return '<section class="space-y-2 text-xs bg-white border p-3 rounded-xl"><b>'+ds.split('-').reverse().join('-')+'</b>'+(cards||'<p>No bookings or enquiries</p>')+'</section>';
+  }
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1290,7 +1336,7 @@
     nav.innerHTML = TABS.map(([id, label]) => `
       <button data-tab="${id}" class="px-3 py-1.5 rounded-md transition ${currentTab === id ? 'bg-[#581c2e] text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${label}</button>
     `).join('');
-    nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { currentTab = b.dataset.tab; render(); }));
+    nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { bookingMode='calendar'; currentTab = b.dataset.tab; render(); }));
     document.querySelectorAll('.mob-nav').forEach(b => {
       b.classList.toggle('text-[#581c2e]', b.dataset.nav === currentTab);
       b.classList.toggle('font-bold', b.dataset.nav === currentTab);
@@ -1305,8 +1351,8 @@
     if (currentTab === 'dashboard') main.innerHTML = viewDashboard();
     else if (currentTab === 'enquiries') main.innerHTML = viewEnquiries();
     else if (currentTab === 'followups') main.innerHTML = viewFollowUps();
-    else if (currentTab === 'bookings') main.innerHTML = viewBookings();
-    else if (currentTab === 'calendar') main.innerHTML = viewCalendar();
+    else if (currentTab === 'bookings') main.innerHTML = bookingScreen();
+    else if (currentTab === 'calendar') main.innerHTML = bookingScreen();
     else if (currentTab === 'quotations') main.innerHTML = viewQuotations();
     else if (currentTab === 'agreements') main.innerHTML = viewAgreements();
     else if (currentTab === 'payments') main.innerHTML = viewPayments();
@@ -1608,7 +1654,7 @@
                 </div>
                 <div class="text-xs text-slate-600 space-y-1">
                   <div><strong>Package:</strong> ${esc(b.package_name)}</div>
-                  <div><strong>Events:</strong> ${evs.map(e => `${esc(e.event_name)} (${esc(e.event_date)} · ${esc(e.assigned_team)})`).join(', ') || 'TBD'}</div>
+                  ${calendarActions(b,cli,evs)}<div><strong>Events:</strong> ${evs.map(e => `${esc(e.event_name)} (${esc(e.event_date)} · ${esc(e.assigned_team)})`).join(', ') || 'TBD'}</div>
                   <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-lg p-2 mt-1">
                     <div><span class="block text-[10px] text-slate-500">Net</span><strong>${inr(fin.net)}</strong></div>
                     <div><span class="block text-[10px] text-slate-500">Paid</span><strong class="text-emerald-700">${inr(fin.paid)}</strong></div>
@@ -1642,17 +1688,17 @@
     for (let i = 0; i < firstDay; i++) cells += `<div class="h-20 bg-slate-50 rounded-lg border border-slate-100"></div>`;
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const evs = state.events.filter(e => e.event_date === ds);
+      const evs = state.events.filter(e => e.event_date === ds && state.bookings.some(b=>b.booking_id===e.booking_id && b.booking_status==='Confirmed'));
       const enqs = state.enquiries.filter(e => e.function_date === ds && !e.converted_booking_id);
       const hasConflict = evs.length > 1;
       cells += `
-        <div class="min-h-[82px] p-1.5 rounded-lg border ${hasConflict ? 'border-amber-400 bg-amber-50/60' : 'border-slate-200 bg-white'}">
+        <div class="min-h-[82px] p-1.5 rounded-lg border ${hasConflict ? 'border-red-400 bg-red-50' : 'border-slate-200 bg-white'}">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">${d}</span>
-            ${hasConflict ? '<span class="text-[9px] font-bold text-amber-800 bg-amber-200 px-1 rounded">Overlap</span>' : ''}
+            <button data-day="${ds}" class="w-full py-1 font-bold text-xs rounded ${pickedDay===ds?'bg-[#581c2e] text-white':ds===indiaMonth()?'bg-blue-200':'text-slate-700'}">${d}</button>
+            ${hasConflict ? '<span class="text-[9px] font-bold text-amber-800 bg-amber-200 px-1 rounded" title="Multiple bookings">●</span>' : ''}
           </div>
           <div class="mt-1 space-y-1">
-            ${evs.map(e => `<button data-open-bkg="${e.booking_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 truncate">${esc(e.event_name)} (${esc(e.assigned_team)})</button>`).join('')}
+            ${evs.map(e => `<button data-share-bkg="${e.booking_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 truncate">${esc(e.event_name)} (${esc(e.assigned_team)})</button>`).join('')}
             ${enqs.map(e => `<button data-open-enq="${e.enquiry_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-blue-100 text-blue-800 truncate">Tent: ${esc(e.function_type)}</button>`).join('')}
           </div>
         </div>
@@ -1665,11 +1711,11 @@
           <h2 class="font-bold text-sm sm:text-base">${months[calMonth]} ${calYear}</h2>
           <button id="calNext" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">Next →</button>
         </div>
-        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500">
+        ${dayPanel(pickedDay)}<div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500">
           <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
         </div>
         <div class="grid grid-cols-7 gap-1">${cells}</div>
-        <p class="text-xs text-slate-500">Green = Confirmed Booking Event · Blue = Tentative Enquiry · Amber Highlight = Multi-Team Overlap (conflict check active).</p>
+        <p class="text-xs text-slate-500">Green = Confirmed Booking Event · Blue = Tentative Enquiry · Red = Multiple bookings on the same date.</p>
       </div>
     `;
   }
@@ -2282,7 +2328,7 @@
         booking_status: 'Confirmed', agreement_status: 'Unsigned Draft', studio_project_id: '', is_historical: false, notes: ''
       };
       state.bookings.unshift(newBkg);
-      const newEv = {
+      const newEv = { calendarRequested:true,
         event_id: nextId('EVT-', state.events, 'event_id'), booking_id: bkgId, event_name: fd.get('event_name'), event_date: eventDate,
         start_time: startTime, end_time: endTime, venue_location: fd.get('venue_location'), assigned_team: fd.get('assigned_team'),
         conflict_override: Boolean(fd.get('conflict_override')), conflict_reason: hasConflict ? 'Authorized multi-team override' : ''
@@ -2300,7 +2346,7 @@
       });
       if (enq) { enq.status = 'Confirmed'; enq.converted_booking_id = bkgId; }
       logAction('CREATE_BOOKING', bkgId, `Confirmed (${hasConflict ? 'multi-team override' : 'no conflict'}) · File Manager sync queued`);
-      saveState(); pushBookingInstant_(newBkg, c, newEv); currentTab = 'bookings'; render();
+      saveState(); pushBookingInstant_(newBkg, c, newEv); focusShoot(eventDate); currentTab = 'bookings'; render();
       toast(`Booking ${bkgId} confirmed! Syncing to File Manager ✓`);
       showBookingConfirmedModal(bkgId);
     });
@@ -2434,7 +2480,7 @@
           <div class="font-bold text-sm text-emerald-900">${esc(cli.full_name)} · ${esc(cli.phone_normalized || '')}</div>
           <div class="text-emerald-800"><strong>${esc(b.package_name)}</strong> · ${inr(fin.net)} · ${esc(evDate)}${evTime ? ' (' + esc(evTime) + ')' : ''}</div>
           <div class="pt-0.5"><span class="badge ${hasAlb ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${esc(prof.tagEn)}</span></div>
-          <div id="fmSyncStatus" class="text-[11px] text-emerald-700 pt-1"><strong>YUVI File Manager:</strong> ${b.studio_project_id ? '✓ ചേർത്തു (<strong>' + esc(b.studio_project_id) + '</strong>)' : 'Google Sheet-ലേക്ക് സേവ് ചെയ്തു · സിങ്ക് പരിശോധിക്കുന്നു…'}</div>
+          ${calendarActions(b,cli,evs)}<div id="fmSyncStatus" class="text-[11px] text-emerald-700 pt-1"><strong>YUVI File Manager:</strong> ${b.studio_project_id ? '✓ ചേർത്തു (<strong>' + esc(b.studio_project_id) + '</strong>)' : 'Google Sheet-ലേക്ക് സേവ് ചെയ്തു · സിങ്ക് പരിശോധിക്കുന്നു…'}</div>
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
@@ -2923,13 +2969,19 @@
   }
 
   function bindViewEvents() {
+    document.querySelectorAll('[data-book-mode]').forEach(el=>el.onclick=()=>{
+      currentTab='bookings';bookingMode=el.dataset.bookMode;
+      if(bookingMode==='today')focusShoot(indiaMonth());
+      render();
+    });
+    document.querySelectorAll('[data-day]').forEach(el=>el.onclick=()=>{focusShoot(el.dataset.day);render()});
     document.querySelectorAll('[data-snapshot-popup]').forEach(btn => {
       btn.addEventListener('click', () => openSnapshotPopup(btn.dataset.snapshotPopup));
     });
     document.querySelectorAll('[data-goto]').forEach(btn => {
       btn.addEventListener('click', () => {
         const [tab, st] = btn.dataset.goto.split(':');
-        currentTab = tab;
+        bookingMode='calendar'; currentTab = tab;
         if (st) enquiryStatusFilter = st;
         render();
       });
@@ -3158,7 +3210,7 @@
   document.getElementById('filterMonth').addEventListener('change', render);
   document.getElementById('filterYear').addEventListener('change', render);
   document.getElementById('globalSearch').addEventListener('input', render);
-  document.querySelectorAll('.mob-nav').forEach(b => b.addEventListener('click', () => { currentTab = b.dataset.nav; render(); }));
+  document.querySelectorAll('.mob-nav').forEach(b => b.addEventListener('click', () => { bookingMode='calendar'; currentTab = b.dataset.nav; render(); }));
   document.getElementById('btnNotifications').addEventListener('click', () => {
     state.notifications.forEach(n => n.is_read = true);
     saveState(); renderNav();
