@@ -413,7 +413,15 @@
             <div><label class="font-semibold text-indigo-900 block mb-0.5">Session / Category</label><input name="custom_pkg_cat" value="${esc(selCat === 'ALL' ? 'Custom' : selCat)}" placeholder="ഉദാ: Wedding / Haldi" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
             <div><label class="font-semibold text-indigo-900 block mb-0.5">Package Amount (₹)</label><input type="number" min="0" name="custom_pkg_amount" placeholder="ഉദാ: 18000" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
             <div><label class="font-semibold text-indigo-900 block mb-0.5">Services / Deliverables</label><input name="custom_pkg_services" placeholder="ഉദാ: Stills + Reel (Soft Copy)" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
-            <div><label class="font-semibold text-indigo-900 block mb-0.5">Album Included? (ആൽബം ഉണ്ടോ?)</label><select name="custom_pkg_has_album" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5"><option value="0">No — Soft Copy / Reel Only</option><option value="1">Yes — Album Included</option></select></div>
+            <div>
+              <label class="font-semibold text-indigo-900 block mb-0.5">Album / Output Type (ആൽബം / ലഭിക്കുന്നത്)</label>
+              <select name="custom_pkg_has_album" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5">
+                <option value="0">No — Digital / No Album</option>
+                <option value="1">Yes — Album Included</option>
+                <option value="CUSTOM">➕ Manual / Custom (സ്വയം എഴുതുക)</option>
+              </select>
+              <input name="custom_pkg_deliverable_type" placeholder="ഉദാ: Reels Only / Framed Print / Stills Only" class="hidden mt-1.5 w-full border border-indigo-300 bg-white rounded-lg px-2 py-1.5" />
+            </div>
             <div><label class="font-semibold text-indigo-900 block mb-0.5">Time / Duration (സമയം)</label><input name="custom_pkg_duration" placeholder="ഉദാ: 3 Hours / 10am–1pm" class="w-full border border-indigo-200 bg-white rounded-lg px-2 py-1.5" /></div>
           </div>
           <label class="flex items-center gap-2 text-[11px] font-semibold text-indigo-900">
@@ -475,6 +483,13 @@
         }
         if (formEl.booking_has_album && formEl.custom_pkg_has_album) {
           formEl.booking_has_album.value = formEl.custom_pkg_has_album.value;
+          if (formEl.booking_deliverable_type) {
+            formEl.booking_deliverable_type.classList.toggle('hidden', formEl.booking_has_album.value !== 'CUSTOM');
+            if (formEl.custom_pkg_deliverable_type) formEl.booking_deliverable_type.value = formEl.custom_pkg_deliverable_type.value;
+          }
+        }
+        if (formEl.custom_pkg_has_album && formEl.custom_pkg_deliverable_type) {
+          formEl.custom_pkg_deliverable_type.classList.toggle('hidden', formEl.custom_pkg_has_album.value !== 'CUSTOM');
         }
         if (formEl.custom_pkg_name && formEl.custom_pkg_name.value.trim()) {
           syncFnValue(formEl.custom_pkg_name.value.trim(), false);
@@ -550,9 +565,29 @@
         if (pkgSel.value === '__CUSTOM__' && amountEl) amountEl.value = formEl.custom_pkg_amount.value;
       });
     }
-    if (formEl.custom_pkg_has_album && formEl.booking_has_album) {
+    if (formEl.custom_pkg_has_album) {
       formEl.custom_pkg_has_album.addEventListener('change', () => {
-        if (pkgSel.value === '__CUSTOM__') formEl.booking_has_album.value = formEl.custom_pkg_has_album.value;
+        const isCust = formEl.custom_pkg_has_album.value === 'CUSTOM';
+        if (formEl.custom_pkg_deliverable_type) {
+          formEl.custom_pkg_deliverable_type.classList.toggle('hidden', !isCust);
+          if (isCust) formEl.custom_pkg_deliverable_type.focus();
+        }
+        if (pkgSel.value === '__CUSTOM__' && formEl.booking_has_album) {
+          formEl.booking_has_album.value = formEl.custom_pkg_has_album.value;
+          if (formEl.booking_deliverable_type) formEl.booking_deliverable_type.classList.toggle('hidden', !isCust);
+        }
+      });
+    }
+    if (formEl.custom_pkg_deliverable_type && formEl.booking_deliverable_type) {
+      formEl.custom_pkg_deliverable_type.addEventListener('input', () => {
+        if (pkgSel.value === '__CUSTOM__') formEl.booking_deliverable_type.value = formEl.custom_pkg_deliverable_type.value;
+      });
+    }
+    if (formEl.booking_has_album && formEl.booking_deliverable_type) {
+      formEl.booking_has_album.addEventListener('change', () => {
+        const isCust = formEl.booking_has_album.value === 'CUSTOM';
+        formEl.booking_deliverable_type.classList.toggle('hidden', !isCust);
+        if (isCust) formEl.booking_deliverable_type.focus();
       });
     }
     if (o.preselectPkgId) {
@@ -570,7 +605,9 @@
       const cat = String(fd.get('custom_pkg_cat') || 'Other').trim() || 'Other';
       const amt = Number(fd.get('custom_pkg_amount') || fallbackAmount || 0);
       const services = String(fd.get('custom_pkg_services') || '').trim();
-      const hasAlbum = String(fd.get('custom_pkg_has_album') || '') === '1';
+      const albumChoice = String(fd.get('custom_pkg_has_album') || '0');
+      const customOutputLabel = albumChoice === 'CUSTOM' ? String(fd.get('custom_pkg_deliverable_type') || '').trim() : '';
+      const hasAlbum = albumChoice === '1';
       const dur = String(fd.get('custom_pkg_duration') || '').trim();
       if (!name) return { error: 'ദയവായി Custom Package പേര് നൽകുക!' };
       const customPkg = {
@@ -579,9 +616,10 @@
         category: cat,
         base_amount: amt,
         services: services || name,
-        deliverables: services || (hasAlbum ? 'Edited photos + Album' : 'Soft copies'),
-        album_specs: hasAlbum ? 'Album Included' : '',
+        deliverables: services || customOutputLabel || (hasAlbum ? 'Edited photos + Album' : 'Soft copies'),
+        album_specs: hasAlbum ? 'Album Included' : (customOutputLabel || ''),
         has_album: hasAlbum,
+        custom_deliverable_label: customOutputLabel,
         default_duration: dur,
         travel_terms: 'Standard',
         delivery_timeline: '',
@@ -610,9 +648,25 @@
 
   function pkgDeliveryProfile_(pkg, bkg) {
     const hasAlbum = pkgHasAlbum_(pkg, bkg);
-    const raw = [
+    const manualLabel = String((bkg && bkg.custom_deliverable_label) || (pkg && pkg.custom_deliverable_label) || '').trim();
+    if (!hasAlbum && manualLabel) {
+      return {
+        hasAlbum: false, hasReel: /reel|video|റീൽ|വീഡിയോ/i.test(manualLabel), hasStills: /still|photo|ഫോട്ടോ/i.test(manualLabel), hasEditing: /edit|എഡിറ്റ്/i.test(manualLabel), editingExtra: /editing\s*extra/i.test(manualLabel),
+        tagEn: manualLabel,
+        tagMl: manualLabel,
+        waRuleEn: `• *Delivery:* ${manualLabel} will be provided after balance payment (No printed album included).`,
+        waRuleMl: `• *ഡെലിവറി:* ബാക്കി തുക അടച്ചതിന് ശേഷം ${manualLabel} നൽകുന്നതാണ് (പ്രിന്റ് ചെയ്ത ആൽബം ഉൾപ്പെട്ടിട്ടില്ല).`,
+        pdfBoxEn: `<strong>Delivery Details:</strong> ${esc(manualLabel)} will be provided after full balance payment. No printed album is included unless listed above.`,
+        pdfBoxMl: `<strong>ഡെലിവറി വിവരങ്ങൾ:</strong> മുഴുവൻ ബാക്കി തുകയും അടച്ചതിന് ശേഷം ${esc(manualLabel)} നൽകുന്നതാണ്.`,
+        pdfClause4En: `<p>${esc(manualLabel)} will be delivered as agreed after the event and full balance payment.</p>`,
+        pdfClause4Ml: `<p>പരിപാടിക്കും മുഴുവൻ ബാക്കി തുക അടച്ചതിനും ശേഷം <strong>${esc(manualLabel)}</strong> നിശ്ചയിച്ച പ്രകാരം കൈമാറുന്നതാണ്.</p>`
+      };
+    }
+    const svcRaw = [
       (bkg && bkg.services_summary) || (pkg && pkg.services) || '',
-      (bkg && bkg.deliverables_summary) || (pkg && pkg.deliverables) || '',
+      (bkg && bkg.deliverables_summary) || (pkg && pkg.deliverables) || ''
+    ].join(' ').trim().toLowerCase();
+    const raw = svcRaw || [
       (bkg && bkg.package_name) || (pkg && pkg.package_name) || ''
     ].join(' ').toLowerCase();
     const hasReel = /\breel|\bvideo|റീൽ|വീഡിയോ/.test(raw);
@@ -768,7 +822,7 @@
           <div><label class="font-semibold block mb-1">Badge (Optional)</label><select name="badge" class="w-full border rounded-lg px-2.5 py-2"><option value="">None</option><option value="POPULAR" ${existing && existing.badge === 'POPULAR' ? 'selected' : ''}>POPULAR</option><option value="PREMIUM" ${existing && existing.badge === 'PREMIUM' ? 'selected' : ''}>PREMIUM</option><option value="CUSTOM" ${existing && existing.badge === 'CUSTOM' ? 'selected' : ''}>CUSTOM</option></select></div>
           <div class="sm:col-span-2"><label class="font-semibold block mb-1">Services Included</label><textarea name="services" rows="2" class="w-full border rounded-lg px-2.5 py-2">${existing ? esc(existing.services || '') : ''}</textarea></div>
           <div class="sm:col-span-2"><label class="font-semibold block mb-1">Deliverables Included</label><input name="deliverables" value="${existing ? esc(existing.deliverables || '') : ''}" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <div><label class="font-semibold block mb-1">Album Included? (ആൽബം ഉണ്ടോ?)</label><select name="has_album" class="w-full border rounded-lg px-2.5 py-2"><option value="0" ${existing && !pkgHasAlbum_(existing, null) ? 'selected' : ''}>No — Soft Copy / Reel Only</option><option value="1" ${!existing || pkgHasAlbum_(existing, null) ? 'selected' : ''}>Yes — Album Included</option></select></div>
+          <div><label class="font-semibold block mb-1">Album / Output Type (ആൽബം / ലഭിക്കുന്നത്)</label><select name="has_album" class="w-full border rounded-lg px-2.5 py-2"><option value="0" ${existing && !pkgHasAlbum_(existing, null) ? 'selected' : ''}>No — Digital / No Album</option><option value="1" ${!existing || pkgHasAlbum_(existing, null) ? 'selected' : ''}>Yes — Album Included</option></select></div>
           <div><label class="font-semibold block mb-1">Time / Duration (സമയം)</label><input name="default_duration" value="${existing ? esc(existing.default_duration || '') : ''}" placeholder="ഉദാ: 3 Hours / 09:00–15:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Travel Terms</label><input name="travel_terms" value="${existing ? esc(existing.travel_terms || 'Standard') : 'Standard'}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Delivery Timeline</label><input name="delivery_timeline" value="${existing ? esc(existing.delivery_timeline || '') : ''}" placeholder="ഉദാ: 30–45 days" class="w-full border rounded-lg px-2.5 py-2" /></div>
@@ -2158,7 +2212,15 @@
             <option value="4:00 PM"></option><option value="5:00 PM"></option><option value="6:00 PM"></option>
             <option value="7:00 PM"></option><option value="8:00 PM"></option><option value="9:00 PM"></option><option value="10:00 PM"></option>
           </datalist>
-          <div><label class="font-semibold block mb-1">Album Included? (ആൽബം ഉണ്ടോ?)</label><select name="booking_has_album" class="w-full border rounded-lg px-2.5 py-2"><option value="0" ${defaultPkg && !pkgHasAlbum_(defaultPkg, null) ? 'selected' : ''}>No — Soft Copy / Digital Only</option><option value="1" ${!defaultPkg || pkgHasAlbum_(defaultPkg, null) ? 'selected' : ''}>Yes — Album Included</option></select></div>
+          <div>
+            <label class="font-semibold block mb-1">Album / Output Type (ആൽബം / ലഭിക്കുന്നത്)</label>
+            <select name="booking_has_album" class="w-full border rounded-lg px-2.5 py-2">
+              <option value="0" ${defaultPkg && !pkgHasAlbum_(defaultPkg, null) ? 'selected' : ''}>No — Digital / No Album</option>
+              <option value="1" ${!defaultPkg || pkgHasAlbum_(defaultPkg, null) ? 'selected' : ''}>Yes — Album Included</option>
+              <option value="CUSTOM">➕ Manual / Custom (സ്വയം എഴുതുക)</option>
+            </select>
+            <input name="booking_deliverable_type" placeholder="ഉദാ: Reels Only / Framed Print / Stills Only" class="hidden mt-1.5 w-full border border-indigo-300 rounded-lg px-2.5 py-2" />
+          </div>
           <div><label class="font-semibold block mb-1">Assigned Team</label><select name="assigned_team" class="w-full border rounded-lg px-2.5 py-2"><option>Team A</option><option>Team B</option><option>Team C</option></select></div>
           <div><label class="font-semibold block mb-1">Total Amount (₹)</label><input type="number" name="total_amount" value="${enq?.expected_amount || (defaultPkg ? defaultPkg.base_amount : 0)}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Discount (₹)</label><input type="number" name="discount_amount" value="0" class="w-full border rounded-lg px-2.5 py-2" /></div>
@@ -2198,7 +2260,11 @@
       if (picked.error) { toast(picked.error); return; }
       const pkg = picked.pkg || state.packages[0];
       const bkgId = nextId('BKG-', state.bookings, 'booking_id');
-      const hasAlbumVal = fd.get('booking_has_album') !== null ? String(fd.get('booking_has_album')) === '1' : pkgHasAlbum_(pkg, null);
+      const albumSelVal = fd.get('booking_has_album') !== null ? String(fd.get('booking_has_album')) : (pkgHasAlbum_(pkg, null) ? '1' : '0');
+      const hasAlbumVal = albumSelVal === '1';
+      const customDeliverableLabel = albumSelVal === 'CUSTOM'
+        ? String(fd.get('booking_deliverable_type') || fd.get('custom_pkg_deliverable_type') || '').trim()
+        : (pkg.custom_deliverable_label || '');
       const startTime = formatTime12h_(String(fd.get('start_time') || '').trim());
       const endTime = formatTime12h_(String(fd.get('end_time') || '').trim());
       const editedServices = String(fd.get('booking_services') || '').trim();
@@ -2210,7 +2276,7 @@
         package_id: pkg.package_id, package_name: pkg.package_name, package_category: pkg.category || '',
         services_summary: editedServices || pkg.services || '',
         deliverables_summary: editedDeliverables || pkg.deliverables || '',
-        has_album: hasAlbumVal, duration_label: pkg.default_duration || '',
+        has_album: hasAlbumVal, custom_deliverable_label: customDeliverableLabel, duration_label: pkg.default_duration || '',
         travel_terms: pkg.travel_terms || '', delivery_timeline: pkg.delivery_timeline || '',
         total_amount: Number(fd.get('total_amount') || 0), discount_amount: Number(fd.get('discount_amount') || 0), extra_charges: 0,
         booking_status: 'Confirmed', agreement_status: 'Unsigned Draft', studio_project_id: '', is_historical: false, notes: ''
