@@ -1026,16 +1026,34 @@
         const data = JSON.parse(t);
         if (data && data.ok && data.project_id) {
           const ref = state.bookings.find(x => x.booking_id === bkg.booking_id);
-          if (ref) { ref.studio_project_id = data.project_id; saveState(false); render(); }
+          if (ref) { ref.studio_project_id = data.project_id; }
+          state.notifications.unshift({
+            notification_id: nextId('NOT-', state.notifications, 'notification_id'),
+            type: 'FILES_SYNC_OK',
+            title: `✓ Files-ൽ ആഡ് ആയി · ${bkg.booking_id}`,
+            message: `${payload.client_name || bkg.booking_id} (${data.project_id}) YUVI Files ആപ്പിൽ സുരക്ഷിതമായി ചേർത്തു. Mac-ലും 2 മിനിറ്റിനുള്ളിൽ എത്തും.`,
+            created_at: new Date().toISOString(),
+            is_read: false
+          });
+          saveState(false); render();
           const curEl = document.getElementById('fmSyncStatus');
           if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ✓ ഉടൻ ചേർത്തു (<strong>${esc(data.project_id)}</strong>)`;
-          toast(`Added to Files (${data.project_id}) ✓`);
+          toast(`✓ ${payload.client_name || bkg.booking_id} Files-ൽ ആഡ് ആയി (${data.project_id})`);
         } else {
           const errMsg = (data && data.error) || 'Wrong Files PIN or error';
           if (/PIN|പാസ്/.test(errMsg)) { try { sessionStorage.removeItem('yuvi_cloud_pin'); } catch (e) {} }
+          state.notifications.unshift({
+            notification_id: nextId('NOT-', state.notifications, 'notification_id'),
+            type: 'FILES_SYNC_PENDING',
+            title: `⚠️ Files സിങ്ക് ബാക്കിയുണ്ട് · ${bkg.booking_id}`,
+            message: `${payload.client_name || bkg.booking_id} — ${errMsg}. ഹോം സ്ക്രീനിലെ Sync Now അമർത്തുക.`,
+            created_at: new Date().toISOString(),
+            is_read: false
+          });
+          saveState(false); render();
           const curEl = document.getElementById('fmSyncStatus');
           if (curEl) curEl.innerHTML = `<strong>YUVI File Manager:</strong> ⚠️ ${esc(errMsg)}`;
-          toast(`Sync failed: ${errMsg}`);
+          toast(`⚠️ Sync failed: ${errMsg}`);
         }
       })
       .catch((err) => {
@@ -1248,6 +1266,7 @@
     const newEnq = enqAll.filter(e => e.status === 'New Enquiry').length;
     const pendingFup = state.followups.filter(f => f.status === 'Pending').length;
     const confirmedBkgs = state.bookings.filter(b => b.booking_status === 'Confirmed');
+    const unlinkedCount = confirmedBkgs.filter(b => !b.studio_project_id).length;
     const advPending = confirmedBkgs.filter(b => bookingFinancials(b).paid === 0).length;
     const totalCollected = state.payments.filter(p => p.status === 'Confirmed').reduce((s, p) => s + Number(p.amount || 0), 0);
     const totalBookingVal = confirmedBkgs.reduce((s, b) => s + bookingFinancials(b).net, 0);
@@ -1280,6 +1299,20 @@
             View Now ›
           </button>
         </div>
+
+        <!-- LIVE FILE MANAGER SYNC STATUS (1-tap Sync right on Home!) -->
+        ${unlinkedCount > 0 ? `
+        <div class="rounded-2xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-blue-900">🔄 ${unlinkedCount} Booking${unlinkedCount > 1 ? 's' : ''} Pending Sync to Files</div>
+            <div class="text-[11px] text-blue-700">ടാപ്പ് ചെയ്താൽ ഉടനെ Files ആപ്പിലും Mac-ലും കയറും.</div>
+          </div>
+          <button id="btnHomeSyncAll" class="pill-btn shrink-0 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm">Sync Now</button>
+        </div>` : `
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] text-emerald-800 font-semibold">
+          <span>✓ All confirmed bookings synced to Files</span>
+          <span class="opacity-75">Auto Sync Ready</span>
+        </div>`}
 
         <!-- BOLD BLUE KPI HIGHLIGHT CARD (JioHome stats card style) -->
         <div class="hero-blue rounded-3xl p-5 text-white">
@@ -2895,18 +2928,19 @@
       });
     });
     const syncAllBtn = document.getElementById('btnSyncAllBookings');
-    if (syncAllBtn) {
-      syncAllBtn.addEventListener('click', () => {
-        const missing = state.bookings.filter(b => b.booking_status === 'Confirmed' && !b.studio_project_id);
-        if (!missing.length) { toast('All confirmed bookings are already synced ✓'); return; }
-        toast(`Syncing ${missing.length} bookings to YUVI File Manager…`);
-        missing.forEach((b, idx) => {
-          const cli = getClient(b.client_id);
-          const ev = state.events.find(e => e.booking_id === b.booking_id) || null;
-          setTimeout(() => pushBookingInstant_(b, cli, ev, idx === 0), idx * 450);
-        });
+    const runSyncAllMissing = () => {
+      const missing = state.bookings.filter(b => b.booking_status === 'Confirmed' && !b.studio_project_id);
+      if (!missing.length) { toast('All confirmed bookings are already synced ✓'); return; }
+      toast(`Syncing ${missing.length} bookings to YUVI File Manager…`);
+      missing.forEach((b, idx) => {
+        const cli = getClient(b.client_id);
+        const ev = state.events.find(e => e.booking_id === b.booking_id) || null;
+        setTimeout(() => pushBookingInstant_(b, cli, ev, idx === 0), idx * 450);
       });
-    }
+    };
+    if (syncAllBtn) syncAllBtn.addEventListener('click', runSyncAllMissing);
+    const homeSyncBtn = document.getElementById('btnHomeSyncAll');
+    if (homeSyncBtn) homeSyncBtn.addEventListener('click', runSyncAllMissing);
     document.querySelectorAll('[data-done-fup]').forEach(btn => {
       btn.addEventListener('click', () => {
         const f = state.followups.find(x => x.followup_id === btn.dataset.doneFup);
