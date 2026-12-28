@@ -1,12 +1,12 @@
 {
-  "name": "FRAMES BY YUVI — Enquiry",
+  "name": "Enquiry",
   "short_name": "Enquiry",
   "start_url": "./enquiry.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "./enquiry.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "./enquiry_1024.png", "sizes": "1024x1024", "type": "image/png" }
+    { "src": "./enquiry-ios.png", "sizes": "180x180", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./enquiry-ios-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any maskable" }
   ]
 }
