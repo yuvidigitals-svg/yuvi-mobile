@@ -14,8 +14,8 @@
   <title>Files — FRAMES BY YUVI</title>
   <style>
     html, body { margin:0; padding:0; width:100%; height:100%; background:#0f171a; overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans Malayalam",sans-serif; color:#eef5f4; }
-    iframe { position:fixed; inset:0; width:100vw; height:100dvh; border:0; background:#0f171a; display:none; }
-    #setup { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(155deg,#1d2630 0%,#0f171a 60%,#090d0f 100%); }
+    iframe { position:fixed; top:env(safe-area-inset-top, 0px); left:0; right:0; bottom:0; width:100%; height:calc(100% - env(safe-area-inset-top, 0px)); border:0; background:#0f171a; display:none; }
+    #setup { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(155deg,#1d2630 0%,#0f171a 60%,#090d0f 100%); z-index:10; }
     .card { width:100%; max-width:360px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); border-radius:22px; padding:24px; text-align:center; backdrop-filter:blur(12px); }
     .icon { width:72px; height:72px; border-radius:18px; margin:0 auto 12px; display:block; }
     h1 { font-size:18px; margin:0 0 6px; }
