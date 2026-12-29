@@ -290,7 +290,13 @@ function peerSchedule(id){if(id==='paneFil')return window.studioSchedule();
 function schedule(){
  const en=peerSchedule('paneEnq'),fi=peerSchedule('paneFil');
  const book=en?.rows||[], files=fi?.rows||[];
- const rows=book.concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
+ const rows=book.map(b=>{
+ const match=files.filter(p=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)));
+ if(match.length!==1||!match[0].plannedTime)return b;
+ const p=match[0];
+ if(book.filter(x=>x.date===p.date&&((x.project&&x.project===p.project)||(p.booking&&p.booking===x.booking))).length>1&&b.event!==p.event)return b;
+ return {...b,time:p.plannedTime};
+ }).concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
  const age=x=>x&&Date.now()-x.at<90000;
  const warning=[!age(en)?'Enquiry needs a refresh':'',!age(fi)?'Files needs a refresh':''].filter(Boolean).join(' · ');
  return {rows,warning};
@@ -332,7 +338,7 @@ pinBox.oninput=()=>{if(pinBox.inputMode==='numeric')pinBox.value=pinBox.value.re
 pinBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
 by('mode').onclick=()=>{if(logging)return;const numeric=pinBox.inputMode!=='numeric';pinBox.inputMode=numeric?'numeric':'text';pinBox.maxLength=numeric?6:256;pinBox.value='';by('mode').textContent=numeric?'Use password':'Six-digit PIN';meter();pinBox.focus()};meter();
 function usable(p){return p.stage!=='trash'&&!['Purged','Trash','Cancelled','Canceled'].includes(p.lifecycle_status)}
-window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({date:day(p.shoot_date),project:p.project_id,booking:String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1],source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:p.registered_start?fmtShortTime(p.registered_start):''}))}:null;
+window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({date:day(p.shoot_date),project:p.project_id,booking:String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1],source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:planLabel(p)||(p.registered_start?fmtShortTime(p.registered_start):''),plannedTime:planLabel(p)}))}:null;
 function projectSteps(p){
  const copy=p.import_status==='Import Verified',safe=p.backup_status==='Backup Verified',shot=!!p.registered_end||p.lifecycle_status==='Shoot Finished';
  const items=DATA.deliveries.filter(d=>d.project_id===p.project_id).map(d=>classify(d,DATA.today));
@@ -349,6 +355,58 @@ function displayHome(){
  by('homeStamp').textContent='Files · '+new Date(filesAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
  displayJobs()
 }
+const planPattern=/(?:^|\n)\[YUVI_PLAN (\d\d:\d\d)-(\d\d:\d\d)(\+1)?\]$/;
+function planLabel(p){
+ const m=planPattern.exec(p.notes||'');
+ return m?m[1]+' – '+m[2]+(m[3]?' (+1 day)':'')+' IST':''
+}
+function planButton(p){
+ return p.stage==='planned'&&usable(p)?'<button type="button" class="sm" data-plan="'+esc(p.project_id)+'">'+(planLabel(p)?'Edit shoot time':'Set shoot time')+'</button>':''
+}
+document.addEventListener('click',e=>{
+ const id=e.target.closest('[data-plan]')?.dataset.plan;
+ if(!id||!PIN||by('planDialog'))return;
+ const p=DATA.projects.find(x=>x.project_id===id);
+ if(!p||!planButton(p))return;
+ const session=PIN,m=planPattern.exec(p.notes||''),d=document.createElement('dialog');
+ d.id='planDialog';
+ d.style.cssText='background:#122126;color:#f3faf8;border:1px solid #39565a;border-radius:18px;width:min(90vw,390px);padding:20px;box-sizing:border-box';
+ d.innerHTML='<form><strong>Planned shoot time · IST</strong><p>'+esc([p.client_name,p.event_name,p.shoot_date].join(' · '))+'</p>'+
+ '<label>Start time<input required type="time" name="from"></label><label>End time<input required type="time" name="until"></label>'+
+ '<label><input style="width:auto" type="checkbox" name="overnight"> Ends next day</label><p class="muted">Files schedule only. Use Start Shoot when work begins.</p><p role="alert"></p>'+
+ '<button class="btn primary" type="submit">Save time</button><button type="button" class="sm">Cancel</button></form>';
+ document.body.append(d);
+ const f=d.querySelector('form'),c=f.elements,msg=f.querySelector('[role=alert]'),save=f.querySelector('[type=submit]');
+ if(m){c.from.value=m[1];c.until.value=m[2];c.overnight.checked=!!m[3]}
+ d.onclose=()=>d.remove();
+ f.querySelector('[type=button]').onclick=()=>{d.close();d.remove()};
+ d.showModal();
+ f.onsubmit=async ev=>{
+  ev.preventDefault();
+  if(save.disabled)return;
+  if(session!==PIN||!DATA.projects.includes(p)||!planButton(p)){msg.textContent='Project changed. Reopen this project.';return}
+  const a=c.from.value,b=c.until.value,next=c.overnight.checked;
+  if(!next&&b<=a){msg.textContent='Choose a later end time or select Ends next day.';return}
+  const marker='[YUVI_PLAN '+a+'-'+b+(next?'+1':'')+']';
+  const body=Object.fromEntries(['client_name','phone','event_name','shoot_date','location','photographers','card_ids','package_amount','advance_amount'].map(k=>[k,String(p[k]??'')]));
+  body.notes=[String(p.notes||'').replace(planPattern,''),marker].filter(Boolean).join('\n');
+  save.disabled=true;msg.textContent='Saving…';
+  try{
+   const run=(name,...args)=>new Promise((ok,fail)=>google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[name](...args));
+   const result=await run('mobileManage',session,'edit',id,p.version,body);
+   if(session!==PIN)return;
+   if(result?.ok===false)throw Error(result.message||'Could not save. Refresh Files.');
+   msg.textContent='Checking saved time…';
+   const cur=await run('mobileGetState',session);
+   if(session!==PIN)return;
+   const saved=cur?.projects?.find(x=>x.project_id===id);
+   if(!saved||!String(saved.notes||'').endsWith(marker)||bookingTag(saved)!==bookingTag(p))throw Error('Time not confirmed. Refresh Files and check this project.');
+   if(DATA.projects.includes(p)){Object.assign(p,saved);renderLists();notifyEnquiry()}else refresh();
+   d.close();d.remove();toast('Shoot time saved');
+  }catch(err){msg.textContent=err.message||'Refresh Files to check the time.';save.disabled=false}
+ };
+});
+
 function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
 window.bookingStage=b=>filesAt&&PIN?DATA.projects.find(p=>p.project_id===b.studio_project_id||bookingTag(p)===b.booking_id)?.stage:null;
 window.prepareBookingChange=async(b,undo)=>{
@@ -454,10 +512,10 @@ function displayJobs(){
  const groups={active:['Active',x=>x.p.lifecycle_status!=='Closed'],late:['Overdue',x=>x.late],copy:['Copy verified',x=>x.copy],safe:['Backup verified',x=>x.safe],day:[pretty(chosenDate),x=>day(x.p.shoot_date)===chosenDate],all:['All',()=>true]};
  by('filters').innerHTML=Object.entries(groups).map(([k,[name,test]])=>'<button class="sm" data-group="'+k+'" aria-pressed="'+(filterHome===k)+'">'+name+' · '+all.filter(test).length+'</button>').join('');
  by('jobs').innerHTML=all.filter(x=>groups[filterHome][1](x)&&[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location,x.p.project_id,bookingTag(x.p),x.p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
- '<article class="card work"><details><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">Delivery overdue</span>':'')+'</summary>'+ '<small>'+esc(p.project_id)+'</small>'+
+ '<article class="card work"><details><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location,planLabel(p)].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">Delivery overdue</span>':'')+'</summary>'+ '<small>'+esc(p.project_id)+'</small>'+
  rows.map(([n,s,ok])=>'<div class="step"><span>'+n+'</span><span class="'+(ok?'yes':'muted')+'">'+(ok?'✓ ':'')+esc(s)+'</span></div>').join('')+
  items.map(x=>'<p>'+esc(x.d.title)+' · '+pretty(x.due)+' · '+esc(x.label)+'</p>').join('')+
- '<p class="muted">Based on recorded updates. Ask the team about unreported steps.</p></details>'+(p.stage==='planned'?'<button class="sm danger" data-project-action="'+esc(p.project_id)+'">'+('Delete')+'</button>':'')+'</article>').join('')||'<p class="muted">No matching projects.</p>'
+ '<p class="muted">Based on recorded updates. Ask the team about unreported steps.</p></details>'+planButton(p)+(p.stage==='planned'?'<button class="sm danger" data-project-action="'+esc(p.project_id)+'">'+('Delete')+'</button>':'')+'</article>').join('')||'<p class="muted">No matching projects.</p>'
 }
 by('findJob').placeholder='Search name, event, date or ID';by('findJob').oninput=()=>{if(by('findJob').value)filterHome='all';displayJobs()};
 by('tab-home').onclick=e=>{
@@ -472,7 +530,7 @@ by('tab-home').onclick=e=>{
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }
-function resetHome(){clearTimeout(reconcileTimer);cancelLinked();
+function resetHome(){by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
  filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
  for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
  pending(false);pinBox.value='';meter();switchTab('home')
@@ -658,10 +716,10 @@ function drawBoard(el,projects,send,library=false){
       const timeTag=hasShoot&&p.effective_start?(' · 🕒 '+fmtShortTime(p.effective_start)+(p.effective_end?' – '+fmtShortTime(p.effective_end):'')):'';
       let buttons='';
       if(trash) buttons=button('restore',i,'Restore','primary');
-      else if(planned) buttons=(library?'':button('start',i,'▶ Start Shoot','primary'))+button('edit',i,'Edit')+button('trash',i,'Delete','danger');
+      else if(planned) buttons=planButton(p)+(library?'':button('start',i,'▶ Start Shoot','primary'))+button('edit',i,'Edit')+button('trash',i,'Delete','danger');
       else if(!library&&p.stage==='running') buttons=button('finish',i,'Finish Shoot','danger')+(hasShoot?button('edit_time',i,'✏️ Edit time'):'');
       else if(library&&hasShoot) buttons=button('edit_time',i,'✏️ Edit time');
-      return '<article class="card"><strong>'+esc(p.client_name)+' · '+esc(p.event_name)+'</strong><div class="muted">'+esc([p.shoot_date,p.location,p.photographers,p.card_ids].filter(Boolean).join(' · '))+esc(timeTag)+'</div>'+
+      return '<article class="card"><strong>'+esc(p.client_name)+' · '+esc(p.event_name)+'</strong><div class="muted">'+esc([p.shoot_date,p.location,p.photographers,p.card_ids,planned?planLabel(p):''].filter(Boolean).join(' · '))+esc(timeTag)+'</div>'+
         (library?'<div class="muted">'+esc([p.project_id,p.lifecycle_status,p.import_status,p.backup_status,p.delivery_status,p.payment_status].filter(Boolean).join(' · '))+'</div>':'')+
         '<div class="row">'+buttons+'</div><div data-form="'+i+'"></div></article>';
     };
@@ -706,11 +764,12 @@ function drawBoard(el,projects,send,library=false){
     const labels={edit:'Save Changes',start:'Confirm Start',finish:'Confirm Finish',trash:'Move to Trash',restore:'Restore Project'};
     const inputs=edit?fields:start?fields.slice(4,7):[];
     const time=(!library&&(start||a==='finish')&&el.dataset.mac)?'<label>Time · IST (leave blank for now)<input type="datetime-local" name="timestamp"></label>':'';
-    slot.innerHTML='<form><p>'+esc(p.client_name)+' · '+(a==='trash'?'Trash-Move to Trash? Media stays intact.':labels[a])+'</p>'+inputs.map(([k,l,t])=>'<label>'+l+(k==='notes'?'<textarea name="notes">'+esc(p[k])+'</textarea>':'<input name="'+k+'" type="'+(t||'text')+'" '+(['client_name','event_name','shoot_date'].includes(k)?'required ':'')+(t==='number'?'min="0" step="0.01" ':'')+'value="'+esc(p[k]??'')+'">')+'</label>').join('')+time+'<button type="submit" class="btn primary">'+labels[a]+'</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
+    slot.innerHTML='<form><p>'+esc(p.client_name)+' · '+(a==='trash'?'Trash-Move to Trash? Media stays intact.':labels[a])+'</p>'+inputs.map(([k,l,t])=>'<label>'+l+(k==='notes'?'<textarea name="notes">'+esc(String(p[k]||'').replace(planPattern,''))+'</textarea>':'<input name="'+k+'" type="'+(t||'text')+'" '+(['client_name','event_name','shoot_date'].includes(k)?'required ':'')+(t==='number'?'min="0" step="0.01" ':'')+'value="'+esc(p[k]??'')+'">')+'</label>').join('')+time+'<button type="submit" class="btn primary">'+labels[a]+'</button>'+button('cancel',i,'Cancel')+'<p role="alert"></p></form>';
     const form=slot.querySelector('form');
     form.onsubmit=async ev=>{
       ev.preventDefault();if(busy)return;busy=true;
       const body=Object.fromEntries(new FormData(form));
+      if(edit&&planLabel(p))body.notes=[body.notes,planPattern.exec(p.notes)[0].trim()].filter(Boolean).join('\n');
       if(body.timestamp)body.timestamp+=':00+05:30';
       form.querySelector('[type=submit]').disabled=true;
       try{await send(a,p,body);toast('Saved');}
