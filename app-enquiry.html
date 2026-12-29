@@ -178,7 +178,9 @@
       .no-print { display: none !important; }
     }
   .yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
-.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}</style>
+.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}
+#snapCal{width:100%;min-width:0;overflow-wrap:anywhere}.snap-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.snap-tools button,.snap-tools select{border:1px solid #d6dde5;background:white;font-size:13px;font-weight:600;padding:8px;border-radius:9px;color:#4b2032}.snap-summary{background:#f6eef1;color:#581c2e;padding:10px 12px;margin:10px 0;border-radius:10px;font-weight:700;font-size:13px}#snapRows{font-size:13px;color:#475569}#snapRows button,#snapRows a{min-height:36px;display:inline-flex;align-items:center}#snapCal .yc-grid button{min-height:42px}#snapCal .yc-grid [aria-pressed=true]{box-shadow:inset 0 0 0 2px #581c2e}#snapCal .yc-head button{min-width:42px;font-size:18px}
+</style>
 <link rel="prefetch" href="./app-files.html" as="document"></head>
 <body class="min-h-screen flex flex-col">
 
@@ -2968,10 +2970,61 @@ document.addEventListener('click',e=>{
     toast('Backup JSON downloaded for 00 YUVI Master Backup AI Agent.');
   }
 
-  function openSnapshotPopup(kind) {
+function snapDate(value){
+ const d=String(value||'').slice(0,10);
+ return /^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d?d:'';
+}
+function snapshotCalendar(kind){
+ const leads=kind==='enquiries',today=indiaMonth(),title=leads?'Enquiries':'Confirmed Bookings';
+ const all=leads?state.enquiries.filter(openLead):state.bookings.filter(b=>b.booking_status==='Confirmed');
+ const days=new Map(),markers=[];
+ for(const item of all){
+  const dates=new Set(leads?[snapDate(item.function_date)]:state.events.filter(e=>e.booking_id===item.booking_id).map(e=>snapDate(e.event_date)));
+  if(!dates.size)dates.add('');
+  for(const d of dates){
+   if(!days.has(d))days.set(d,[]);
+   days.get(d).push(item);
+   if(d)markers.push({date:d,tentative:leads});
+  }
+ }
+ const sorted=[...days.keys()].filter(Boolean).sort();
+ let month=(sorted.find(d=>d>=today)||sorted[sorted.length-1]||today).slice(0,7),selected=null;
+ openModal(title+' ('+all.length+')','<section id="snapCal"></section>');
+ const root=document.getElementById('snapCal'),panel=root.closest('.sheet-panel');
+ function draw(){
+  const items=days.get(selected)||[];
+  const label=selected===null?'Select a day to see details':selected?new Date(selected+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'No date';
+  const yr=month.slice(0,4);
+  const years=[...new Set([yr,today.slice(0,4),...sorted.map(d=>d.slice(0,4))])].sort();
+  root.innerHTML='<div class="snap-tools"><button type="button" data-now>Today</button><select aria-label="Month" data-sm>'+Array.from({length:12},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'" '+(i+1===Number(month.slice(-2))?'selected':'')+'>'+new Date(2025,i,1).toLocaleString('en',{month:'short'})+'</option>').join('')+'</select><select aria-label="Year" data-sy>'+years.map(y=>'<option '+(y===yr?'selected':'')+'>'+y+'</option>').join('')+'</select>'+(days.has('')?'<button type="button" data-none>No date · '+days.get('').length+'</button>':'')+'</div>'+
+   monthGrid(month,selected,markers).replace(/<div class="yc-key">.*?<\/div>/,'<div class="yc-key">'+(leads?'🔵 Enquiries by event date':'🟠 One booking　🔴 Multiple bookings')+'</div>')+
+   '<div class="snap-summary" role="status">'+label+(selected===null?'':' · '+items.length+' '+(leads?'enquiries':'bookings'))+'</div><div id="snapRows"></div>';
+  const out=root.querySelector('#snapRows');
+  if(selected!==null){
+   if(items.length)renderSnapshotRows(kind,items,selected,out);
+   else out.textContent=leads?'No enquiries for this date.':'No confirmed bookings for this date.';
+  }
+  if(panel)panel.scrollTop=0
+ }
+ root.onchange=e=>{
+  if(!e.target.matches('select'))return;
+  month=root.querySelector('[data-sy]').value+'-'+root.querySelector('[data-sm]').value;selected=null;draw()
+ };
+ root.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.dataset.pick)selected=btn.dataset.pick;
+  else if(btn.dataset.move){month=ymStep(month,Number(btn.dataset.move));selected=null}
+  else if(btn.hasAttribute('data-now')){month=today.slice(0,7);selected=today}
+  else if(btn.hasAttribute('data-none'))selected='';
+  else return;
+  draw()
+ };
+ draw()
+}
+  function renderSnapshotRows(kind,items,selected,out) {
     if (kind === 'enquiries') {
-      const items = state.enquiries.filter(openLead);
-      openModal(`All Enquiries (${items.length})`, `
+
+      out.innerHTML = `
         <div class="space-y-2.5 text-xs">
           ${items.length ? items.map(e => {
             const cli = getClient(e.client_id);
@@ -2993,7 +3046,7 @@ document.addEventListener('click',e=>{
                 </div>
                 ${e.discussion_notes ? `<p class="text-[11px] text-slate-500 italic">"${esc(e.discussion_notes)}"</p>` : ''}
                 <div class="pt-1.5 flex flex-wrap gap-1.5">
-                  <button data-pop-edit="${e.enquiry_id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">✏️ Edit</button>
+                  ${actionButton('trash',e.enquiry_id,'Delete')}<button data-pop-edit="${e.enquiry_id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">✏️ Edit</button>
                   <a href="tel:${esc(cli.phone_normalized)}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold">📞 Call</a>
                   <a href="${waLink(cli.whatsapp_number, `Hi ${cli.full_name}, following up from FRAMES BY YUVI regarding your ${e.function_type}.`)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">💬 WhatsApp</a>
                   ${!e.converted_booking_id ? `<button data-pop-convert="${e.enquiry_id}" class="px-2.5 py-1 rounded-lg bg-[#581c2e] text-white font-semibold">Convert</button>` : `<span class="badge bg-emerald-100 text-emerald-700">${esc(e.converted_booking_id)}</span>`}
@@ -3002,37 +3055,37 @@ document.addEventListener('click',e=>{
             `;
           }).join('') : '<p class="text-slate-400 text-center py-4">No enquiries recorded.</p>'}
         </div>
-      `);
-      document.querySelectorAll('[data-pop-edit]').forEach(b => b.addEventListener('click', () => showEditEnquiryModal(b.dataset.popEdit)));
-      document.querySelectorAll('[data-pop-convert]').forEach(b => b.addEventListener('click', () => showDirectBookingModal(b.dataset.popConvert)));
+      `;
+      out.querySelectorAll('[data-pop-edit]').forEach(b => b.addEventListener('click', () => showEditEnquiryModal(b.dataset.popEdit)));
+      out.querySelectorAll('[data-pop-convert]').forEach(b => b.addEventListener('click', () => showDirectBookingModal(b.dataset.popConvert)));
       return;
     }
 
     if (kind === 'bookings') {
-      const items = state.bookings.filter(b => b.booking_status === 'Confirmed');
-      openModal(`Confirmed Bookings (${items.length})`, `
+
+      out.innerHTML = `
         <div class="space-y-2.5 text-xs">
           ${items.length ? items.map(b => {
             const cli = getClient(b.client_id);
             const fin = bookingFinancials(b);
-            const evs = state.events.filter(e => e.booking_id === b.booking_id);
+            const evs = state.events.filter(e => e.booking_id === b.booking_id && snapDate(e.event_date)===selected);
             return `
               <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="font-bold text-sm text-slate-900">${esc(cli.full_name)}</div>
-                    <div class="text-[11px] text-slate-500">${esc(b.booking_id)} · ${esc(b.package_name)} · ${esc(b.booking_date)}</div>
+                    <div class="text-[11px] text-slate-500">${esc(b.booking_id)} · ${esc(b.package_name)} · Booked on ${esc(b.booking_date)}</div>
                   </div>
                   ${statusBadge(fin.status)}
                 </div>
-                <div class="text-slate-600"><strong>Events:</strong> ${evs.map(e => `${esc(e.event_name)} (${esc(e.event_date)} · ${esc(e.assigned_team)})`).join(', ') || 'TBD'}</div>
+                <div class="text-slate-600"><strong>Events:</strong> ${evs.map(e => `${esc(e.event_name)} (${esc([e.event_date,formatEventTimeRange_(e,b),e.venue_location,e.assigned_team].filter(Boolean).join(' · '))})`).join(', ') || 'TBD'}</div>
                 <div class="grid grid-cols-3 gap-2 bg-white rounded-lg p-2 border border-slate-100">
                   <div><span class="block text-[10px] text-slate-400">Net</span><strong>${inr(fin.net)}</strong></div>
                   <div><span class="block text-[10px] text-slate-400">Paid</span><strong class="text-emerald-700">${inr(fin.paid)}</strong></div>
                   <div><span class="block text-[10px] text-slate-400">Balance</span><strong class="text-rose-700">${inr(fin.balance)}</strong></div>
                 </div>
                 <div class="pt-1 flex flex-wrap gap-1.5">
-                  <button data-pop-pay="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">+ Payment</button>
+                  ${deleteBookingButton(b)}<button data-pop-pay="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">+ Payment</button>
                   <button data-pop-agr="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold">Agreement</button>
                   <a href="${waLink(cli.whatsapp_number, `Hi ${cli.full_name}, update regarding booking ${b.booking_id} at FRAMES BY YUVI.`)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">💬 WhatsApp</a>
                 </div>
@@ -3040,12 +3093,15 @@ document.addEventListener('click',e=>{
             `;
           }).join('') : '<p class="text-slate-400 text-center py-4">No confirmed bookings.</p>'}
         </div>
-      `);
-      document.querySelectorAll('[data-pop-pay]').forEach(b => b.addEventListener('click', () => showPaymentModal(b.dataset.popPay)));
-      document.querySelectorAll('[data-pop-agr]').forEach(b => b.addEventListener('click', () => { closeModal(); currentTab = 'agreements'; render(); }));
+      `;
+      out.querySelectorAll('[data-pop-pay]').forEach(b => b.addEventListener('click', () => showPaymentModal(b.dataset.popPay)));
+      out.querySelectorAll('[data-pop-agr]').forEach(b => b.addEventListener('click', () => { closeModal(); currentTab = 'agreements'; render(); }));
       return;
     }
 
+  }
+  function openSnapshotPopup(kind) {
+    if(kind==='enquiries'||kind==='bookings')return snapshotCalendar(kind);
     if (kind === 'collected') {
       const pays = state.payments.filter(p => p.status === 'Confirmed');
       const total = pays.reduce((s, p) => s + Number(p.amount || 0), 0);
