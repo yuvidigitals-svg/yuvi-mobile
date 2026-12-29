@@ -1485,7 +1485,7 @@ function runCloud(fn,...args){return new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>reject(Error('Request timed out. Refresh before retrying.')),30000);
  google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v)}).withFailureHandler(e=>{clearTimeout(timer);reject(e)})[fn](...args)
 })}
-async function changeRecord(kind,id){
+async function changeRecord(kind,id,inline){
  if(changing)return;
  const isLead=['trash','recover'].includes(kind),undo=['recover','restore'].includes(kind);
  const item=isLead?state.enquiries.find(e=>e.enquiry_id===id):state.bookings.find(b=>b.booking_id===id);
@@ -1494,7 +1494,7 @@ async function changeRecord(kind,id){
  const who=getClient(item.client_id).full_name;
  const message=isLead?(undo?'Restore enquiry and its follow-ups?':'Delete this enquiry? It will move to Trash and its follow-ups will be hidden.'):(undo?'Restore this booking? Check the team schedule first.':'Delete this unstarted booking? It will be marked Cancelled. Advance and receipt records are kept. No refund is issued.');
  const dates=isLead?item.function_date:state.events.filter(e=>e.booking_id===id).map(e=>e.event_date).join(', ');
- if(!confirm([message,who,id,dates,isLead?'':'Recorded payments: '+inr(bookingFinancials(item).paid),!isLead?'Linked planned projects will move to or from Files Trash. Media stays intact.':''].filter(Boolean).join('\n')))return;
+ if(!inline&&!confirm([message,who,id,dates,isLead?'':'Recorded payments: '+inr(bookingFinancials(item).paid),!isLead?'Linked planned projects will move to or from Files Trash. Media stays intact.':''].filter(Boolean).join('\n')))return;
  changing=true;
  const oldInert=document.body.inert;document.body.inert=true;
  let saved=false;
@@ -1502,7 +1502,7 @@ async function changeRecord(kind,id){
  const token=pinSessionToken_(),snapshot=JSON.stringify(state);
  const latest=await runCloud('getLiveAppState',token);
  if(!latest?.ok||!unlocked()||token!==pinSessionToken_()||snapshot!==JSON.stringify(state))throw Error('Refresh Enquiry before retrying.');
- const draft=latest.state;
+ const draft=latest.state;if(inline&&undo&&JSON.stringify(confirmedRows(draft))!==JSON.stringify(confirmedRows(state)))throw Error('Schedule changed. Review again.');
  if(JSON.stringify(draft.clients.find(c=>c.client_id===item.client_id))!==JSON.stringify(getClient(item.client_id)))throw Error('Client details changed. Please refresh.');
  if(!isLead&&JSON.stringify(draft.events.filter(e=>e.booking_id===id))!==JSON.stringify(state.events.filter(e=>e.booking_id===id)))throw Error('Shoot details changed. Please refresh.');
  const target=isLead?draft.enquiries.find(e=>e.enquiry_id===id):draft.bookings.find(b=>b.booking_id===id);
@@ -1515,30 +1515,62 @@ async function changeRecord(kind,id){
  if(undo){
  const booked=confirmedRows(draft);
  const conflict=draft.events.some(e=>e.booking_id===id&&booked.some(r=>r.date===e.event_date));
- if(conflict&&!confirm('Another booking is scheduled on this date. Restore only if a team is available. Continue?'))return
+ if(conflict&&!inline&&!confirm('Another booking is scheduled on this date. Restore only if a team is available. Continue?'))return
  }
  target.booking_status=undo?'Confirmed':'Cancelled';
  target.status_changed_at=new Date().toISOString();
  }
  const files=isLead?null:linkedFiles();
- const job=await files?.prepareBookingChange?.(target,undo);
+ 
+ const job=await files?.prepareBookingChange?.(inline?{...target,studio_project_id:inline.project}:target,undo);
+ if(inline&&(!job||!inline.alive()||token!==pinSessionToken_()))throw Error('Refresh Files and try again.');
  if(!isLead&&target.studio_project_id&&!job)throw Error('Open Files, unlock and refresh it first. Then retry.');
  if(!unlocked()||snapshot!==JSON.stringify(state))throw Error('Data changed. Try again.');
  const result=await runCloud('saveLiveAppState',JSON.stringify(draft),token);
  if(!result?.ok)throw Error('Save not confirmed. Refresh to check.');
  saved=true;
  if(unlocked()&&pinSessionToken_()===token){state=draft;saveState(true);scheduleAt=Date.now();closeModal();render()}
- if(job)await job();
+ if(job)await job();if(inline)return true;
  toast(undo?'Restored':isLead?'Moved to Trash':'Booking cancelled');
- }catch(err){alert((saved?'Enquiry saved. Check Files separately. ':'')+err.message)}
+ }catch(err){if(inline)throw Error((saved?'Booking saved. Check Files separately. ':'')+err.message);alert((saved?'Enquiry saved. Check Files separately. ':'')+err.message)}
  finally{changing=false;document.body.inert=oldInert}
 }
-window.manageFromFiles=(id,undo)=>{
- if(!unlocked()){alert('Unlock Enquiry first.');return}
- const b=state.bookings.find(b=>b.booking_id===id);
- if(!b){alert('Refresh Enquiry and verify the booking.');return}
- if(b.booking_status===(undo?'Confirmed':'Cancelled'))return 'already';
- changeRecord(undo?'restore':'cancel',id)
+let reviewSequence=0,reviewedLink=null;
+window.reviewLinkedBooking=async(id,project,undo,digits,alive)=>{
+ const seq=++reviewSequence;reviewedLink=null;
+ if(changing||_syncTimer)throw Error('Wait for Enquiry sync to finish, then try again.');
+ let token=pinSessionToken_();
+ if(!digits&&!token)return {pin:true};
+ const original=token;
+ const valid=()=>seq===reviewSequence&&alive()&&original===pinSessionToken_();
+ if(digits){
+  if(!/^\d{6}$/.test(digits))return {pin:true};
+  const auth=await runCloud('verifyAppPin',digits);
+  if(!valid())throw Error('Request cancelled.');
+  if(!auth?.valid||!auth.sessionToken)return {pin:true};
+  token=auth.sessionToken;
+ }
+ const res=await runCloud('getLiveAppState',token);
+ if(!valid()||changing||_syncTimer)throw Error('Data changed. Try again.');
+ if(res?.authError)return {pin:true};
+ if(!res?.ok||!res.state)throw Error('Could not load booking details.');
+ const matches=res.state.bookings.filter(b=>b.booking_id===id);
+ const b=matches[0];
+ if(matches.length!==1||b.studio_project_id&&b.studio_project_id!==project||!['Confirmed','Cancelled'].includes(b.booking_status))throw Error('Check the booking link before continuing.');
+ if(!document.getElementById('modalRoot').classList.contains('hidden')&&unlocked())throw Error('Finish the open Enquiry form before changing this booking.');
+ if(digits)setPinSessionToken_(token);
+ state=res.state;scheduleAt=Date.now();hidePinOverlay_();saveState(true);render();
+ if(!_syncStarted)startUnlockedApp_(true);
+ const dates=state.events.filter(e=>e.booking_id===id).map(e=>e.event_date);
+ const clash=undo&&confirmedRows(state).some(r=>r.booking!==id&&dates.includes(r.date));
+ const summary=[getClient(b.client_id).full_name,b.package_name,...dates,'Payments: '+inr(bookingFinancials(b).paid),clash?'Another booking is scheduled. Confirm team availability before restoring.':''].filter(Boolean).join(' · ');
+ reviewedLink={seq,id,project,undo,token,snapshot:JSON.stringify(state)};
+ return {summary,already:b.booking_status===(undo?'Confirmed':'Cancelled'),revision:seq};
+};
+window.commitLinkedBooking=async(id,project,undo,revision,alive)=>{
+ const r=reviewedLink;reviewedLink=null;
+ if(!r||!alive()||!unlocked()||r.seq!==revision||r.token!==pinSessionToken_()||r.id!==id||r.project!==project||r.undo!==undo||r.snapshot!==JSON.stringify(state))throw Error('Booking changed. Review it again.');
+ return changeRecord(undo?'restore':'cancel',id,{alive,project});
 };
 document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-studio-action]');if(!btn)return;
@@ -3461,13 +3493,13 @@ document.addEventListener('click',e=>{
     _pinBusy = false;
   }
 
-  function startUnlockedApp_() {
+  function startUnlockedApp_(loaded=false) {
     try { sessionStorage.setItem(PIN_SESSION_KEY, '1'); } catch (e) {}
     hidePinOverlay_();
     render();
     if(IS_APPS_SCRIPT&&_syncStarted)pullFromCloud(false);if (IS_APPS_SCRIPT && !_syncStarted) {
       _syncStarted = true;
-      pullFromCloud(false);
+      if(!loaded)pullFromCloud(false);
       setInterval(() => {
         const locked = document.getElementById('yuviPinLockOverlay') && !document.getElementById('yuviPinLockOverlay').classList.contains('hidden');
         const modalClosed = document.getElementById('modalRoot').classList.contains('hidden');

@@ -104,7 +104,7 @@
     .err { color:var(--danger); font-size:13px; margin-top:8px; }
   .row{flex-wrap:wrap}.row button{width:auto;min-height:42px}article form{padding:12px 0}article button{margin-top:8px}article{overflow-wrap:anywhere} [role=alert]{color:#ffaaa2}.yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
 main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:center;padding:24px}#pin-input{letter-spacing:6px;text-align:center;font-size:22px!important}#meter{margin:12px;color:var(--accent)}#mode{margin-top:12px}nav.bottom{grid-template-columns:repeat(6,minmax(0,1fr))}nav.bottom button{font-size:10px;padding:7px 0}#tab-home{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.2fr);gap:16px;align-items:start}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#filters [aria-pressed=true]{color:var(--dark);background:var(--accent)}.work summary{cursor:pointer;overflow-wrap:anywhere}.work[open]{border-color:var(--accent)}.work .badge{margin-top:8px}.step{display:flex;justify-content:space-between;gap:5px;border-top:1px solid var(--border);padding:10px 0;font-size:13px}.yes{color:var(--accent)}summary{padding:4px 0}.work[open] summary{margin-bottom:12px}#due-summary{justify-content:flex-start}#due-summary button{min-height:36px}#tab-home h3{margin:4px 0}#login-box button{white-space:normal}@media(max-width:750px){#tab-home{display:block}.stats{margin:4px 0}#due-summary{gap:4px}#due-summary button{padding:6px}.stat{padding:5px}.stat b{font-size:21px}}
-.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}</style>
+.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}.link-dialog{width:min(92vw,420px);border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);padding:20px;overflow-wrap:anywhere}.link-dialog::backdrop{background:#03090ac9}.link-dialog h3{margin:0}.link-dialog input{text-align:center;letter-spacing:5px;font-size:20px!important}.link-dialog .go{background:#8b3039;color:white}.link-dialog [hidden]{display:none!important}.link-dialog .row button{flex:1}.link-dialog .review{font-size:14px}</style>
 </head>
 <body>
   <header>
@@ -364,14 +364,86 @@ window.prepareBookingChange=async(b,undo)=>{
  if(p.stage!==(undo?'trash':'planned'))throw Error('Only planned shoots can move to Trash. Active or completed work is protected.');
  return async()=>{if(!PIN||session!==PIN||when!==filesAt)throw Error('Refresh Files.');await manage(undo?'restore':'trash',p,{})}
 };
+let activeLink=null;
+function cancelLinked(){
+ const old=activeLink;
+ if(old){activeLink=null;old.close()}
+}
+function linkedAction(p,id,undo){
+ if(activeLink)return;
+ const pane=parent.document.getElementById('paneEnq');
+ if(!pane||!localStorage.getItem('fby_launcher_enquiry_url_v1')){alert('Set up Enquiry in Studio settings first.');return}
+ const dialog=document.createElement('dialog');
+ dialog.className='link-dialog';
+ dialog.innerHTML='<h3></h3><p class="who"></p><label hidden>Enquiry PIN<input type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 digits"></label><div class="muted" role="status"></div><p class="review"></p><div class="row"><button class="back">Cancel</button><button class="go" hidden></button></div>';
+ document.body.append(dialog);
+ const el=s=>dialog.querySelector(s),input=el('input'),label=el('label'),status=el('[role=status]'),go=el('.go'),back=el('.back');
+ const session=PIN,loaded=filesAt;
+ const task={close(){input.value='';dialog.close();dialog.remove()}};
+ activeLink=task;
+ const alive=()=>activeLink===task&&PIN===session&&filesAt===loaded&&dialog.open&&(!window.frameElement||window.frameElement.classList.contains('active'))&&!document.hidden;
+ const action=undo?'Restore':'Delete';
+ el('h3').textContent=action+' booking';
+ el('.who').textContent=[p.client_name,p.event_name,p.shoot_date,id].filter(Boolean).join(' · ');
+ status.textContent='Checking Enquiry…';
+ back.onclick=cancelLinked;
+ dialog.oncancel=e=>{e.preventDefault();if(!back.disabled)cancelLinked()};
+ dialog.showModal();
+ const stop=msg=>{input.value='';label.hidden=true;go.hidden=true;back.disabled=false;back.textContent='Close';status.textContent=msg};
+ function askPin(error){
+  label.hidden=false;input.disabled=false;input.value='';go.hidden=true;
+  status.textContent=error?'Incorrect Enquiry PIN. Try again.':'Use your Enquiry PIN to review this booking.';
+  input.focus();
+ }
+ let api;
+ async function review(digits){
+  if(!alive())return cancelLinked();
+  input.disabled=true;input.value='';status.textContent='Checking Enquiry…';
+  try{
+   const result=await api.reviewLinkedBooking(id,p.project_id,undo,digits,alive);
+   if(activeLink!==task)return;
+   if(!alive())return cancelLinked();
+   if(result.pin)return askPin(!!digits);
+   label.hidden=true;status.textContent=result.summary;
+   el('.review').textContent=undo?'Restore the planned project and linked booking?':'Move this planned project to Trash and mark the booking cancelled? Payments and media are kept. No refund is issued.';
+   go.textContent=action;go.hidden=false;
+   go.onclick=async()=>{
+    if(!alive())return cancelLinked();
+    back.disabled=true;go.disabled=true;input.value='';status.textContent='Checking the latest booking and project…';
+    try{
+     if(result.already){
+      const job=await window.prepareBookingChange({booking_id:id,studio_project_id:p.project_id},undo);
+      if(!job||!alive())throw Error('Refresh Files and review this project again.');
+      await job();
+     }else{
+      const ok=await api.commitLinkedBooking(id,p.project_id,undo,result.revision,alive);
+      if(!ok)throw Error('No changes confirmed. Refresh and try again.');
+     }
+     if(activeLink===task){cancelLinked();toast(undo?'Restored':'Moved to Trash')}
+    }catch(e){if(activeLink===task)stop(e.message||'Refresh and check both apps.')}
+   };
+  }catch(e){if(activeLink===task)stop(e.message||'Could not verify Enquiry. Try again.')}
+ }
+ input.oninput=()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);status.textContent=input.value.length+' / 6';if(input.value.length===6&&!input.disabled)review(input.value)};
+ const begin=()=>{
+  if(activeLink!==task)return;
+  api=pane.contentWindow;
+  if(!api?.reviewLinkedBooking)return stop('Refresh YUVI Studio to load the latest Enquiry version.');
+  review('')
+ };
+ if(pane.contentWindow?.reviewLinkedBooking)begin();
+ else{
+  pane.addEventListener('load',begin,{once:true});
+  if(!pane.hasAttribute('src')||pane.getAttribute('src')==='about:blank')pane.src='./app-enquiry.html';
+  else if(pane.contentDocument?.readyState==='complete')begin();
+  setTimeout(()=>{if(activeLink===task&&!api)stop('Could not load Enquiry. Check the connection and try again.')},20000)
+ }
+}
+
 async function manageProject(p,undo){
  if(!p||!PIN||p.stage!==(undo?'trash':'planned'))return;
  const id=bookingTag(p);
- if(id){
- const en=parent.document.getElementById('paneEnq')?.contentWindow;
- if(!en?.manageFromFiles){alert('Open and unlock Enquiry first.');return}
- if(en.manageFromFiles(id,undo)!=='already')return
- }
+ if(id)return linkedAction(p,id,undo);
  if(!confirm([undo?'Restore this project?':'Delete this planned project? It will move to Trash. Media and payments stay intact.',p.client_name,p.event_name,p.shoot_date,p.project_id,'Recorded advance: ₹'+Number(p.advance_amount||0)].join('\n')))return;
  try{await manage(undo?'restore':'trash',p,{})}catch(err){alert(err.message)}
 }
@@ -400,7 +472,7 @@ by('tab-home').onclick=e=>{
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }
-function resetHome(){
+function resetHome(){cancelLinked();
  filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
  for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
  pending(false);pinBox.value='';meter();switchTab('home')
