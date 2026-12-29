@@ -416,7 +416,7 @@ function linkedAction(p,id,undo){
       if(!job||!alive())throw Error('Refresh Files and review this project again.');
       await job();
      }else{
-      const ok=await api.commitLinkedBooking(id,p.project_id,undo,result.revision,alive);
+      const ok=await api.commitLinkedBooking(id,p.project_id,undo,result.revision,alive,msg=>{if(activeLink===task)status.textContent=msg});
       if(!ok)throw Error('No changes confirmed. Refresh and try again.');
      }
      if(activeLink===task){cancelLinked();toast(undo?'Restored':'Moved to Trash')}
@@ -472,7 +472,7 @@ by('tab-home').onclick=e=>{
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }
-function resetHome(){cancelLinked();
+function resetHome(){clearTimeout(reconcileTimer);cancelLinked();
  filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
  for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
  pending(false);pinBox.value='';meter();switchTab('home')
@@ -722,11 +722,50 @@ function drawBoard(el,projects,send,library=false){
   render();
 }
 
+    let reconcileTimer;
+    function reconcileLater(){
+      clearTimeout(reconcileTimer);
+      reconcileTimer=setTimeout(()=>{
+        if(!PIN||!filesAt)return;
+        if(activeLink||document.hidden||by('app').querySelector('form')||!by('tab-home').classList.contains('hidden')&&by('jobs').querySelector('details[open]')){reconcileLater();return}
+        if(by('tab-home').classList.contains('hidden')&&by('tab-list').classList.contains('hidden'))return;
+        const id=refreshId,session=PIN;
+        google.script.run.withSuccessHandler(res=>{
+          if(id!==refreshId||session!==PIN||!res?.projects)return;
+          if(activeLink||by('app').querySelector('form,details[open]')||by('tab-home').classList.contains('hidden'))return;
+          DATA=res;filesAt=Date.now();by('s-active').textContent=res.activeCount;notifyEnquiry();renderLists()
+        }).withFailureHandler(()=>{if(id===refreshId)by('last-view').textContent='Refresh to check the latest totals.'}).mobileGetState(PIN);
+      },5000)
+    }
+    function applyConfirmed(p,action){
+      const row=DATA.projects.find(x=>x.project_id===p.project_id);
+      if(!row){refresh();return}
+      ++refreshId;
+      const trash=action==='trash';
+      Object.assign(row,{stage:trash?'trash':'planned',lifecycle_status:trash?'Trash':'Registered',version:Number(p.version||1)+1});
+      if(trash)DATA.deliveries=DATA.deliveries.filter(d=>d.project_id!==p.project_id);
+      DATA.activeCount=DATA.projects.filter(x=>!['Closed','Trash'].includes(x.lifecycle_status)).length;
+      by('s-active').textContent=DATA.activeCount;
+      const search=by('project-list').querySelector('input[type=search]'),q=search?.value;
+      renderLists();notifyEnquiry();
+      const next=by('project-list').querySelector('input[type=search]');
+      if(next&&q){next.value=q;next.dispatchEvent(new Event('input'))}
+      if(!trash)refresh();else reconcileLater();
+    }
     function manage(action,p,form){
+      const session=PIN;
+      if(action==='trash'||action==='restore')toast(action==='trash'?'Moving to Trash…':'Restoring…');
       sessionStorage.removeItem('yuvi_last');
       if(action==='purge')return Promise.reject(Error('Permanent deletion disabled'));
       return new Promise((resolve,reject)=>google.script.run
-        .withSuccessHandler(()=>{refresh();resolve()}).withFailureHandler(reject)
+        .withSuccessHandler(res=>{
+          if(session!==PIN)return reject(Error('Session changed. Refresh to check.'));
+          if(action==='trash'||action==='restore'){
+            if(!res?.ok)return reject(Error('Not confirmed. Refresh and check Files.'));
+            applyConfirmed(p,action)
+          }else refresh();
+          resolve()
+        }).withFailureHandler(reject)
         .mobileManage(PIN,action,p.project_id,p.version,form));
     }
     function renderLists() {

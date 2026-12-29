@@ -1500,7 +1500,14 @@ async function changeRecord(kind,id,inline){
  let saved=false;
  try{
  const token=pinSessionToken_(),snapshot=JSON.stringify(state);
- const latest=await runCloud('getLiveAppState',token);
+ const files=isLead?null:linkedFiles();
+ const progress=msg=>{if(inline)inline.progress?.(msg);else toast(msg)};
+ progress('Checking the latest records…');
+ const [latest,job]=await Promise.all([
+  runCloud('getLiveAppState',token),
+  files?.prepareBookingChange?.(inline?{...item,studio_project_id:inline.project}:item,undo)
+ ]);
+ if(latest?.authError){handlePinAuthExpired_();throw Error('Enquiry session expired. Retry and enter your PIN.')}
  if(!latest?.ok||!unlocked()||token!==pinSessionToken_()||snapshot!==JSON.stringify(state))throw Error('Refresh Enquiry before retrying.');
  const draft=latest.state;if(inline&&undo&&JSON.stringify(confirmedRows(draft))!==JSON.stringify(confirmedRows(state)))throw Error('Schedule changed. Review again.');
  if(JSON.stringify(draft.clients.find(c=>c.client_id===item.client_id))!==JSON.stringify(getClient(item.client_id)))throw Error('Client details changed. Please refresh.');
@@ -1520,17 +1527,16 @@ async function changeRecord(kind,id,inline){
  target.booking_status=undo?'Confirmed':'Cancelled';
  target.status_changed_at=new Date().toISOString();
  }
- const files=isLead?null:linkedFiles();
- 
- const job=await files?.prepareBookingChange?.(inline?{...target,studio_project_id:inline.project}:target,undo);
+
  if(inline&&(!job||!inline.alive()||token!==pinSessionToken_()))throw Error('Refresh Files and try again.');
  if(!isLead&&target.studio_project_id&&!job)throw Error('Open Files, unlock and refresh it first. Then retry.');
  if(!unlocked()||snapshot!==JSON.stringify(state))throw Error('Data changed. Try again.');
+ progress(isLead?'Saving enquiry…':'Saving booking…');
  const result=await runCloud('saveLiveAppState',JSON.stringify(draft),token);
  if(!result?.ok)throw Error('Save not confirmed. Refresh to check.');
  saved=true;
  if(unlocked()&&pinSessionToken_()===token){state=draft;saveState(true);scheduleAt=Date.now();closeModal();render()}
- if(job)await job();if(inline)return true;
+ if(job){progress('Booking saved. Updating Files…');await job()}if(inline)return true;
  toast(undo?'Restored':isLead?'Moved to Trash':'Booking cancelled');
  }catch(err){if(inline)throw Error((saved?'Booking saved. Check Files separately. ':'')+err.message);alert((saved?'Enquiry saved. Check Files separately. ':'')+err.message)}
  finally{changing=false;document.body.inert=oldInert}
@@ -1550,7 +1556,8 @@ window.reviewLinkedBooking=async(id,project,undo,digits,alive)=>{
   if(!auth?.valid||!auth.sessionToken)return {pin:true};
   token=auth.sessionToken;
  }
- const res=await runCloud('getLiveAppState',token);
+ const cached=!digits&&unlocked()&&Date.now()-scheduleAt<45000&&state.bookings.some(b=>b.booking_id===id&&b.booking_status===(undo?'Cancelled':'Confirmed'));
+ const res=cached?{ok:true,state}:await runCloud('getLiveAppState',token);
  if(!valid()||changing||_syncTimer)throw Error('Data changed. Try again.');
  if(res?.authError)return {pin:true};
  if(!res?.ok||!res.state)throw Error('Could not load booking details.');
@@ -1559,7 +1566,7 @@ window.reviewLinkedBooking=async(id,project,undo,digits,alive)=>{
  if(matches.length!==1||b.studio_project_id&&b.studio_project_id!==project||!['Confirmed','Cancelled'].includes(b.booking_status))throw Error('Check the booking link before continuing.');
  if(!document.getElementById('modalRoot').classList.contains('hidden')&&unlocked())throw Error('Finish the open Enquiry form before changing this booking.');
  if(digits)setPinSessionToken_(token);
- state=res.state;scheduleAt=Date.now();hidePinOverlay_();saveState(true);render();
+ if(!cached){state=res.state;scheduleAt=Date.now();hidePinOverlay_();saveState(true);render()}
  if(!_syncStarted)startUnlockedApp_(true);
  const dates=state.events.filter(e=>e.booking_id===id).map(e=>e.event_date);
  const clash=undo&&confirmedRows(state).some(r=>r.booking!==id&&dates.includes(r.date));
@@ -1567,10 +1574,10 @@ window.reviewLinkedBooking=async(id,project,undo,digits,alive)=>{
  reviewedLink={seq,id,project,undo,token,snapshot:JSON.stringify(state)};
  return {summary,already:b.booking_status===(undo?'Confirmed':'Cancelled'),revision:seq};
 };
-window.commitLinkedBooking=async(id,project,undo,revision,alive)=>{
+window.commitLinkedBooking=async(id,project,undo,revision,alive,progress)=>{
  const r=reviewedLink;reviewedLink=null;
  if(!r||!alive()||!unlocked()||r.seq!==revision||r.token!==pinSessionToken_()||r.id!==id||r.project!==project||r.undo!==undo||r.snapshot!==JSON.stringify(state))throw Error('Booking changed. Review it again.');
- return changeRecord(undo?'restore':'cancel',id,{alive,project});
+ return changeRecord(undo?'restore':'cancel',id,{alive,project,progress});
 };
 document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-studio-action]');if(!btn)return;
@@ -3503,7 +3510,7 @@ document.addEventListener('click',e=>{
       setInterval(() => {
         const locked = document.getElementById('yuviPinLockOverlay') && !document.getElementById('yuviPinLockOverlay').classList.contains('hidden');
         const modalClosed = document.getElementById('modalRoot').classList.contains('hidden');
-        if (!changing && !locked && !document.hidden && modalClosed && !_syncTimer) {
+        if (!changing && !locked && Date.now()-scheduleAt>24000 && !document.hidden && modalClosed && !_syncTimer) {
           pullFromCloud(false);
         }
       }, 30000);
