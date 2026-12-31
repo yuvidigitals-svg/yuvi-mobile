@@ -2561,7 +2561,14 @@ document.addEventListener('click',e=>{
   const title=ml?'*FRAMES BY YUVI — ബുക്കിംഗ് സ്ഥിരീകരിച്ചു*':'*FRAMES BY YUVI — Booking Confirmed*';
   const greeting=ml?(client?'പ്രിയപ്പെട്ട '+client+',':'നമസ്കാരം!')+' ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!':'Hello'+(client?' '+client:'')+', thank you for booking with us!';
   const note=ml?'പരിപാടിയുടെ മുഴുവൻ വിവരങ്ങളും ഉൾപ്പെടുത്തിയ കരാർ PDF പ്രത്യേകം അയച്ചുതരാം.':'We’ll send you the agreement PDF separately with all the event details.';
-  return [title,greeting,note].join('\n\n')
+  const booked=bookingSchedule(b,evs);
+  const lines=booked.slice().sort((a,b)=>String(a.event_date||'9999').localeCompare(String(b.event_date||'9999'))).map(x=>{
+   const date=String(x.event_date||'').slice(0,10);
+   const label=/^\d{4}-\d{2}-\d{2}$/.test(date)?date.split('-').reverse().join('-'):(date||(ml?'തീയതി സ്ഥിരീകരിക്കണം':'Date to be confirmed'));
+   return '• '+label+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot'))
+  });
+  const schedule=lines.length?[(ml?'ബുക്ക് ചെയ്ത പരിപാടികൾ':'Booked events')+'\n'+lines.join('\n')]:[];
+  return [title,greeting,...schedule,note].join('\n\n')
  }
 return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   }
