@@ -135,6 +135,13 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
 #shareDialog.writing label,#shareDialog.writing #recipientHint{display:none}
 #shareDialog.writing #shareText{height:50dvh;min-height:150px}
 #shareText:focus{outline:2px solid #e2b857}
+.coverage{display:grid;gap:10px;border-block:1px solid #41565f;padding:14px 0}
+.coverage b{color:#e2b857}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choices .check{padding:10px;border:1px solid #40535e;border-radius:10px;min-height:44px}
+.choices .check:has(:checked){background:#164b40;border-color:#398473}
+.choices input{accent-color:#e2b857}
+.coverage small{color:#b0c7cb}
 </style>
 </head>
 <body>
@@ -405,6 +412,33 @@ document.addEventListener('click',e=>{
  };
 });
 
+const coverageRx=/^\[YUVI_COVER (\{.*\})\]$/m;
+const servicesList=[['photo','Photo','ഫോട്ടോഗ്രഫി'],['reels','Reels','റീൽസ്'],['video','Video','വീഡിയോ'],['drone','Drone','ഡ്രോൺ']];
+function coverage(p){
+ const match=coverageRx.exec(p.notes||'');
+ if(match)try{return JSON.parse(match[1])}catch{}
+ return {}
+}
+function coverageFields(p){
+ const c=coverage(p);
+ return '<div class="coverage"><b>What’s included?</b><div class="choices">'+servicesList.map(([key,en])=>'<label class="check"><input type="checkbox" name="'+key+'" '+(c[key]?'checked':'')+'>'+en+'</label>').join('')+'</div>'+
+ field('Camera operators · ആകെ എണ്ണം','crew',c.crew,'number','min="1" step="1" inputmode="numeric" placeholder="2"')+
+ '<label>Included items · ക്ലയന്റിന് നൽകുന്നവ<textarea rows="2" name="included" placeholder="2 reels, 50 edited photos, album">'+esc(c.included||'')+'</textarea></label><small>Shown in the WhatsApp preview</small></div>'
+}
+function coverageTag(v){
+ const c={};
+ for(const [k] of servicesList)if(v[k])c[k]=true;
+ if(v.crew){
+  if(!/^[1-9]\d*$/.test(v.crew))throw Error('Check the number of camera operators.');
+  c.crew=v.crew
+ }
+ if(v.included)c.included=v.included;
+ return Object.keys(c).length?'[YUVI_COVER '+JSON.stringify(c).replace(/\[/g,'\\u005b').replace(/\]/g,'\\u005d').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+']':''
+}
+function coverageLines(p,ml=false){
+ const c=coverage(p),names=servicesList.filter(([k])=>c[k]).map(x=>x[ml?2:1]);
+ return [names.length?(ml?'ഷൂട്ട് • ':'Coverage • ')+names.join(' + '):'',c.crew?(ml?'ക്യാമറക്കാരുടെ എണ്ണം • ':'Camera operators • ')+c.crew:'',c.included?(ml?'ഉൾപ്പെടുന്നവ • ':'Included • ')+c.included:''].filter(Boolean)
+}
 const presets=['Wedding','Reception','Eve','Haldi','Mehndi','Save the Date','Engagement','Birthday','Maternity','Photoshoot','Other'];
 const linkRx=/^\[YUVI_WORK ([\w.-]+)\]$/m, tokenRx=/^\[YUVI_ITEM ([\w-]+)\]$/m;
 const workId=p=>linkRx.exec(p.notes||'')?.[1]||p.project_id;
@@ -418,7 +452,7 @@ function workDetails(p){
  return '<details class="events"><summary>'+siblings(p).length+' functions · View / edit</summary>'+siblings(p).map(eventLine).join('')+addBtn(p)+shareButton(p)+'</details>'
 }
 function eventLine(p){
- return '<div class="eventLine"><b>'+esc(p.event_name)+'</b> · '+esc(pretty(shootDay(p)))+'<br>'+esc([slotTime(p)||'Time pending',String(p.notes||'').includes('[YUVI_CAPTURE]')?'Card time':'',p.location,p.photographers,p.card_ids,p.lifecycle_status].filter(Boolean).join(' · '))+
+ return '<div class="eventLine"><b>'+esc(p.event_name)+'</b> · '+esc(pretty(shootDay(p)))+'<br>'+esc([slotTime(p)||'Time pending',String(p.notes||'').includes('[YUVI_CAPTURE]')?'Card time':'',p.location,...coverageLines(p),p.photographers,p.card_ids,p.lifecycle_status].filter(Boolean).join(' · '))+
  (p.stage==='planned'?'<br><button class="sm" data-change="'+esc(p.project_id)+'">Edit function</button>':p.shoot_id?'<br><button class="sm" data-clock="'+esc(p.project_id)+'">Edit actual time</button>':'')+'</div>'
 }
 function dateReport(date,info){
@@ -451,7 +485,7 @@ function newSlot(p={},date='',first=false){
  '<div class="pair">'+field('Start · IST','from',m?.[1],'time')+field('End · IST','until',m?.[2],'time')+'</div>'+
  '<label class="check"><input type="checkbox" name="next" '+(m?.[3]?'checked':'')+'> Ends next day</label>'+
  '<label class="check"><input type="checkbox" name="done" '+(/^\[YUVI_CAPTURE\]$/m.test(p.notes||'')?'checked':'')+'> Shoot completed · use these actual times for card matching</label>'+
- field('Venue','location',p.location)+'<details><summary>Team & cards</summary>'+field('Photographers','photographers',p.photographers)+field('Card IDs','card_ids',p.card_ids)+'</details>';
+ field('Venue','location',p.location)+coverageFields(p)+'<details><summary>Team & cards</summary>'+field('Photographers','photographers',p.photographers)+field('Card IDs','card_ids',p.card_ids)+'</details>';
  s.querySelector('.remove')?.addEventListener('click',()=>s.remove());
  s.querySelector('.manual').onclick=()=>{const input=s.querySelector('[name=event_name]');input.focus();input.select()};
  s.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const i=s.querySelector('[name=event_name]');i.value=b.textContent==='Other'?'':b.textContent;i.focus()});
@@ -463,7 +497,7 @@ function openWork(date,p,editing=false){
  if(draft?.busy)return;
  if(draft?.dirty&&!confirm('Discard unsaved changes?'))return;
  clearWork();
- const session=PIN,base=p||{},notes=String(base.notes||'').replace(planPattern,'');
+ const session=PIN,base=p||{},notes=String(base.notes||'').replace(planPattern,'').replace(coverageRx,'');
  const tags=notes.match(/^\[YUVI_(?:ITEM|WORK) [\w.-]+\]$|\[BOOKING:[^\]]+\]/gm)||[];
  const d=draft={dirty:!!p,busy:false};
  const f=document.createElement('form');
@@ -488,7 +522,7 @@ function openWork(date,p,editing=false){
   let saved=0,root=p?workId(p):'';
   try{
    const jobs=slots.map((s,i)=>{
-    const v=Object.fromEntries([...s.querySelectorAll('input')].map(x=>[x.name,x.type==='checkbox'?x.checked:x.value.trim()]));
+    const v=Object.fromEntries([...s.querySelectorAll('input,textarea')].map(x=>[x.name,x.type==='checkbox'?x.checked:x.value.trim()]));
     const {from:a,until:b,next,done,event_name,shoot_date,location,photographers,card_ids}=v;
     if(/^[=+@-]/.test(photographers)||/^[=+@-]/.test(card_ids))throw Error('Check team and card IDs.');
     if(!event_name||!inputs.client_name.trim()||[event_name,location,photographers,card_ids,inputs.client_name,inputs.phone,inputs.notes||''].some(x=>x.trim().startsWith('='))||/\[YUVI_|\[BOOKING:/.test(inputs.notes||''))throw Error('Check names and notes.');
@@ -498,7 +532,7 @@ function openWork(date,p,editing=false){
     const body={client_name:inputs.client_name.trim(),phone:inputs.phone.trim(),event_name,event_type:presets.includes(event_name)?event_name:'Other',shoot_date,location,photographers,card_ids,package_amount:main?inputs.package_amount:0,advance_amount:main?inputs.advance_amount:0,delivery_due_date:main?inputs.delivery_due_date||'':''};
     const item=s.dataset.token||=crypto.randomUUID();
     const marker='[YUVI_ITEM '+item+']';
-    const tail=[done?'[YUVI_CAPTURE]':'',a?'[YUVI_PLAN '+a+'-'+b+(next?'+1':'')+']':''];
+    const tail=[coverageTag(v),done?'[YUVI_CAPTURE]':'',a?'[YUVI_PLAN '+a+'-'+b+(next?'+1':'')+']':''];
     return {s,body,marker,main,tail}
    });
    d.busy=true;d.dirty=true;
@@ -593,7 +627,8 @@ function bookingPreview(p){
   events.forEach((x,i)=>{
    const planned=planLabel(x),time=planned||slotTime(x);
    rows.push('',(i+1)+'. *'+x.event_name+'*',pretty(day(x.shoot_date))+' · '+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time to be confirmed')));
-   if(x.location)rows.push('📍 '+x.location)
+   if(x.location)rows.push('📍 '+x.location);
+   rows.push(...coverageLines(x,ml))
   });
   if(fees.checked){
    const money=n=>'₹'+n.toLocaleString('en-IN');
