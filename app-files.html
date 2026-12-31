@@ -122,6 +122,15 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
 .selectedSlot{border-left:3px solid #e2b857;padding-left:10px}
 .composer [role=alert]:empty{display:none}
 .composer [role=alert]{color:#e2b857}
+#shareDialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border-radius:18px;border:1px solid #43575c;background:#172328;color:#f5faf9;padding:16px}
+#shareDialog::backdrop{background:#000a}
+#shareDialog textarea,#shareDialog input,#shareDialog select{font-size:16px}
+#shareDialog textarea{line-height:1.5;min-height:180px}
+#shareDialog .feeOpt input{width:auto}
+.shareBooking,#openShare{background:#164b40;color:#dcfff0;border:1px solid #398473;border-radius:10px;display:inline-block;padding:11px;text-decoration:none;margin:5px 0}
+#openShare:not([href]){opacity:.4;pointer-events:none}
+#shareDialog small,#shareDialog p{color:#b0c7cb;font-size:13px}
+.slot .manual{color:#e2b857;justify-self:start}
 </style>
 </head>
 <body>
@@ -402,7 +411,7 @@ const slotTime=p=>actual(p)?fmtShortTime(p.registered_start)+(p.registered_end?'
 const slotKey=p=>shootDay(p)+(slotTime(p)||'zz');
 const addBtn=p=>'<button type="button" class="sm" data-extend="'+esc(p.project_id)+'">＋ Function</button>';
 function workDetails(p){
- return '<details class="events"><summary>'+siblings(p).length+' functions · View / edit</summary>'+siblings(p).map(eventLine).join('')+addBtn(p)+'</details>'
+ return '<details class="events"><summary>'+siblings(p).length+' functions · View / edit</summary>'+siblings(p).map(eventLine).join('')+addBtn(p)+shareButton(p)+'</details>'
 }
 function eventLine(p){
  return '<div class="eventLine"><b>'+esc(p.event_name)+'</b> · '+esc(pretty(shootDay(p)))+'<br>'+esc([slotTime(p)||'Time pending',String(p.notes||'').includes('[YUVI_CAPTURE]')?'Card time':'',p.location,p.photographers,p.card_ids,p.lifecycle_status].filter(Boolean).join(' · '))+
@@ -420,7 +429,7 @@ function dateReport(date,info){
  return '<div class="yc-report"><div class="dayBar"><b>'+esc(pretty(date))+'</b><button class="sm primary" data-newday="'+esc(date)+'">＋ New work</button></div>'+
  (rows.length?'':'<p>No bookings found in loaded records</p>')+
  [...groups.values()].map(({p,r,count})=>'<details class="events"><summary><b>'+esc(r.name)+'</b> · '+esc(r.tentative?'Enquiry':count>1?count+' functions':r.event||r.source)+'<br><small>'+esc(r.time||'Time pending')+'</small></summary>'+
- (p?siblings(p).map(x=>'<div class="'+(shootDay(x)===date?'selectedSlot':'')+'">'+eventLine(x)+'</div>').join('')+addBtn(p):esc([r.source,r.place,r.team,'Open Enquiry to edit'].filter(Boolean).join(' · ')))+'</details>').join('')+
+ (p?siblings(p).map(x=>'<div class="'+(shootDay(x)===date?'selectedSlot':'')+'">'+eventLine(x)+'</div>').join('')+addBtn(p)+shareButton(p):esc([r.source,r.place,r.team,'Open Enquiry to edit'].filter(Boolean).join(' · ')))+'</details>').join('')+
  (info.warning?'<small>⚠ '+esc(info.warning)+'</small>':'')+'</div>'
 }
 const newTab=by('tab-new');
@@ -432,14 +441,15 @@ function newSlot(p={},date='',first=false){
  const m=planPattern.exec(p.notes||''),s=document.createElement('fieldset');
  s.className='slot';
  s.innerHTML='<legend>Function</legend>'+(first?'':'<button type="button" class="sm remove">Remove</button>')+
- field('Function / shoot *','event_name',p.event_name,'text','required placeholder="Choose below or type a name"')+
- '<div class="presets">'+presets.map(x=>'<button type="button" class="sm">'+x+'</button>').join('')+'</div>'+
+ field('Function / shoot *','event_name',p.event_name,'text','required placeholder="Type any function name"')+
+ '<button type="button" class="sm manual">✎ Manual · പേര് ടൈപ്പ് ചെയ്യുക</button><div class="presets">'+presets.map(x=>'<button type="button" class="sm">'+x+'</button>').join('')+'</div>'+
  field('Date *','shoot_date',date,'date','required')+
  '<div class="pair">'+field('Start · IST','from',m?.[1],'time')+field('End · IST','until',m?.[2],'time')+'</div>'+
  '<label class="check"><input type="checkbox" name="next" '+(m?.[3]?'checked':'')+'> Ends next day</label>'+
  '<label class="check"><input type="checkbox" name="done" '+(/^\[YUVI_CAPTURE\]$/m.test(p.notes||'')?'checked':'')+'> Shoot completed · use these actual times for card matching</label>'+
  field('Venue','location',p.location)+'<details><summary>Team & cards</summary>'+field('Photographers','photographers',p.photographers)+field('Card IDs','card_ids',p.card_ids)+'</details>';
  s.querySelector('.remove')?.addEventListener('click',()=>s.remove());
+ s.querySelector('.manual').onclick=()=>{const input=s.querySelector('[name=event_name]');input.focus();input.select()};
  s.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const i=s.querySelector('[name=event_name]');i.value=b.textContent==='Other'?'':b.textContent;i.focus()});
  by('slots').append(s);
  return s
@@ -458,7 +468,7 @@ function openWork(date,p,editing=false){
  field('Client *','client_name',base.client_name,'text','required '+(p&&!editing?'readonly':''))+'<details><summary>Phone / WhatsApp</summary>'+field('Number','phone',base.phone,'tel')+'</details>'+
  '<div id="slots"></div><button type="button" id="moreSlot">＋ Add function</button>'+
  (p&&!editing?'':'<details><summary>Payment, delivery & notes</summary><div class="pair">'+field('Package ₹','package_amount',base.package_amount||0,'number','min="0" step="any"')+field('Advance ₹','advance_amount',base.advance_amount||0,'number','min="0" step="any"')+'</div>'+(editing?'':field('Delivery due','delivery_due_date','','date'))+'<label>Notes<textarea name="notes">'+esc(editing?tags.reduce((v,t)=>v.replace(t,''),notes).replace(/^\[YUVI_CAPTURE\]$/m,'').trim():'')+'</textarea></label></details>')+
- '<p class="muted">Only mark completed shoots with verified times. Plans stay on the calendar.</p><p role="alert"></p><button class="primary" type="submit">Save</button>';
+ '<p class="muted">Only mark completed shoots with verified times. Plans stay on the calendar.</p><p role="alert"></p><button class="primary" type="submit">Save</button><button type="submit" class="shareBooking" value="share">Save &amp; preview WhatsApp</button>';
  newTab.append(f);
  newSlot(editing?p:{},date||DATA.today,true);
  f.oninput=()=>d.dirty=true;
@@ -527,6 +537,7 @@ function openWork(date,p,editing=false){
    by('s-active').textContent=state.activeCount;by('s-overdue').textContent=state.overdueCount;
    chosenDate=jobs[0].body.shoot_date;shownMonth=chosenDate.slice(0,7);filterHome='day';by('findJob').value='';
    clearWork();switchTab('home');toast(saved+' saved · Mac sync pending');
+   if(e.submitter?.value==='share')bookingPreview(state.projects.find(x=>x.project_id===jobs[0].s.dataset.saved));
   }catch(err){
    d.busy=false;msg.textContent=saved+' saved. '+err.message;
    f.querySelectorAll('input,button,textarea').forEach(x=>x.disabled=false);
@@ -548,6 +559,68 @@ document.addEventListener('click',e=>{
   const index=DATA.projects.slice().sort((a,b)=>String(a.shoot_date).localeCompare(String(b.shoot_date))).indexOf(p);
   list.querySelector('[data-op="edit_time"][data-index="'+index+'"]')?.click();
  }else openWork(change?day(p.shoot_date):chosenDate||DATA.today,p,!!change)
+});
+function shareButton(p){
+ return '<button type="button" class="sm shareBooking" data-share-work="'+esc(p.project_id)+'">WhatsApp · Booking details</button>'
+}
+function waNumber(value){
+ const s=String(value||'').trim().replace(/[\s().-]/g,'');
+ if(!/^\+?\d+$/.test(s))return '';
+ if(/^0?[6-9]\d{9}$/.test(s))return '91'+s.slice(-10);
+ const n=s.replace(/^(\+|00)/,'');
+ return /^[1-9]\d{7,14}$/.test(n)&&(!n.startsWith('91')||/^91[6-9]\d{9}$/.test(n))&&(s.startsWith('+')||s.startsWith('00')||n.length>=11)?n:''
+}
+function bookingPreview(p){
+ const events=siblings(p).sort((a,b)=>(day(a.shoot_date)+planLabel(a)).localeCompare(day(b.shoot_date)+planLabel(b)));
+ if(!events.length||by('shareDialog'))return;
+ const main=events.find(x=>x.project_id===workId(p))||p;
+ const numbers=[...new Set(events.map(x=>waNumber(x.phone)).filter(Boolean))];
+ const dialog=document.createElement('dialog');
+ dialog.id='shareDialog';
+ dialog.innerHTML='<div class="dayBar"><b>Booking · WhatsApp</b><button class="sm" id="closeShare">Close</button></div><label>Client WhatsApp number<input type="tel" id="recipient" placeholder="10 digits or +country code"></label><small id="recipientHint"></small><label>Language<select id="shareLang"><option value="ml">മലയാളം</option><option value="en">English</option><option value="both">മലയാളം + English</option></select></label><label class="feeOpt"><input type="checkbox" id="shareFees"> Include package & advance</label><label>Review or edit before sending<textarea id="shareText" rows="12"></textarea></label><p role="status"></p><div class="dayBar"><button class="sm" id="copyShare">Copy</button><a target="_blank" rel="noopener noreferrer" id="openShare">Open WhatsApp ↗</a></div>';
+ document.body.append(dialog);
+ const tel=by('recipient'),lang=by('shareLang'),fees=by('shareFees'),body=by('shareText'),link=by('openShare'),status=dialog.querySelector('[role=status]');
+ tel.value=numbers.length===1?'+'+numbers[0]:'';
+ by('recipientHint').textContent=numbers.length>1?'Different numbers on file. Enter the correct recipient.':'Check the number before opening WhatsApp.';
+ const packageFee=Number(main.package_amount||0),advance=Number(main.advance_amount||0);
+ if(!(packageFee>0||advance>0))fees.parentElement.hidden=true;
+ function message(ml){
+  const rows=['*FRAMES BY YUVI*',ml?'*ബുക്കിങ് സ്ഥിരീകരിച്ചു*':'*Booking confirmed*','',ml?'നമസ്കാരം '+main.client_name+', ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!':'Hello '+main.client_name+', thank you for booking with us!','',(ml?'ബുക്കിങ് നമ്പർ ':'Booking reference ')+(bookingTag(main)||workId(main))];
+  events.forEach((x,i)=>{
+   const planned=planLabel(x),time=planned||slotTime(x);
+   rows.push('',(i+1)+'. *'+x.event_name+'*',pretty(day(x.shoot_date))+' · '+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time to be confirmed')));
+   if(x.location)rows.push('📍 '+x.location)
+  });
+  if(fees.checked){
+   const money=n=>'₹'+n.toLocaleString('en-IN');
+   rows.push('');
+   if(packageFee>0)rows.push((ml?'പാക്കേജ് തുക ':'Package fee ')+money(packageFee));
+   rows.push((ml?'അഡ്വാൻസ് ':'Advance paid ')+money(advance));
+  }
+  rows.push('',ml?'തീയതിയും സമയവും സ്ഥലവും പരിശോധിച്ച് മാറ്റമുണ്ടെങ്കിൽ അറിയിക്കണേ.':'Please check the dates, times and venues and let us know if anything needs changing.','— FRAMES BY YUVI, Karunagappally');
+  return rows.join('\n')
+ }
+ function update(){
+  const n=waNumber(tel.value);
+  link.removeAttribute('href');
+  status.textContent=!n?'Enter a valid WhatsApp number.':!body.value.trim()?'Add a message.':'Check the details, then tap Send in WhatsApp.';
+  if(n&&body.value.trim())link.href='https://wa.me/'+n+'?text='+encodeURIComponent(body.value.trim());
+ }
+ let last='',prev='ml',included=false;
+ function render(){
+  if(last&&last!==body.value&&!confirm('Replace your edited message with the updated preview?')){lang.value=prev;fees.checked=included;return}
+  prev=lang.value;included=fees.checked;
+  body.value=last=prev==='both'?message(true)+'\n\n'+message(false):message(prev==='ml');update()
+ }
+ tel.oninput=body.oninput=update;lang.onchange=fees.onchange=render;
+ by('copyShare').onclick=async()=>{try{await navigator.clipboard.writeText(body.value);status.textContent='Copied'}catch{body.focus();body.select();status.textContent='Select Copy to copy the message.'}};
+ by('closeShare').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
+ render();dialog.showModal()
+}
+document.addEventListener('click',e=>{
+ const id=e.target.closest('[data-share-work]')?.dataset.shareWork;
+ if(!PIN||!id)return;
+ const p=DATA.projects.find(x=>x.project_id===id&&usable(x));if(p)bookingPreview(p)
 });
 
 function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
@@ -673,7 +746,7 @@ by('tab-home').onclick=e=>{
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }
-function resetHome(){clearWork();by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
+function resetHome(){by('shareDialog')?.remove();clearWork();by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
  filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
  for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
  pending(false);pinBox.value='';meter();switchTab('home')
