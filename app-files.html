@@ -423,7 +423,7 @@ function coverageFields(p){
  const c=coverage(p);
  return '<div class="coverage"><b>What’s included?</b><div class="choices">'+servicesList.map(([key,en])=>'<label class="check"><input type="checkbox" name="'+key+'" '+(c[key]?'checked':'')+'>'+en+'</label>').join('')+'</div>'+
  field('Camera operators · ആകെ എണ്ണം','crew',c.crew,'number','min="1" step="1" inputmode="numeric" placeholder="2"')+
- '<label>Included items · ക്ലയന്റിന് നൽകുന്നവ<textarea rows="2" name="included" placeholder="2 reels, 50 edited photos, album">'+esc(c.included||'')+'</textarea></label><small>Shown in the WhatsApp preview</small></div>'
+ '<label>Included items · ക്ലയന്റിന് നൽകുന്നവ<textarea rows="2" name="included" placeholder="2 reels, 50 edited photos, album">'+esc(c.included||'')+'</textarea></label><small>Included in agreement details</small></div>'
 }
 function coverageTag(v){
  const c={};

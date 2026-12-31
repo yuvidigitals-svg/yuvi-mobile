@@ -2627,14 +2627,14 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
     if(b?.studio_project_id&&original===evs&&!confirm('Files details unavailable. Open and refresh Files for the full schedule. Continue with Enquiry records only?'))return;
     const prof = pkgDeliveryProfile_(pkg, b);
     const hasAlb = prof.hasAlbum;
-    const isStd = isSaveTheDateBooking_(b, evs);
+    const isStd = isSaveTheDateBooking_(b, original);
     const evDate = evs.length ? evs[0].event_date : (b ? b.booking_date : 'TBD');
     const evTime = formatEventTimeRange_(evs[0], b);
     const packageName = b && b.package_name ? b.package_name : 'Custom Package';
     const deliverables = b && b.deliverables_summary ? b.deliverables_summary : (lang === 'ml' ? 'തിരഞ്ഞെടുത്ത പാക്കേജ് പ്രകാരം' : 'As specified in the selected package');
     const clientAddress = cli.city_location || '____________________________________';
     const travel = ((b && b.travel_terms) || (pkg && pkg.travel_terms) || '').trim();
-    const docTitle = ceremonyTemplateMeta_(b, evs, lang);
+    const docTitle = ceremonyTemplateMeta_(b, original, lang);
     const evLabelEn = (evs[0] && evs[0].event_name) ? evs[0].event_name : 'Event';
 
     if (lang === 'ml') {
