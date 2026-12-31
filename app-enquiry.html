@@ -2556,13 +2556,12 @@ document.addEventListener('click',e=>{
     }).concat(remaining)
   }
   function buildBookingWhatsAppText_(b,cli,evs,a,lang){
-    const all=bookingSchedule(b,evs);
-    const list=(all.length?all:[{event_name:b.package_name,event_date:b.booking_date}]).map(x=>({...x,filesTime:formatEventTimeRange_(x,b)}));
-    function message(ml){
-  const intro=ml?'നമസ്കാരം! FRAMES BY YUVI-യിൽ നിങ്ങളുടെ ബുക്കിങ് സ്ഥിരീകരിച്ചു.':'Hello! Your booking with *FRAMES BY YUVI* is confirmed.';
-  const lines=list.map(x=>'• '+(x.event_date?String(x.event_date).slice(0,10).split('-').reverse().join('-'):(ml?'തീയതി പിന്നീട് അറിയിക്കാം':'Date to be confirmed'))+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot')));
-  const end=ml?'കൂടുതൽ വിവരങ്ങൾ എഗ്രിമെന്റിൽ പ്രത്യേകം നൽകാം. നന്ദി!':'We’ll share the remaining details in the agreement. Thank you!';
-  return [intro,(ml?'ബുക്കിങ്ങിൽ ഉൾപ്പെട്ട പരിപാടികൾ':'Your booked events')+'\n'+lines.join('\n'),end].join('\n\n')
+ const client=String(cli?.full_name||'').trim();
+ function message(ml){
+  const title=ml?'*FRAMES BY YUVI — ബുക്കിംഗ് സ്ഥിരീകരിച്ചു*':'*FRAMES BY YUVI — Booking Confirmed*';
+  const greeting=ml?(client?'പ്രിയപ്പെട്ട '+client+',':'നമസ്കാരം!')+' ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!':'Hello'+(client?' '+client:'')+', thank you for booking with us!';
+  const note=ml?'പരിപാടിയുടെ മുഴുവൻ വിവരങ്ങളും ഉൾപ്പെടുത്തിയ കരാർ PDF പ്രത്യേകം അയച്ചുതരാം.':'We’ll send you the agreement PDF separately with all the event details.';
+  return [title,greeting,note].join('\n\n')
  }
 return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   }

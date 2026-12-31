@@ -599,7 +599,7 @@ document.addEventListener('click',e=>{
  }else openWork(change?day(p.shoot_date):chosenDate||DATA.today,p,!!change)
 });
 function shareButton(p){
- return '<button type="button" class="sm shareBooking" data-share-work="'+esc(p.project_id)+'">WhatsApp · Booking details</button> <button class="sm" type="button" data-agreement-work="'+esc(p.project_id)+'">Agreement details</button>'
+ return '<button type="button" class="sm shareBooking" data-share-work="'+esc(p.project_id)+'">WhatsApp · Booking confirmation</button> <button class="sm" type="button" data-agreement-work="'+esc(p.project_id)+'">Agreement details</button>'
 }
 function waNumber(value){
  const s=String(value||'').trim().replace(/[\s().-]/g,'');
@@ -620,12 +620,12 @@ function bookingPreview(p){
  const tel=by('recipient'),lang=by('shareLang'),body=by('shareText'),link=by('openShare'),status=dialog.querySelector('[role=status]');
  tel.value=numbers.length===1?'+'+numbers[0]:'';
  by('recipientHint').textContent=numbers.length>1?'Different numbers on file. Enter the correct recipient.':'Check the number before opening WhatsApp.';
- const list=scheduleForAgreement(p);
+ const client=String(main.client_name||'').trim();
  function message(ml){
-  const intro=ml?'നമസ്കാരം! FRAMES BY YUVI-യിൽ നിങ്ങളുടെ ബുക്കിങ് സ്ഥിരീകരിച്ചു.':'Hello! Your booking with *FRAMES BY YUVI* is confirmed.';
-  const lines=list.map(x=>'• '+(x.event_date?String(x.event_date).slice(0,10).split('-').reverse().join('-'):(ml?'തീയതി പിന്നീട് അറിയിക്കാം':'Date to be confirmed'))+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot')));
-  const end=ml?'കൂടുതൽ വിവരങ്ങൾ എഗ്രിമെന്റിൽ പ്രത്യേകം നൽകാം. നന്ദി!':'We’ll share the remaining details in the agreement. Thank you!';
-  return [intro,(ml?'ബുക്കിങ്ങിൽ ഉൾപ്പെട്ട പരിപാടികൾ':'Your booked events')+'\n'+lines.join('\n'),end].join('\n\n')
+  const title=ml?'*FRAMES BY YUVI — ബുക്കിംഗ് സ്ഥിരീകരിച്ചു*':'*FRAMES BY YUVI — Booking Confirmed*';
+  const greeting=ml?(client?'പ്രിയപ്പെട്ട '+client+',':'നമസ്കാരം!')+' ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!':'Hello'+(client?' '+client:'')+', thank you for booking with us!';
+  const note=ml?'പരിപാടിയുടെ മുഴുവൻ വിവരങ്ങളും ഉൾപ്പെടുത്തിയ കരാർ PDF പ്രത്യേകം അയച്ചുതരാം.':'We’ll send you the agreement PDF separately with all the event details.';
+  return [title,greeting,note].join('\n\n')
  }
  function update(){
   by('editedHint').textContent=body.value!==last?'Edited · ഈ സന്ദേശത്തിൽ മാത്രം':'';
