@@ -122,8 +122,8 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
 .selectedSlot{border-left:3px solid #e2b857;padding-left:10px}
 .composer [role=alert]:empty{display:none}
 .composer [role=alert]{color:#e2b857}
-#shareDialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border-radius:18px;border:1px solid #43575c;background:#172328;color:#f5faf9;padding:16px}
-#shareDialog::backdrop{background:#000a}
+#agreementDetails,#shareDialog{width:min(94vw,480px);max-height:90dvh;overflow:auto;border-radius:18px;border:1px solid #43575c;background:#172328;color:#f5faf9;padding:16px}
+#agreementDetails article{border-top:1px solid #507079;margin:12px 0;overflow-wrap:anywhere}#agreementDetails::backdrop,#shareDialog::backdrop{background:#000a}
 #shareDialog textarea,#shareDialog input,#shareDialog select{font-size:16px}
 #shareDialog textarea{line-height:1.5;min-height:180px}
 #shareDialog .feeOpt input{width:auto}
@@ -599,7 +599,7 @@ document.addEventListener('click',e=>{
  }else openWork(change?day(p.shoot_date):chosenDate||DATA.today,p,!!change)
 });
 function shareButton(p){
- return '<button type="button" class="sm shareBooking" data-share-work="'+esc(p.project_id)+'">WhatsApp · Booking details</button>'
+ return '<button type="button" class="sm shareBooking" data-share-work="'+esc(p.project_id)+'">WhatsApp · Booking details</button> <button class="sm" type="button" data-agreement-work="'+esc(p.project_id)+'">Agreement details</button>'
 }
 function waNumber(value){
  const s=String(value||'').trim().replace(/[\s().-]/g,'');
@@ -615,29 +615,17 @@ function bookingPreview(p){
  const numbers=[...new Set(events.map(x=>waNumber(x.phone)).filter(Boolean))];
  const dialog=document.createElement('dialog');
  dialog.id='shareDialog';
- dialog.innerHTML='<div class="dayBar"><b>Booking · WhatsApp</b><button class="sm" id="closeShare">Close</button></div><label>Client WhatsApp number<input type="tel" id="recipient" placeholder="10 digits or +country code"></label><small id="recipientHint"></small><label>Language<select id="shareLang"><option value="ml">മലയാളം</option><option value="en">English</option><option value="both">മലയാളം + English</option></select></label><label class="feeOpt"><input type="checkbox" id="shareFees"> Include package & advance</label><div class="dayBar"><b>Message</b><button type="button" class="sm" id="editMessage">✎ Edit message</button></div><small>ഇവിടെ നേരിട്ട് ടൈപ്പ് ചെയ്ത് തിരുത്താം</small><textarea aria-label="WhatsApp message" id="shareText" rows="10"></textarea><small id="editedHint"></small><p role="status"></p><div class="dayBar"><button class="sm" id="copyShare">Copy</button><a target="_blank" rel="noopener noreferrer" id="openShare">Open WhatsApp ↗</a></div>';
+ dialog.innerHTML='<div class="dayBar"><b>Booking · WhatsApp</b><button class="sm" id="closeShare">Close</button></div><label>Client WhatsApp number<input type="tel" id="recipient" placeholder="10 digits or +country code"></label><small id="recipientHint"></small><label>Language<select id="shareLang"><option value="ml">മലയാളം</option><option value="en">English</option><option value="both">മലയാളം + English</option></select></label><div class="dayBar"><b>Message</b><button type="button" class="sm" id="editMessage">✎ Edit message</button></div><small>ഇവിടെ നേരിട്ട് ടൈപ്പ് ചെയ്ത് തിരുത്താം</small><textarea aria-label="WhatsApp message" id="shareText" rows="10"></textarea><small id="editedHint"></small><p role="status"></p><div class="dayBar"><button class="sm" id="copyShare">Copy</button><a target="_blank" rel="noopener noreferrer" id="openShare">Open WhatsApp ↗</a></div>';
  document.body.append(dialog);
- const tel=by('recipient'),lang=by('shareLang'),fees=by('shareFees'),body=by('shareText'),link=by('openShare'),status=dialog.querySelector('[role=status]');
+ const tel=by('recipient'),lang=by('shareLang'),body=by('shareText'),link=by('openShare'),status=dialog.querySelector('[role=status]');
  tel.value=numbers.length===1?'+'+numbers[0]:'';
  by('recipientHint').textContent=numbers.length>1?'Different numbers on file. Enter the correct recipient.':'Check the number before opening WhatsApp.';
- const packageFee=Number(main.package_amount||0),advance=Number(main.advance_amount||0);
- if(!(packageFee>0||advance>0))fees.parentElement.hidden=true;
+ const list=scheduleForAgreement(p);
  function message(ml){
-  const rows=['*FRAMES BY YUVI*',ml?'*ബുക്കിങ് സ്ഥിരീകരിച്ചു*':'*Booking confirmed*','',ml?'നമസ്കാരം '+main.client_name+', ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!':'Hello '+main.client_name+', thank you for booking with us!','',(ml?'ബുക്കിങ് നമ്പർ ':'Booking reference ')+(bookingTag(main)||workId(main))];
-  events.forEach((x,i)=>{
-   const planned=planLabel(x),time=planned||slotTime(x);
-   rows.push('',(i+1)+'. *'+x.event_name+'*',pretty(day(x.shoot_date))+' · '+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time to be confirmed')));
-   if(x.location)rows.push('📍 '+x.location);
-   rows.push(...coverageLines(x,ml))
-  });
-  if(fees.checked){
-   const money=n=>'₹'+n.toLocaleString('en-IN');
-   rows.push('');
-   if(packageFee>0)rows.push((ml?'പാക്കേജ് തുക ':'Package fee ')+money(packageFee));
-   rows.push((ml?'അഡ്വാൻസ് ':'Advance paid ')+money(advance));
-  }
-  rows.push('',ml?'തീയതിയും സമയവും സ്ഥലവും പരിശോധിച്ച് മാറ്റമുണ്ടെങ്കിൽ അറിയിക്കണേ.':'Please check the dates, times and venues and let us know if anything needs changing.','— FRAMES BY YUVI, Karunagappally');
-  return rows.join('\n')
+  return list.map(x=>{
+   const time=x.filesTime,n=x.crew;
+   return '*'+x.event_name+'* · '+String(x.event_date||'TBC').split('-').reverse().join('-')+'\n'+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time pending'))+' · '+(ml?'ക്യാമറക്കാർ ':'Camera operators ')+(n||(ml?'തീരുമാനിച്ചിട്ടില്ല':'TBC'))
+  }).join('\n\n')
  }
  function update(){
   by('editedHint').textContent=body.value!==last?'Edited · ഈ സന്ദേശത്തിൽ മാത്രം':'';
@@ -646,10 +634,10 @@ function bookingPreview(p){
   status.textContent=!n?'Enter a valid WhatsApp number.':!body.value.trim()?'Add a message.':'Check the details, then tap Send in WhatsApp.';
   if(n&&body.value.trim())link.href='https://wa.me/'+n+'?text='+encodeURIComponent(body.value.trim());
  }
- let last='',prev='ml',included=false;
+ let last='',prev='ml';
  function render(){
-  if(last&&last!==body.value&&!confirm('Replace your edited message with the updated preview?')){lang.value=prev;fees.checked=included;return}
-  prev=lang.value;included=fees.checked;
+  if(last&&last!==body.value&&!confirm('Replace your edited message with the updated preview?')){lang.value=prev;return}
+  prev=lang.value;
   body.value=last=prev==='both'?message(true)+'\n\n'+message(false):message(prev==='ml');update()
  }
  const edit=by('editMessage');
@@ -661,7 +649,7 @@ function bookingPreview(p){
   else{body.blur();link.scrollIntoView({block:'nearest'})}
  }
  edit.onclick=()=>expand(!dialog.classList.contains('writing'));
- tel.oninput=body.oninput=update;lang.onchange=fees.onchange=render;
+ tel.oninput=body.oninput=update;lang.onchange=render;
  by('copyShare').onclick=async()=>{try{await navigator.clipboard.writeText(body.value);status.textContent='Copied'}catch{body.focus();body.select();status.textContent='Select Copy to copy the message.'}};
  by('closeShare').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
  render();dialog.showModal()
@@ -670,6 +658,33 @@ document.addEventListener('click',e=>{
  const id=e.target.closest('[data-share-work]')?.dataset.shareWork;
  if(!PIN||!id)return;
  const p=DATA.projects.find(x=>x.project_id===id&&usable(x));if(p)bookingPreview(p)
+});
+function scheduleForAgreement(p){
+ return siblings(p).map(x=>({event_name:x.event_name,event_date:day(x.shoot_date),venue_location:x.location,filesTime:planLabel(x)||slotTime(x),crew:coverage(x).crew||'',ml:coverageLines(x,true),en:coverageLines(x,false),primary:x.project_id===workId(p)}))
+}
+window.filesAgreement=(id,booking)=>{
+ if(!PIN||!filesAt||!booking)return null;
+ const hits=DATA.projects.filter(p=>usable(p)&&(p.project_id===id||bookingTag(p)===booking));
+ if(hits.length!==1)return null;
+ const p=hits[0];
+ if((id&&p.project_id!==id)||(bookingTag(p)&&bookingTag(p)!==booking))return null;
+ return scheduleForAgreement(p)
+};
+document.addEventListener('click',e=>{
+ const id=e.target.closest('[data-agreement-work]')?.dataset.agreementWork;
+ if(!id||!PIN||by('agreementDetails'))return;
+ const p=DATA.projects.find(x=>x.project_id===id&&usable(x));if(!p)return;
+ const main=siblings(p).find(x=>x.project_id===workId(p))||p;
+ const d=document.createElement('dialog');d.id='agreementDetails';
+ d.innerHTML='<div class="dayBar"><b>Agreement · Schedule</b><button class="sm">Close</button></div><section><h3>FRAMES BY YUVI</h3><p>Agreement attachment · Draft</p><b>'+esc(main.client_name)+' · '+esc(bookingTag(main)||workId(main))+'</b>'+
+ scheduleForAgreement(p).map(x=>'<article><h3>'+esc(x.event_name)+'</h3>'+[pretty(x.event_date),x.filesTime||'Time pending',x.venue_location].filter(Boolean).map(esc).join(' · ')+'<div style="white-space:pre-wrap">'+x.en.map(esc).join('<br>')+'</div></article>').join('')+
+ (Number(main.package_amount)>0?'<p>Package ₹'+Number(main.package_amount).toLocaleString('en-IN')+' · Advance ₹'+Number(main.advance_amount||0).toLocaleString('en-IN')+'</p>':'')+'</section><button class="primary">Print / Save PDF</button>';
+ document.body.append(d);d.onclose=()=>d.remove();d.querySelector('button').onclick=()=>d.close();
+ d.querySelector('.primary').onclick=()=>{
+  const w=window.open('','_blank');if(!w){alert('Allow pop-ups for printing');return}
+  w.opener=null;w.document.write('<!doctype html><meta charset="utf-8"><title>Agreement schedule</title><style>body{font:16px/1.6 sans-serif;margin:6%;overflow-wrap:anywhere}article{border-top:1px solid #aaa;margin-top:18px;break-inside:avoid}</sty'+'le>'+d.querySelector('section').outerHTML);w.document.close();w.focus();w.print()
+ };
+ d.showModal()
 });
 
 function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
@@ -795,7 +810,7 @@ by('tab-home').onclick=e=>{
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }
-function resetHome(){by('shareDialog')?.remove();clearWork();by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
+function resetHome(){by('agreementDetails')?.remove();by('shareDialog')?.remove();clearWork();by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
  filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
  for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
  pending(false);pinBox.value='';meter();switchTab('home')

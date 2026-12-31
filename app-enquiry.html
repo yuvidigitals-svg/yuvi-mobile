@@ -764,6 +764,7 @@
   }
 
   function formatEventTimeRange_(ev, b) {
+    if(ev?.filesTime)return ev.filesTime;
     if (ev && (ev.start_time || ev.end_time)) {
       const s = formatTime12h_(ev.start_time);
       const e = formatTime12h_(ev.end_time);
@@ -2544,87 +2545,26 @@ document.addEventListener('click',e=>{
     return a;
   }
 
-  function buildBookingWhatsAppText_(b, cli, evs, a, lang) {
-    const fin = bookingFinancials(b);
-    const ev = evs && evs[0] ? evs[0] : null;
-    const pkg = state.packages.find(p => p.package_id === b.package_id) || null;
-    const prof = pkgDeliveryProfile_(pkg, b);
-    const hasAlb = prof.hasAlbum;
-    const isStd = isSaveTheDateBooking_(b, evs);
-    const evDate = ev && ev.event_date ? ev.event_date : b.booking_date;
-    const evTime = formatEventTimeRange_(ev, b);
-    const venue = ev && ev.venue_location ? ev.venue_location : '-';
-    const evName = ev && ev.event_name ? ev.event_name : 'Event';
-    const agrNo = a ? a.agreement_number : '-';
-    const travel = (b.travel_terms || (pkg && pkg.travel_terms) || '').trim();
-
-    const enTerms = [
-      prof.waRuleEn,
-      isStd
-        ? `• *Save the Date Terms:* *10 km* radius included (extra travel beyond 10 km is mandatory); max duration *3 hours*.`
-        : (travel && travel.toLowerCase() !== 'standard' ? `• *Travel Terms:* ${travel}.` : ''),
-      evTime ? `• *Scheduled Timing:* ${evTime}.` : '',
-      `• *Data Safety:* Backups are maintained. In case of rare accidental data loss (unintentional technical issue), recovery first and fair proportionate compensation.`,
-      `• Detailed Agreement PDF will be shared separately for review & signature.`
-    ].filter(Boolean);
-
-    const mlTerms = [
-      prof.waRuleMl,
-      isStd
-        ? `• *സേവ് ദ ഡേറ്റ്:* *10 കി.മീ.* പരിധി വരെ ഉൾപ്പെട്ടിരിക്കുന്നു (10 കി.മീ.-ന് പുറത്ത് യാത്രാചെലവ് നിർബന്ധം); പരമാവധി സമയം *3 മണിക്കൂർ*.`
-        : (travel && travel.toLowerCase() !== 'standard' ? `• *യാത്രാ വ്യവസ്ഥ:* ${travel}.` : ''),
-      evTime ? `• *നിശ്ചയിച്ച സമയം:* ${evTime}.` : '',
-      `• *ഡാറ്റ സുരക്ഷ:* ഫയലുകൾ സുരക്ഷിതമായി ബാക്കപ്പ് ചെയ്യും; അപ്രതീക്ഷിത സാങ്കേതിക പ്രശ്നം മൂലം (മനഃപൂർവ്വമല്ലാതെ) ഡാറ്റ നഷ്ടപ്പെട്ടാൽ റിക്കവറിക്ക് ശേഷം ന്യായമായ നഷ്ടപരിഹാരം നൽകും.`,
-      `• വിശദമായ കരാർ PDF പ്രത്യേകം അയച്ചുതരുന്നതാണ്.`
-    ].filter(Boolean);
-
-    const en = [
-      `*FRAMES BY YUVI — Booking Confirmed*`,
-      `Hello *${cli.full_name}*, thank you for booking with us!`,
-      ``,
-      `*Booking ID:* ${b.booking_id}`,
-      `*Agreement No:* ${agrNo} (Unsigned Draft)`,
-      `*Event:* ${evName} — ${evDate}${evTime ? ' (' + evTime + ')' : ''}`,
-      `*Venue:* ${venue}`,
-      `*Package:* ${b.package_name} (${prof.tagEn})`,
-      b.services_summary ? `• *Services:* ${b.services_summary}` : '',
-      b.deliverables_summary ? `• *Deliverables:* ${b.deliverables_summary}` : '',
-      ``,
-      `*Package Fee:* ${inr(fin.net)}`,
-      `• *Advance Paid:* ${inr(fin.paid)}`,
-      `• *Balance Payable:* ${inr(fin.balance)}`,
-      ``,
-      `*Key Agreement Terms (Unsigned Draft):*`,
-      ...enTerms,
-      ``,
-      `— *FRAMES BY YUVI*, Karunagappally | ${STUDIO.phoneDisplay}`
-    ].filter(x => x !== null && x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
-
-    const ml = [
-      `*FRAMES BY YUVI — ബുക്കിംഗ് സ്ഥിരീകരിച്ചു*`,
-      `പ്രിയപ്പെട്ട *${cli.full_name}*, ഞങ്ങളെ തിരഞ്ഞെടുത്തതിന് നന്ദി!`,
-      ``,
-      `*ബുക്കിംഗ് നമ്പർ:* ${b.booking_id}`,
-      `*കരാർ നമ്പർ:* ${agrNo} (ഒപ്പിടാത്ത കരട്)`,
-      `*പരിപാടി:* ${evName} — ${evDate}${evTime ? ' (' + evTime + ')' : ''}`,
-      `*സ്ഥലം:* ${venue}`,
-      `*പാക്കേജ്:* ${b.package_name} (${prof.tagMl})`,
-      b.services_summary ? `• *സേവനങ്ങൾ:* ${b.services_summary}` : '',
-      b.deliverables_summary ? `• *ലഭിക്കുന്നത്:* ${b.deliverables_summary}` : '',
-      ``,
-      `*ആകെ തുക:* ${inr(fin.net)}`,
-      `• *അഡ്വാൻസ്:* ${inr(fin.paid)}`,
-      `• *ബാക്കി തുക:* ${inr(fin.balance)}`,
-      ``,
-      `*പ്രധാന കരാർ വ്യവസ്ഥകൾ (ഒപ്പിടാത്ത കരട്):*`,
-      ...mlTerms,
-      ``,
-      `— *FRAMES BY YUVI*, കരുനാഗപ്പള്ളി | ${STUDIO.phoneDisplay}`
-    ].filter(x => x !== null && x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
-
-    if (lang === 'en') return en;
-    if (lang === 'ml') return ml;
-    return ml + `\n\n----------------------------\n\n` + en;
+  function bookingSchedule(b,original){
+    const linked=linkedFiles()?.filesAgreement?.(b.studio_project_id,b.booking_id);
+    if(!linked?.length)return original;
+    const remaining=original.slice(1);
+    return linked.map(f=>{
+      const index=remaining.findIndex(x=>x.event_name===f.event_name&&x.event_date===f.event_date);
+      const prior=f.primary?original[0]||{}:index<0?{}:remaining.splice(index,1)[0];
+      return {...prior,...f,venue_location:f.venue_location||prior.venue_location,filesTime:f.filesTime||formatEventTimeRange_(prior,null)}
+    }).concat(remaining)
+  }
+  function buildBookingWhatsAppText_(b,cli,evs,a,lang){
+    const all=bookingSchedule(b,evs);
+    const list=(all.length?all:[{event_name:b.package_name,event_date:b.booking_date}]).map(x=>({...x,filesTime:formatEventTimeRange_(x,b)}));
+    function message(ml){
+  return list.map(x=>{
+   const time=x.filesTime,n=x.crew;
+   return '*'+x.event_name+'* · '+String(x.event_date||'TBC').split('-').reverse().join('-')+'\n'+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time pending'))+' · '+(ml?'ക്യാമറക്കാർ ':'Camera operators ')+(n||(ml?'തീരുമാനിച്ചിട്ടില്ല':'TBC'))
+  }).join('\n\n')
+ }
+return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   }
 
   function showBookingConfirmedModal(bkgId) {
@@ -2652,7 +2592,7 @@ document.addEventListener('click',e=>{
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <div class="font-bold text-slate-900">WhatsApp-ലേക്ക് പാക്കേജ് &amp; കരാർ വിവരങ്ങൾ അയക്കാം</div>
+          <div class="font-bold text-slate-900">WhatsApp · പരിപാടിയും സമയവും ക്യാമറക്കാരുടെ എണ്ണവും</div>
           <p class="text-[11px] text-slate-500">താനേ അയക്കില്ല — ബട്ടൺ അമർത്തി WhatsApp-ൽ പരിശോധിച്ച് Send അമർത്താം.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <a href="${waMl}" target="_blank" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center">മലയാളം</a>
@@ -2682,7 +2622,9 @@ document.addEventListener('click',e=>{
     const b = state.bookings.find(x => x.booking_id === a.booking_id);
     const pkg = b ? (state.packages.find(p => p.package_id === b.package_id) || null) : null;
     const fin = b ? bookingFinancials(b) : { net: 0, paid: 0, balance: 0 };
-    const evs = b ? state.events.filter(ev => ev.booking_id === b.booking_id) : [];
+    const original = b ? state.events.filter(ev => ev.booking_id === b.booking_id) : [];
+    const evs = b ? bookingSchedule(b,original) : [];
+    if(b?.studio_project_id&&original===evs&&!confirm('Files details unavailable. Open and refresh Files for the full schedule. Continue with Enquiry records only?'))return;
     const prof = pkgDeliveryProfile_(pkg, b);
     const hasAlb = prof.hasAlbum;
     const isStd = isSaveTheDateBooking_(b, evs);
@@ -2699,7 +2641,7 @@ document.addEventListener('click',e=>{
       const evRowsMl = evs.length
         ? evs.map(ev => {
             const tr = formatEventTimeRange_(ev, b);
-            return `<tr><td style="border:1px solid #d6dce5;padding:6px 9px;font-weight:700;">${esc(ev.event_name)}</td><td style="border:1px solid #d6dce5;padding:6px 9px;">${esc(ev.event_date || 'TBD')}${tr ? ' (' + esc(tr) + ')' : ''}${ev.venue_location ? ' · ' + esc(ev.venue_location) : ''}${ev.assigned_team ? ' (' + esc(ev.assigned_team) + ')' : ''}</td></tr>`;
+            return `<tr><td style="border:1px solid #d6dce5;padding:6px 9px;font-weight:700;">${esc(ev.event_name)}</td><td style="border:1px solid #d6dce5;padding:6px 9px;">${esc(ev.event_date || 'TBD')}${tr ? ' (' + esc(tr) + ')' : ''}${ev.venue_location ? ' · ' + esc(ev.venue_location) : ''}${(ev[lang]||[]).map(line=>'<br>'+esc(line).replace(/\n/g,'<br>')).join('')}</td></tr>`;
           }).join('')
         : `<tr><td style="border:1px solid #d6dce5;padding:6px 9px;font-weight:700;">ഫോട്ടോഗ്രാഫി / വീഡിയോഗ്രാഫി</td><td style="border:1px solid #d6dce5;padding:6px 9px;">രേഖാമൂലം നിശ്ചയിച്ചത് പ്രകാരം</td></tr>`;
 
@@ -2810,7 +2752,7 @@ document.addEventListener('click',e=>{
     const evRows = evs.length
       ? evs.map(ev => {
           const tr = formatEventTimeRange_(ev, b);
-          return `<tr><td style="border:1px solid #d6dce5;padding:6px 9px;font-weight:700;">${esc(ev.event_name)}</td><td style="border:1px solid #d6dce5;padding:6px 9px;">${esc(ev.event_date || 'TBD')}${tr ? ' (' + esc(tr) + ')' : ''}${ev.venue_location ? ' · ' + esc(ev.venue_location) : ''}${ev.assigned_team ? ' (' + esc(ev.assigned_team) + ')' : ''}</td></tr>`;
+          return `<tr><td style="border:1px solid #d6dce5;padding:6px 9px;font-weight:700;">${esc(ev.event_name)}</td><td style="border:1px solid #d6dce5;padding:6px 9px;">${esc(ev.event_date || 'TBD')}${tr ? ' (' + esc(tr) + ')' : ''}${ev.venue_location ? ' · ' + esc(ev.venue_location) : ''}${(ev[lang]||[]).map(line=>'<br>'+esc(line).replace(/\n/g,'<br>')).join('')}</td></tr>`;
         }).join('')
       : `<tr><td style="border:1px solid #d6dce5;padding:6px 9px;font-weight:700;">${esc(evLabelEn)} Coverage</td><td style="border:1px solid #d6dce5;padding:6px 9px;">As mutually scheduled in writing</td></tr>`;
 
