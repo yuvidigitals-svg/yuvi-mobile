@@ -131,6 +131,10 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
 #openShare:not([href]){opacity:.4;pointer-events:none}
 #shareDialog small,#shareDialog p{color:#b0c7cb;font-size:13px}
 .slot .manual{color:#e2b857;justify-self:start}
+#editMessage{border-color:#e2b857;color:#e2b857;min-height:42px}
+#shareDialog.writing label,#shareDialog.writing #recipientHint{display:none}
+#shareDialog.writing #shareText{height:50dvh;min-height:150px}
+#shareText:focus{outline:2px solid #e2b857}
 </style>
 </head>
 <body>
@@ -577,7 +581,7 @@ function bookingPreview(p){
  const numbers=[...new Set(events.map(x=>waNumber(x.phone)).filter(Boolean))];
  const dialog=document.createElement('dialog');
  dialog.id='shareDialog';
- dialog.innerHTML='<div class="dayBar"><b>Booking · WhatsApp</b><button class="sm" id="closeShare">Close</button></div><label>Client WhatsApp number<input type="tel" id="recipient" placeholder="10 digits or +country code"></label><small id="recipientHint"></small><label>Language<select id="shareLang"><option value="ml">മലയാളം</option><option value="en">English</option><option value="both">മലയാളം + English</option></select></label><label class="feeOpt"><input type="checkbox" id="shareFees"> Include package & advance</label><label>Review or edit before sending<textarea id="shareText" rows="12"></textarea></label><p role="status"></p><div class="dayBar"><button class="sm" id="copyShare">Copy</button><a target="_blank" rel="noopener noreferrer" id="openShare">Open WhatsApp ↗</a></div>';
+ dialog.innerHTML='<div class="dayBar"><b>Booking · WhatsApp</b><button class="sm" id="closeShare">Close</button></div><label>Client WhatsApp number<input type="tel" id="recipient" placeholder="10 digits or +country code"></label><small id="recipientHint"></small><label>Language<select id="shareLang"><option value="ml">മലയാളം</option><option value="en">English</option><option value="both">മലയാളം + English</option></select></label><label class="feeOpt"><input type="checkbox" id="shareFees"> Include package & advance</label><div class="dayBar"><b>Message</b><button type="button" class="sm" id="editMessage">✎ Edit message</button></div><small>ഇവിടെ നേരിട്ട് ടൈപ്പ് ചെയ്ത് തിരുത്താം</small><textarea aria-label="WhatsApp message" id="shareText" rows="10"></textarea><small id="editedHint"></small><p role="status"></p><div class="dayBar"><button class="sm" id="copyShare">Copy</button><a target="_blank" rel="noopener noreferrer" id="openShare">Open WhatsApp ↗</a></div>';
  document.body.append(dialog);
  const tel=by('recipient'),lang=by('shareLang'),fees=by('shareFees'),body=by('shareText'),link=by('openShare'),status=dialog.querySelector('[role=status]');
  tel.value=numbers.length===1?'+'+numbers[0]:'';
@@ -601,6 +605,7 @@ function bookingPreview(p){
   return rows.join('\n')
  }
  function update(){
+  by('editedHint').textContent=body.value!==last?'Edited · ഈ സന്ദേശത്തിൽ മാത്രം':'';
   const n=waNumber(tel.value);
   link.removeAttribute('href');
   status.textContent=!n?'Enter a valid WhatsApp number.':!body.value.trim()?'Add a message.':'Check the details, then tap Send in WhatsApp.';
@@ -612,6 +617,15 @@ function bookingPreview(p){
   prev=lang.value;included=fees.checked;
   body.value=last=prev==='both'?message(true)+'\n\n'+message(false):message(prev==='ml');update()
  }
+ const edit=by('editMessage');
+ function expand(open){
+  dialog.classList.toggle('writing',open);
+  edit.textContent=open?'✓ Done':'✎ Edit message';
+  edit.setAttribute('aria-expanded',String(open));
+  if(open){body.focus();edit.parentElement.scrollIntoView({block:'start'})}
+  else{body.blur();link.scrollIntoView({block:'nearest'})}
+ }
+ edit.onclick=()=>expand(!dialog.classList.contains('writing'));
  tel.oninput=body.oninput=update;lang.onchange=fees.onchange=render;
  by('copyShare').onclick=async()=>{try{await navigator.clipboard.writeText(body.value);status.textContent='Copied'}catch{body.focus();body.select();status.textContent='Select Copy to copy the message.'}};
  by('closeShare').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();
