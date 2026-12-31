@@ -493,16 +493,32 @@ function newSlot(p={},date='',first=false){
  return s
 }
 function clearWork(){draft=null;newTab.replaceChildren()}
+function returnToWork(project){
+ filterHome='all';
+ by('findJob').value=project.project_id;
+ switchTab('home');
+ const list=by('jobs');
+ const functions=Array.from(list.querySelectorAll('details.events')).find(item=>
+  item.querySelector('[data-extend]')?.dataset.extend===project.project_id);
+ if(functions){
+  const work=functions.parentElement.closest('details');
+  if(work)work.open=true;
+  functions.open=true;
+  const heading=functions.querySelector('summary');
+  heading.focus({preventScroll:true});
+  functions.scrollIntoView({block:'nearest'});
+ }
+}
 function openWork(date,p,editing=false){
  if(draft?.busy)return;
  if(draft?.dirty&&!confirm('Discard unsaved changes?'))return;
  clearWork();
  const session=PIN,base=p||{},notes=String(base.notes||'').replace(planPattern,'').replace(coverageRx,'');
  const tags=notes.match(/^\[YUVI_(?:ITEM|WORK) [\w.-]+\]$|\[BOOKING:[^\]]+\]/gm)||[];
- const d=draft={dirty:!!p,busy:false};
+ const d=draft={dirty:false,busy:false};
  const f=document.createElement('form');
  f.className='card composer';
- f.innerHTML='<div class="dayBar"><h3>'+(editing?'Edit function':p?'Add functions':'New work')+'</h3><button type="button" class="sm" id="cancelWork">Cancel</button></div>'+
+ f.innerHTML='<div class="dayBar"><h3>'+(editing?'Edit function':p?'Add functions':'New work')+'</h3><button type="button" class="sm" id="cancelWork">'+(p?'Back to work':'Cancel')+'</button></div>'+
  field('Client *','client_name',base.client_name,'text','required '+(p&&!editing?'readonly':''))+'<details><summary>Phone / WhatsApp</summary>'+field('Number','phone',base.phone,'tel')+'</details>'+
  '<div id="slots"></div><button type="button" id="moreSlot">＋ Add function</button>'+
  (p&&!editing?'':'<details><summary>Payment, delivery & notes</summary><div class="pair">'+field('Package ₹','package_amount',base.package_amount||0,'number','min="0" step="any"')+field('Advance ₹','advance_amount',base.advance_amount||0,'number','min="0" step="any"')+'</div>'+(editing?'':field('Delivery due','delivery_due_date','','date'))+'<label>Notes<textarea name="notes">'+esc(editing?tags.reduce((v,t)=>v.replace(t,''),notes).replace(/^\[YUVI_CAPTURE\]$/m,'').trim():'')+'</textarea></label></details>')+
@@ -511,7 +527,7 @@ function openWork(date,p,editing=false){
  newSlot(editing?p:{},date||DATA.today,true);
  f.oninput=()=>d.dirty=true;
  f.onclick=e=>{if(e.target.closest('.presets,.remove'))d.dirty=true};
- by('cancelWork').onclick=()=>{if(!d.busy&&(!d.dirty||confirm('Discard unsaved changes?'))){clearWork();switchTab('home')}};
+ by('cancelWork').onclick=()=>{if(!d.busy&&(!d.dirty||confirm('Discard unsaved changes?'))){clearWork();if(p)returnToWork(p);else switchTab('home')}};
  by('moreSlot').onclick=()=>{d.dirty=true;const last=by('slots').lastElementChild;newSlot({},last.querySelector('[name=shoot_date]').value).scrollIntoView({block:'center'})};
  switchTab('new');window.scrollTo(0,0);
  f.onsubmit=async e=>{
@@ -574,7 +590,7 @@ function openWork(date,p,editing=false){
    ++refreshId;DATA=state;filesAt=Date.now();notifyEnquiry();
    by('s-active').textContent=state.activeCount;by('s-overdue').textContent=state.overdueCount;
    chosenDate=jobs[0].body.shoot_date;shownMonth=chosenDate.slice(0,7);filterHome='day';by('findJob').value='';
-   clearWork();switchTab('home');toast(saved+' saved · Mac sync pending');
+   clearWork();if(p)returnToWork(p);else switchTab('home');toast(saved+' saved · Mac sync pending');
    if(e.submitter?.value==='share')bookingPreview(state.projects.find(x=>x.project_id===jobs[0].s.dataset.saved));
   }catch(err){
    d.busy=false;msg.textContent=saved+' saved. '+err.message;
