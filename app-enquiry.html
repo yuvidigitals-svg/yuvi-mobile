@@ -2565,7 +2565,9 @@ document.addEventListener('click',e=>{
   const lines=booked.slice().sort((a,b)=>String(a.event_date||'9999').localeCompare(String(b.event_date||'9999'))).map(x=>{
    const date=String(x.event_date||'').slice(0,10);
    const label=/^\d{4}-\d{2}-\d{2}$/.test(date)?date.split('-').reverse().join('-'):(date||(ml?'തീയതി സ്ഥിരീകരിക്കണം':'Date to be confirmed'));
-   return '• '+label+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot'))
+   const raw=x.bookedTime||formatEventTimeRange_({start_time:x.start_time,end_time:x.end_time},null);
+   const time=String(raw||'').replace(/ IST$/,'').replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[AP]M)/gi,(_,h,m)=>(Number(h)%12||12)+':'+m+(Number(h)<12?' AM':' PM')).replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)');
+   return '• '+label+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot'))+(time?' ('+time+')':'')
   });
   const schedule=lines.length?[(ml?'ബുക്ക് ചെയ്ത പരിപാടികൾ':'Booked events')+'\n'+lines.join('\n')]:[];
   return [title,greeting,...schedule,note].join('\n\n')
