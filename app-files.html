@@ -622,10 +622,10 @@ function bookingPreview(p){
  by('recipientHint').textContent=numbers.length>1?'Different numbers on file. Enter the correct recipient.':'Check the number before opening WhatsApp.';
  const list=scheduleForAgreement(p);
  function message(ml){
-  return list.map(x=>{
-   const time=x.filesTime,n=x.crew;
-   return '*'+x.event_name+'* · '+String(x.event_date||'TBC').split('-').reverse().join('-')+'\n'+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time pending'))+' · '+(ml?'ക്യാമറക്കാർ ':'Camera operators ')+(n||(ml?'തീരുമാനിച്ചിട്ടില്ല':'TBC'))
-  }).join('\n\n')
+  const intro=ml?'നമസ്കാരം! FRAMES BY YUVI-യിൽ നിങ്ങളുടെ ബുക്കിങ് സ്ഥിരീകരിച്ചു.':'Hello! Your booking with *FRAMES BY YUVI* is confirmed.';
+  const lines=list.map(x=>'• '+(x.event_date?String(x.event_date).slice(0,10).split('-').reverse().join('-'):(ml?'തീയതി പിന്നീട് അറിയിക്കാം':'Date to be confirmed'))+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot')));
+  const end=ml?'കൂടുതൽ വിവരങ്ങൾ എഗ്രിമെന്റിൽ പ്രത്യേകം നൽകാം. നന്ദി!':'We’ll share the remaining details in the agreement. Thank you!';
+  return [intro,(ml?'ബുക്കിങ്ങിൽ ഉൾപ്പെട്ട പരിപാടികൾ':'Your booked events')+'\n'+lines.join('\n'),end].join('\n\n')
  }
  function update(){
   by('editedHint').textContent=body.value!==last?'Edited · ഈ സന്ദേശത്തിൽ മാത്രം':'';

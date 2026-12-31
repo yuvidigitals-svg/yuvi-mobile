@@ -2559,10 +2559,10 @@ document.addEventListener('click',e=>{
     const all=bookingSchedule(b,evs);
     const list=(all.length?all:[{event_name:b.package_name,event_date:b.booking_date}]).map(x=>({...x,filesTime:formatEventTimeRange_(x,b)}));
     function message(ml){
-  return list.map(x=>{
-   const time=x.filesTime,n=x.crew;
-   return '*'+x.event_name+'* · '+String(x.event_date||'TBC').split('-').reverse().join('-')+'\n'+(time?time.replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)'):(ml?'സമയം പിന്നീട് അറിയിക്കും':'Time pending'))+' · '+(ml?'ക്യാമറക്കാർ ':'Camera operators ')+(n||(ml?'തീരുമാനിച്ചിട്ടില്ല':'TBC'))
-  }).join('\n\n')
+  const intro=ml?'നമസ്കാരം! FRAMES BY YUVI-യിൽ നിങ്ങളുടെ ബുക്കിങ് സ്ഥിരീകരിച്ചു.':'Hello! Your booking with *FRAMES BY YUVI* is confirmed.';
+  const lines=list.map(x=>'• '+(x.event_date?String(x.event_date).slice(0,10).split('-').reverse().join('-'):(ml?'തീയതി പിന്നീട് അറിയിക്കാം':'Date to be confirmed'))+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot')));
+  const end=ml?'കൂടുതൽ വിവരങ്ങൾ എഗ്രിമെന്റിൽ പ്രത്യേകം നൽകാം. നന്ദി!':'We’ll share the remaining details in the agreement. Thank you!';
+  return [intro,(ml?'ബുക്കിങ്ങിൽ ഉൾപ്പെട്ട പരിപാടികൾ':'Your booked events')+'\n'+lines.join('\n'),end].join('\n\n')
  }
 return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   }
@@ -2592,7 +2592,7 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <div class="font-bold text-slate-900">WhatsApp · പരിപാടിയും സമയവും ക്യാമറക്കാരുടെ എണ്ണവും</div>
+          <div class="font-bold text-slate-900">WhatsApp · ബുക്കിങ് സ്ഥിരീകരണം</div>
           <p class="text-[11px] text-slate-500">താനേ അയക്കില്ല — ബട്ടൺ അമർത്തി WhatsApp-ൽ പരിശോധിച്ച് Send അമർത്താം.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <a href="${waMl}" target="_blank" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center">മലയാളം</a>
