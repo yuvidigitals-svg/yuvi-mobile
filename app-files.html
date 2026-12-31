@@ -104,7 +104,25 @@
     .err { color:var(--danger); font-size:13px; margin-top:8px; }
   .row{flex-wrap:wrap}.row button{width:auto;min-height:42px}article form{padding:12px 0}article button{margin-top:8px}article{overflow-wrap:anywhere} [role=alert]{color:#ffaaa2}.yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
 main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:center;padding:24px}#pin-input{letter-spacing:6px;text-align:center;font-size:22px!important}#meter{margin:12px;color:var(--accent)}#mode{margin-top:12px}nav.bottom{grid-template-columns:repeat(6,minmax(0,1fr))}nav.bottom button{font-size:10px;padding:7px 0}#tab-home{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.2fr);gap:16px;align-items:start}#filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#filters [aria-pressed=true]{color:var(--dark);background:var(--accent)}.work summary{cursor:pointer;overflow-wrap:anywhere}.work[open]{border-color:var(--accent)}.work .badge{margin-top:8px}.step{display:flex;justify-content:space-between;gap:5px;border-top:1px solid var(--border);padding:10px 0;font-size:13px}.yes{color:var(--accent)}summary{padding:4px 0}.work[open] summary{margin-bottom:12px}#due-summary{justify-content:flex-start}#due-summary button{min-height:36px}#tab-home h3{margin:4px 0}#login-box button{white-space:normal}@media(max-width:750px){#tab-home{display:block}.stats{margin:4px 0}#due-summary{gap:4px}#due-summary button{padding:6px}.stat{padding:5px}.stat b{font-size:21px}}
-.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}.link-dialog{width:min(92vw,420px);border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);padding:20px;overflow-wrap:anywhere}.link-dialog::backdrop{background:#03090ac9}.link-dialog h3{margin:0}.link-dialog input{text-align:center;letter-spacing:5px;font-size:20px!important}.link-dialog .go{background:#8b3039;color:white}.link-dialog [hidden]{display:none!important}.link-dialog .row button{flex:1}.link-dialog .review{font-size:14px}</style>
+.yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}.link-dialog{width:min(92vw,420px);border:1px solid var(--border);border-radius:20px;background:var(--panel);color:var(--text);padding:20px;overflow-wrap:anywhere}.link-dialog::backdrop{background:#03090ac9}.link-dialog h3{margin:0}.link-dialog input{text-align:center;letter-spacing:5px;font-size:20px!important}.link-dialog .go{background:#8b3039;color:white}.link-dialog [hidden]{display:none!important}.link-dialog .row button{flex:1}.link-dialog .review{font-size:14px}
+.composer,.slot,.pair>*{min-width:0;max-width:100%;box-sizing:border-box}
+.composer{display:grid;gap:12px;padding:16px}
+.composer label{margin:0;display:block}
+.composer input,.composer textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;font-size:16px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border:1px solid #465058;border-radius:16px;padding:12px;margin:10px 0}
+.slot legend,.events small{color:#e2b857}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.presets,.dayBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dayBar{justify-content:space-between}
+.presets button,.dayBar button,.events button,.slot button{width:auto;min-height:36px;margin:0}
+.presets{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.presets button{flex:none}.composer .check{display:flex;align-items:center;gap:8px}
+.composer .check input{width:18px;height:18px;flex:none;margin:0}
+.events,.eventLine,.composer details{border-top:1px solid #465058;padding:10px 0;overflow-wrap:anywhere}
+.events summary,.composer summary{cursor:pointer;line-height:1.6}
+.selectedSlot{border-left:3px solid #e2b857;padding-left:10px}
+.composer [role=alert]:empty{display:none}
+.composer [role=alert]{color:#e2b857}
+</style>
 </head>
 <body>
   <header>
@@ -148,29 +166,7 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
       <!-- Tab: New Project -->
       <section id="tab-new" class="hidden">
         <div class="card">
-          <h3>➕ New project</h3>
-          <label>Client name *<input id="np-client" placeholder="e.g.: Arun & Devika"></label>
-          <label>Phone / WhatsApp<input id="np-phone" type="tel" placeholder="+91..."></label>
-          <label>Event name *<input id="np-event" placeholder="e.g.: Wedding / Reception"></label>
-          <label>Category
-            <select id="np-type">
-              <option>Wedding</option><option>Engagement</option><option>Save the Date</option>
-              <option>Reception</option><option>Maternity</option><option>Birthday</option><option>Other</option>
-            </select>
-          </label>
-          <label>Shoot date<input id="np-date" type="date"></label>
-          <label>Photographers<input id="np-people" placeholder="Yuvi, Vishnu"></label>
-          <label>Studio Card IDs (optional)<input id="np-cards"></label>
-          <label>Location<input id="np-loc" placeholder="Venue"></label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <label>Package (₹)<input id="np-pkg" type="number" min="0" value="0"></label>
-            <label>Advance (₹)<input id="np-adv" type="number" min="0" value="0"></label>
-          </div>
-          <label>First delivery due (optional)<input id="np-due" type="date"></label>
-          <label>Notes<textarea id="np-notes" rows="2" placeholder="Type in English or Malayalam/or use voice input"></textarea></label>
-          <button class="primary" onclick="createProject()">Save</button>
-        </div>
-      </section>
+</div>      </section>
 
       <!-- Tab: List -->
       <section id="tab-list" class="hidden">
@@ -213,7 +209,7 @@ main{max-width:1160px}#login-box{max-width:430px;margin:5vh auto;text-align:cent
       setTimeout(() => m.classList.add('hidden'), 3000);
     }
     let cardPollTimer = null;
-    function switchTab(t) {
+    function switchTab(t) {if(t==='new'&&!draft)return openWork(DATA.today);
       ['home','shoot','card','new','list','del'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
       document.querySelectorAll('#bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
       if (cardPollTimer) { clearInterval(cardPollTimer); cardPollTimer = null; }
@@ -290,13 +286,8 @@ function peerSchedule(id){if(id==='paneFil')return window.studioSchedule();
 function schedule(){
  const en=peerSchedule('paneEnq'),fi=peerSchedule('paneFil');
  const book=en?.rows||[], files=fi?.rows||[];
- const rows=book.map(b=>{
- const match=files.filter(p=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)));
- if(match.length!==1||!match[0].plannedTime)return b;
- const p=match[0];
- if(book.filter(x=>x.date===p.date&&((x.project&&x.project===p.project)||(p.booking&&p.booking===x.booking))).length>1&&b.event!==p.event)return b;
- return {...b,time:p.plannedTime};
- }).concat(files.filter(p=>!book.some(b=>b.date===p.date&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking)))));
+ const linked=(b,p)=>!b.tentative&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking));
+ const rows=book.filter(b=>!files.some(p=>linked(b,p)&&(b.date===p.date||b.booking&&b.booking===p.booking))).concat(files);
  const age=x=>x&&Date.now()-x.at<90000;
  const warning=[!age(en)?'Enquiry needs a refresh':'',!age(fi)?'Files needs a refresh':''].filter(Boolean).join(' · ');
  return {rows,warning};
@@ -315,12 +306,6 @@ function monthGrid(ym,selected,rows){
  }
  return html+'</div><div class="yc-key">🟠 Booked / shoot　🔴 Multiple shoots　🔵 Enquiry</div>'
 }
-function dateReport(date,info){
- const a=info.rows.filter(r=>r.date===date),n=a.filter(r=>!r.tentative).length;
- return '<div class="yc-report" role="status">'+(date?'<b>'+esc(date.split('-').reverse().join('-'))+' · '+(n?'Scheduled: '+n+' shoot(s)':'No bookings found in loaded records')+'</b>':'Choose an event date')+
- a.map(r=>'<div class="yc-line"><strong>'+esc(r.tentative?'Enquiry':r.source)+'</strong> · '+esc([r.name,r.event].filter(Boolean).join(' · '))+'<br>'+esc([r.time||'Time unavailable',r.place,r.team].filter(Boolean).join(' · '))+'</div>').join('')+
- (info.warning?'<p>⚠ '+esc(info.warning)+' · Availability is not fully verified.</p>':'')+'</div>'
-}
 const by=id=>document.getElementById(id),pinBox=by('pin-input');
 let logging=false,filesAt=0,chosenDate='',shownMonth='',filterHome='active',lastInfo='';
 function meter(){
@@ -338,7 +323,7 @@ pinBox.oninput=()=>{if(pinBox.inputMode==='numeric')pinBox.value=pinBox.value.re
 pinBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
 by('mode').onclick=()=>{if(logging)return;const numeric=pinBox.inputMode!=='numeric';pinBox.inputMode=numeric?'numeric':'text';pinBox.maxLength=numeric?6:256;pinBox.value='';by('mode').textContent=numeric?'Use password':'Six-digit PIN';meter();pinBox.focus()};meter();
 function usable(p){return p.stage!=='trash'&&!['Purged','Trash','Cancelled','Canceled'].includes(p.lifecycle_status)}
-window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({date:day(p.shoot_date),project:p.project_id,booking:String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1],source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:planLabel(p)||(p.registered_start?fmtShortTime(p.registered_start):''),plannedTime:planLabel(p)}))}:null;
+window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({fileId:p.project_id,date:shootDay(p),project:p.project_id,booking:bookingTag(p),source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:slotTime(p),plannedTime:planLabel(p)}))}:null;
 function projectSteps(p){
  const copy=p.import_status==='Import Verified',safe=p.backup_status==='Backup Verified',shot=!!p.registered_end||p.lifecycle_status==='Shoot Finished';
  const items=DATA.deliveries.filter(d=>d.project_id===p.project_id).map(d=>classify(d,DATA.today));
@@ -361,7 +346,7 @@ function planLabel(p){
  return m?m[1]+' – '+m[2]+(m[3]?' (+1 day)':'')+' IST':''
 }
 function planButton(p){
- return p.stage==='planned'&&usable(p)?'<button type="button" class="sm" data-plan="'+esc(p.project_id)+'">'+(planLabel(p)?'Edit shoot time':'Set shoot time')+'</button>':''
+ return p.stage==='planned'&&usable(p)&&!String(p.notes||'').includes('[YUVI_CAPTURE]')?'<button type="button" class="sm" data-plan="'+esc(p.project_id)+'">'+(planLabel(p)?'Edit shoot time':'Set shoot time')+'</button>':''
 }
 document.addEventListener('click',e=>{
  const id=e.target.closest('[data-plan]')?.dataset.plan;
@@ -405,6 +390,164 @@ document.addEventListener('click',e=>{
    d.close();d.remove();toast('Shoot time saved');
   }catch(err){msg.textContent=err.message||'Refresh Files to check the time.';save.disabled=false}
  };
+});
+
+const presets=['Wedding','Reception','Eve','Haldi','Mehndi','Save the Date','Engagement','Birthday','Maternity','Photoshoot','Other'];
+const linkRx=/^\[YUVI_WORK ([\w.-]+)\]$/m, tokenRx=/^\[YUVI_ITEM ([\w-]+)\]$/m;
+const workId=p=>linkRx.exec(p.notes||'')?.[1]||p.project_id;
+const siblings=p=>DATA.projects.filter(x=>usable(x)&&workId(x)===workId(p)).sort((a,b)=>slotKey(a).localeCompare(slotKey(b)));
+const actual=p=>toIstInput(p.registered_start||'');
+const shootDay=p=>actual(p).slice(0,10)||day(p.shoot_date);
+const slotTime=p=>actual(p)?fmtShortTime(p.registered_start)+(p.registered_end?' – '+fmtShortTime(p.registered_end)+(toIstInput(p.registered_end).slice(0,10)!==shootDay(p)?' (+1 day)':''):'')+' IST':planLabel(p);
+const slotKey=p=>shootDay(p)+(slotTime(p)||'zz');
+const addBtn=p=>'<button type="button" class="sm" data-extend="'+esc(p.project_id)+'">＋ Function</button>';
+function workDetails(p){
+ return '<details class="events"><summary>'+siblings(p).length+' functions · View / edit</summary>'+siblings(p).map(eventLine).join('')+addBtn(p)+'</details>'
+}
+function eventLine(p){
+ return '<div class="eventLine"><b>'+esc(p.event_name)+'</b> · '+esc(pretty(shootDay(p)))+'<br>'+esc([slotTime(p)||'Time pending',String(p.notes||'').includes('[YUVI_CAPTURE]')?'Card time':'',p.location,p.photographers,p.card_ids,p.lifecycle_status].filter(Boolean).join(' · '))+
+ (p.stage==='planned'?'<br><button class="sm" data-change="'+esc(p.project_id)+'">Edit function</button>':p.shoot_id?'<br><button class="sm" data-clock="'+esc(p.project_id)+'">Edit actual time</button>':'')+'</div>'
+}
+function dateReport(date,info){
+ const rows=info.rows.filter(x=>x.date===date).sort((a,b)=>(a.time||'zz').localeCompare(b.time||'zz'));
+ const groups=new Map();
+ for(const r of rows){
+  const p=r.fileId&&DATA.projects.find(x=>x.project_id===r.fileId);
+  const k=p?workId(p):Symbol();
+  if(!groups.has(k))groups.set(k,{p,r,count:0});
+  groups.get(k).count++;
+ }
+ return '<div class="yc-report"><div class="dayBar"><b>'+esc(pretty(date))+'</b><button class="sm primary" data-newday="'+esc(date)+'">＋ New work</button></div>'+
+ (rows.length?'':'<p>No bookings found in loaded records</p>')+
+ [...groups.values()].map(({p,r,count})=>'<details class="events"><summary><b>'+esc(r.name)+'</b> · '+esc(r.tentative?'Enquiry':count>1?count+' functions':r.event||r.source)+'<br><small>'+esc(r.time||'Time pending')+'</small></summary>'+
+ (p?siblings(p).map(x=>'<div class="'+(shootDay(x)===date?'selectedSlot':'')+'">'+eventLine(x)+'</div>').join('')+addBtn(p):esc([r.source,r.place,r.team,'Open Enquiry to edit'].filter(Boolean).join(' · ')))+'</details>').join('')+
+ (info.warning?'<small>⚠ '+esc(info.warning)+'</small>':'')+'</div>'
+}
+const newTab=by('tab-new');
+let draft=null;
+function field(label,key,v='',type='text',attrs=''){
+ return '<label>'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(v??'')+'" '+attrs+'></label>'
+}
+function newSlot(p={},date='',first=false){
+ const m=planPattern.exec(p.notes||''),s=document.createElement('fieldset');
+ s.className='slot';
+ s.innerHTML='<legend>Function</legend>'+(first?'':'<button type="button" class="sm remove">Remove</button>')+
+ field('Function / shoot *','event_name',p.event_name,'text','required placeholder="Choose below or type a name"')+
+ '<div class="presets">'+presets.map(x=>'<button type="button" class="sm">'+x+'</button>').join('')+'</div>'+
+ field('Date *','shoot_date',date,'date','required')+
+ '<div class="pair">'+field('Start · IST','from',m?.[1],'time')+field('End · IST','until',m?.[2],'time')+'</div>'+
+ '<label class="check"><input type="checkbox" name="next" '+(m?.[3]?'checked':'')+'> Ends next day</label>'+
+ '<label class="check"><input type="checkbox" name="done" '+(/^\[YUVI_CAPTURE\]$/m.test(p.notes||'')?'checked':'')+'> Shoot completed · use these actual times for card matching</label>'+
+ field('Venue','location',p.location)+'<details><summary>Team & cards</summary>'+field('Photographers','photographers',p.photographers)+field('Card IDs','card_ids',p.card_ids)+'</details>';
+ s.querySelector('.remove')?.addEventListener('click',()=>s.remove());
+ s.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{const i=s.querySelector('[name=event_name]');i.value=b.textContent==='Other'?'':b.textContent;i.focus()});
+ by('slots').append(s);
+ return s
+}
+function clearWork(){draft=null;newTab.replaceChildren()}
+function openWork(date,p,editing=false){
+ if(draft?.busy)return;
+ if(draft?.dirty&&!confirm('Discard unsaved changes?'))return;
+ clearWork();
+ const session=PIN,base=p||{},notes=String(base.notes||'').replace(planPattern,'');
+ const tags=notes.match(/^\[YUVI_(?:ITEM|WORK) [\w.-]+\]$|\[BOOKING:[^\]]+\]/gm)||[];
+ const d=draft={dirty:!!p,busy:false};
+ const f=document.createElement('form');
+ f.className='card composer';
+ f.innerHTML='<div class="dayBar"><h3>'+(editing?'Edit function':p?'Add functions':'New work')+'</h3><button type="button" class="sm" id="cancelWork">Cancel</button></div>'+
+ field('Client *','client_name',base.client_name,'text','required '+(p&&!editing?'readonly':''))+'<details><summary>Phone / WhatsApp</summary>'+field('Number','phone',base.phone,'tel')+'</details>'+
+ '<div id="slots"></div><button type="button" id="moreSlot">＋ Add function</button>'+
+ (p&&!editing?'':'<details><summary>Payment, delivery & notes</summary><div class="pair">'+field('Package ₹','package_amount',base.package_amount||0,'number','min="0" step="any"')+field('Advance ₹','advance_amount',base.advance_amount||0,'number','min="0" step="any"')+'</div>'+(editing?'':field('Delivery due','delivery_due_date','','date'))+'<label>Notes<textarea name="notes">'+esc(editing?tags.reduce((v,t)=>v.replace(t,''),notes).replace(/^\[YUVI_CAPTURE\]$/m,'').trim():'')+'</textarea></label></details>')+
+ '<p class="muted">Only mark completed shoots with verified times. Plans stay on the calendar.</p><p role="alert"></p><button class="primary" type="submit">Save</button>';
+ newTab.append(f);
+ newSlot(editing?p:{},date||DATA.today,true);
+ f.oninput=()=>d.dirty=true;
+ f.onclick=e=>{if(e.target.closest('.presets,.remove'))d.dirty=true};
+ by('cancelWork').onclick=()=>{if(!d.busy&&(!d.dirty||confirm('Discard unsaved changes?'))){clearWork();switchTab('home')}};
+ by('moreSlot').onclick=()=>{d.dirty=true;const last=by('slots').lastElementChild;newSlot({},last.querySelector('[name=shoot_date]').value).scrollIntoView({block:'center'})};
+ switchTab('new');window.scrollTo(0,0);
+ f.onsubmit=async e=>{
+  e.preventDefault();if(d.busy||PIN!==session||draft!==d)return;
+  const msg=f.querySelector('[role=alert]'),inputs=Object.fromEntries(new FormData(f));
+  const slots=[...f.querySelectorAll('.slot')];
+  const run=(name,...args)=>new Promise((ok,bad)=>google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[name](session,...args));
+  let saved=0,root=p?workId(p):'';
+  try{
+   const jobs=slots.map((s,i)=>{
+    const v=Object.fromEntries([...s.querySelectorAll('input')].map(x=>[x.name,x.type==='checkbox'?x.checked:x.value.trim()]));
+    const {from:a,until:b,next,done,event_name,shoot_date,location,photographers,card_ids}=v;
+    if(/^[=+@-]/.test(photographers)||/^[=+@-]/.test(card_ids))throw Error('Check team and card IDs.');
+    if(!event_name||!inputs.client_name.trim()||[event_name,location,photographers,card_ids,inputs.client_name,inputs.phone,inputs.notes||''].some(x=>x.trim().startsWith('='))||/\[YUVI_|\[BOOKING:/.test(inputs.notes||''))throw Error('Check names and notes.');
+    if(!!a!==!!b||(!next&&a&&b<=a)||(!a&&(next||done)))throw Error('Function '+(i+1)+' · Check start and end time.');
+    if(done&&Date.parse(shoot_date+'T'+b+':00+05:30')+(next?86400000:0)>Date.now())throw Error('Completed shoots must end in the past.');
+    const main=!i&&(!p||editing);
+    const body={client_name:inputs.client_name.trim(),phone:inputs.phone.trim(),event_name,event_type:presets.includes(event_name)?event_name:'Other',shoot_date,location,photographers,card_ids,package_amount:main?inputs.package_amount:0,advance_amount:main?inputs.advance_amount:0,delivery_due_date:main?inputs.delivery_due_date||'':''};
+    const item=s.dataset.token||=crypto.randomUUID();
+    const marker='[YUVI_ITEM '+item+']';
+    const tail=[done?'[YUVI_CAPTURE]':'',a?'[YUVI_PLAN '+a+'-'+b+(next?'+1':'')+']':''];
+    return {s,body,marker,main,tail}
+   });
+   d.busy=true;d.dirty=true;
+   f.querySelectorAll('input,button,textarea').forEach(x=>x.disabled=true);
+   for(const {s,body,marker,main,tail} of jobs){
+    if(PIN!==session||d!==draft)return;
+    msg.textContent='Saving '+(saved+1)+' / '+jobs.length+'…';
+    if(s.dataset.saved){root||=s.dataset.saved;body.notes=s.dataset.savedNotes;saved++;continue}
+    body.notes=[main?inputs.notes.trim():'',...(editing&&main?tags:[marker,...(root?['[YUVI_WORK '+root+']']:[])]),...tail].filter(Boolean).join('\n');
+    let id;
+    if(editing&&main){
+     const r=await run('mobileManage','edit',p.project_id,p.version,body);
+     if(!r?.ok)throw Error('Refresh and check the edit.');
+     id=p.project_id
+    }else{
+     if(s.dataset.sent){
+      const state=await run('mobileGetState');
+      const found=state.projects.filter(x=>String(x.notes||'').includes(marker));
+      if(found.length>1)throw Error('Duplicate records. Review Files.');
+      id=found[0]?.project_id
+     }
+     if(!id){
+      if(PIN!==session||draft!==d)return;
+      s.dataset.sent='1';
+      const res=await run('mobileCreateProject',body);
+      id=res?.project_id
+     }
+    }
+    if(!id)throw Error('Save not confirmed. Check Files.');
+    root||=id;s.dataset.saved=id;s.dataset.savedNotes=body.notes;saved++;
+   }
+   if(session!==PIN||d!==draft)return;
+   const state=await run('mobileGetState');
+   if(session!==PIN||d!==draft)return;
+   for(const j of jobs){
+    const x=state.projects.find(x=>x.project_id===j.s.dataset.saved);
+    if(!x||String(x.location||'')!==j.body.location||x.event_name!==j.body.event_name||day(x.shoot_date)!==j.body.shoot_date||String(x.notes||'').trim()!==j.body.notes.trim())throw Error('Check the saved details in Files.');
+   }
+   ++refreshId;DATA=state;filesAt=Date.now();notifyEnquiry();
+   by('s-active').textContent=state.activeCount;by('s-overdue').textContent=state.overdueCount;
+   chosenDate=jobs[0].body.shoot_date;shownMonth=chosenDate.slice(0,7);filterHome='day';by('findJob').value='';
+   clearWork();switchTab('home');toast(saved+' saved · Mac sync pending');
+  }catch(err){
+   d.busy=false;msg.textContent=saved+' saved. '+err.message;
+   f.querySelectorAll('input,button,textarea').forEach(x=>x.disabled=false);
+   slots.forEach(s=>{if(s.dataset.saved)s.disabled=true});
+   if(saved)f.querySelectorAll('input:not(fieldset input),textarea').forEach(x=>x.readOnly=true)
+  }
+ };
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!PIN)return;
+ const {extend,change,newday,clock}=b.dataset;
+ if(newday)return openWork(newday);
+ if(!extend&&!change&&!clock)return;
+ const p=DATA.projects.find(x=>x.project_id===(extend||change||clock));
+ if(!p||!usable(p))return;
+ if(clock){
+  listFilter='all';trashOpen=false;switchTab('list');
+  const list=by('project-list');drawBoard(list,DATA.projects,manage,true);
+  const index=DATA.projects.slice().sort((a,b)=>String(a.shoot_date).localeCompare(String(b.shoot_date))).indexOf(p);
+  list.querySelector('[data-op="edit_time"][data-index="'+index+'"]')?.click();
+ }else openWork(change?day(p.shoot_date):chosenDate||DATA.today,p,!!change)
 });
 
 function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
@@ -509,10 +652,10 @@ async function manageProject(p,undo){
 function displayJobs(){
  const q=by('findJob').value.trim().toLowerCase();
  const all=DATA.projects.filter(usable).map(p=>({p,...projectSteps(p)}));
- const groups={active:['Active',x=>x.p.lifecycle_status!=='Closed'],late:['Overdue',x=>x.late],copy:['Copy verified',x=>x.copy],safe:['Backup verified',x=>x.safe],day:[pretty(chosenDate),x=>day(x.p.shoot_date)===chosenDate],all:['All',()=>true]};
+ const groups={active:['Active',x=>x.p.lifecycle_status!=='Closed'],late:['Overdue',x=>x.late],copy:['Copy verified',x=>x.copy],safe:['Backup verified',x=>x.safe],day:[pretty(chosenDate),x=>shootDay(x.p)===chosenDate],all:['All',()=>true]};
  by('filters').innerHTML=Object.entries(groups).map(([k,[name,test]])=>'<button class="sm" data-group="'+k+'" aria-pressed="'+(filterHome===k)+'">'+name+' · '+all.filter(test).length+'</button>').join('');
  by('jobs').innerHTML=all.filter(x=>groups[filterHome][1](x)&&[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location,x.p.project_id,bookingTag(x.p),x.p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
- '<article class="card work"><details><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location,planLabel(p)].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">Delivery overdue</span>':'')+'</summary>'+ '<small>'+esc(p.project_id)+'</small>'+
+ '<article class="card work"><details><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location,planLabel(p)].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">Delivery overdue</span>':'')+'</summary>'+ '<small>'+esc(p.project_id)+'</small>'+workDetails(p)+
  rows.map(([n,s,ok])=>'<div class="step"><span>'+n+'</span><span class="'+(ok?'yes':'muted')+'">'+(ok?'✓ ':'')+esc(s)+'</span></div>').join('')+
  items.map(x=>'<p>'+esc(x.d.title)+' · '+pretty(x.due)+' · '+esc(x.label)+'</p>').join('')+
  '<p class="muted">Based on recorded updates. Ask the team about unreported steps.</p></details>'+planButton(p)+(p.stage==='planned'?'<button class="sm danger" data-project-action="'+esc(p.project_id)+'">'+('Delete')+'</button>':'')+'</article>').join('')||'<p class="muted">No matching projects.</p>'
@@ -530,7 +673,7 @@ by('tab-home').onclick=e=>{
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }
-function resetHome(){by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
+function resetHome(){clearWork();by('planDialog')?.remove();clearTimeout(reconcileTimer);cancelLinked();
  filesAt=0;notifyEnquiry();chosenDate=shownMonth=lastInfo='';filterHome='active';by('findJob').value='';
  for(const id of ['jobs','month','filters','project-list','tab-shoot','delivery-list','card-live'])by(id).replaceChildren();
  pending(false);pinBox.value='';meter();switchTab('home')
@@ -569,7 +712,6 @@ setInterval(()=>{if(filesAt&&!document.hidden&&!by('tab-home').classList.contain
           document.getElementById('logout-btn').classList.remove('hidden');
           document.getElementById('s-active').textContent = res.activeCount;
           document.getElementById('s-overdue').textContent = res.overdueCount;
-          if (!document.getElementById('np-date').value) document.getElementById('np-date').value = res.today;
           renderLists();
           if (fromLogin) {
             if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -716,12 +858,12 @@ function drawBoard(el,projects,send,library=false){
       const timeTag=hasShoot&&p.effective_start?(' · 🕒 '+fmtShortTime(p.effective_start)+(p.effective_end?' – '+fmtShortTime(p.effective_end):'')):'';
       let buttons='';
       if(trash) buttons=button('restore',i,'Restore','primary');
-      else if(planned) buttons=planButton(p)+(library?'':button('start',i,'▶ Start Shoot','primary'))+button('edit',i,'Edit')+button('trash',i,'Delete','danger');
+      else if(planned) buttons=planButton(p)+(library||String(p.notes||'').includes('[YUVI_CAPTURE]')?'':button('start',i,'▶ Start Shoot','primary'))+button('edit',i,'Edit')+button('trash',i,'Delete','danger');
       else if(!library&&p.stage==='running') buttons=button('finish',i,'Finish Shoot','danger')+(hasShoot?button('edit_time',i,'✏️ Edit time'):'');
       else if(library&&hasShoot) buttons=button('edit_time',i,'✏️ Edit time');
       return '<article class="card"><strong>'+esc(p.client_name)+' · '+esc(p.event_name)+'</strong><div class="muted">'+esc([p.shoot_date,p.location,p.photographers,p.card_ids,planned?planLabel(p):''].filter(Boolean).join(' · '))+esc(timeTag)+'</div>'+
         (library?'<div class="muted">'+esc([p.project_id,p.lifecycle_status,p.import_status,p.backup_status,p.delivery_status,p.payment_status].filter(Boolean).join(' · '))+'</div>':'')+
-        '<div class="row">'+buttons+'</div><div data-form="'+i+'"></div></article>';
+        (trash?'':workDetails(p))+'<div class="row">'+buttons+'</div><div data-form="'+i+'"></div></article>';
     };
     const group=(name,list)=>'<h3>'+name+' · '+list.length+'</h3>'+(list.map(card).join('')||'<p class="muted">No matching projects</p>');
     const activeChip=library&&!trash&&listFilter==='active'?'<div class="row" style="margin-bottom:8px"><span class="badge">Active projects only</span><button type="button" class="sm" data-op="show_all">Show all</button></div>':'';
@@ -737,6 +879,7 @@ function drawBoard(el,projects,send,library=false){
     if(a==='trash'||a==='restore'){manageProject(p,a==='restore');return}
     const slot=out.querySelector('[data-form="'+i+'"]');
     if(!slot)return;
+    if(a==='edit')return openWork(day(p.shoot_date),p,true);
     if(a==='cancel'){slot.innerHTML='';return}
     if(a==='edit_time'){
       const sVal=toIstInput(p.effective_start||p.registered_start);
@@ -786,12 +929,12 @@ function drawBoard(el,projects,send,library=false){
       clearTimeout(reconcileTimer);
       reconcileTimer=setTimeout(()=>{
         if(!PIN||!filesAt)return;
-        if(activeLink||document.hidden||by('app').querySelector('form')||!by('tab-home').classList.contains('hidden')&&by('jobs').querySelector('details[open]')){reconcileLater();return}
+        if(activeLink||document.hidden||by('app').querySelector('section:not(.hidden) form')||!by('tab-home').classList.contains('hidden')&&by('jobs').querySelector('details[open]')){reconcileLater();return}
         if(by('tab-home').classList.contains('hidden')&&by('tab-list').classList.contains('hidden'))return;
         const id=refreshId,session=PIN;
         google.script.run.withSuccessHandler(res=>{
           if(id!==refreshId||session!==PIN||!res?.projects)return;
-          if(activeLink||by('app').querySelector('form,details[open]')||by('tab-home').classList.contains('hidden'))return;
+          if(activeLink||by('app').querySelector('section:not(.hidden) form,details[open]')||by('tab-home').classList.contains('hidden'))return;
           DATA=res;filesAt=Date.now();by('s-active').textContent=res.activeCount;notifyEnquiry();renderLists()
         }).withFailureHandler(()=>{if(id===refreshId)by('last-view').textContent='Refresh to check the latest totals.'}).mobileGetState(PIN);
       },5000)
@@ -834,26 +977,6 @@ function drawBoard(el,projects,send,library=false){
       if(!document.getElementById('tab-list').classList.contains('hidden'))drawBoard(document.getElementById('project-list'),DATA.projects,manage,true);
       if(document.getElementById('tab-del').classList.contains('hidden'))return;
       showDeliveries();
-    }
-    function createProject() {
-      const form = {
-        client_name: document.getElementById('np-client').value,
-        phone: document.getElementById('np-phone').value,
-        event_name: document.getElementById('np-event').value,
-        event_type: document.getElementById('np-type').value,
-        shoot_date: document.getElementById('np-date').value,
-        photographers: document.getElementById('np-people').value,
-        card_ids: document.getElementById('np-cards').value,
-        location: document.getElementById('np-loc').value,
-        package_amount: document.getElementById('np-pkg').value,
-        advance_amount: document.getElementById('np-adv').value,
-        delivery_due_date: document.getElementById('np-due').value,
-        notes: document.getElementById('np-notes').value,
-      };
-      google.script.run
-        .withSuccessHandler((res) => { toast(res.message); document.querySelectorAll('#tab-new input,#tab-new textarea').forEach(el=>el.value=el.type==='number'?'0':''); refresh(); switchTab('shoot'); })
-        .withFailureHandler((err) => toast('Error: ' + err.message))
-        .mobileCreateProject(PIN, form);
     }
     function markDel(did) {
       google.script.run
