@@ -360,7 +360,7 @@ function displayHome(){
  by('homeStamp').textContent='Files · '+new Date(filesAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
  displayJobs()
 }
-const planPattern=/(?:^|\n)\[YUVI_PLAN (\d\d:\d\d)-(\d\d:\d\d)(\+1)?\]$/;
+const planPattern=/(?:^|\n)\[YUVI_PLAN (\d\d:\d\d)-(\d\d:\d\d)(\+1)?\](?=\s*(?:\[BOOKING:[^\]\r\n]+\])?\s*$)/;
 function planLabel(p){
  const m=planPattern.exec(p.notes||'');
  return m?m[1]+' – '+m[2]+(m[3]?' (+1 day)':'')+' IST':''
@@ -714,6 +714,42 @@ document.addEventListener('click',e=>{
 
 function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
 window.bookingStage=b=>filesAt&&PIN?DATA.projects.find(p=>p.project_id===b.studio_project_id||bookingTag(p)===b.booking_id)?.stage:null;
+window.syncBookedEvent=async(booking,previous,event,primary,start,end)=>{
+ if(!PIN||!filesAt)throw Error('Unlock Files in Studio and save the schedule again.');
+ const session=PIN;
+ const run=(name,...args)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('Files timed out. Save the schedule again to verify or retry.')),25000);
+  google.script.run.withSuccessHandler(value=>{clearTimeout(timer);resolve(value)})
+   .withFailureHandler(error=>{clearTimeout(timer);reject(error)})[name](...args);
+ });
+ const current=await run('mobileGetState',session);
+ if(session!==PIN||!current?.projects)throw Error('Unlock Files in Studio and save the schedule again.');
+ const linked=current.projects.filter(p=>usable(p)&&(p.project_id===booking.studio_project_id||bookingTag(p)===booking.booking_id));
+ if(linked.length!==1||bookingTag(linked[0])&&bookingTag(linked[0])!==booking.booking_id||
+    booking.studio_project_id&&linked[0].project_id!==booking.studio_project_id)throw Error('Check the Files project link before retrying.');
+ const main=linked[0];
+ const matches=primary?[main]:current.projects.filter(p=>usable(p)&&p.project_id!==main.project_id&&workId(p)===main.project_id&&
+   p.event_name===event.event_name&&[previous.event_date,event.event_date,event.filesPreviousDate].includes(shootDay(p)));
+ if(matches.length!==1)throw Error('Check which Files function matches this booking before retrying.');
+ const project=matches[0];
+ const plan='[YUVI_PLAN '+start+'-'+end+(end<start?'+1':'')+']';
+ const hasSchedule=p=>shootDay(p)===event.event_date&&String(p.notes||'').endsWith(plan);
+ if(hasSchedule(project))return;
+ if(project.stage!=='planned'||String(project.notes||'').includes('[YUVI_CAPTURE]'))throw Error('Files protects active or completed shoots. Review the linked project.');
+ const body=Object.fromEntries(['client_name','phone','event_name','location','photographers','card_ids','package_amount','advance_amount'].map(key=>[key,String(project[key]??'')]));
+ body.shoot_date=event.event_date;
+ body.notes=[String(project.notes||'').replace(planPattern,''),plan].filter(Boolean).join('\n');
+ const result=await run('mobileManage',session,'edit',project.project_id,project.version,body);
+ if(!result?.ok)throw Error(result?.message||'Files did not confirm the change. Save again to retry.');
+ const updated=await run('mobileGetState',session);
+ const confirmed=updated?.projects?.find(p=>p.project_id===project.project_id&&hasSchedule(p));
+ if(session!==PIN||!confirmed)throw Error('Files schedule could not be verified. Save again to retry.');
+ ++refreshId;
+ DATA=updated;
+ filesAt=Date.now();
+ renderLists();
+ notifyEnquiry();
+};
 window.prepareBookingChange=async(b,undo)=>{
  if(!filesAt||!PIN)return null;
  const session=PIN;

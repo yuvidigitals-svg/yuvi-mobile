@@ -763,12 +763,27 @@
     return `${h}:${min} ${ap}`;
   }
 
+  function clockInput(value) {
+    const match = formatTime12h_(value).match(/^(1[0-2]|[1-9]):([0-5]\d) (AM|PM)$/);
+    if (!match) return '';
+    const hour = Number(match[1]) % 12 + (match[3] === 'PM' ? 12 : 0);
+    return String(hour).padStart(2,'0') + ':' + match[2];
+  }
+
+  function bookingTimeFields(event = {}, required = false) {
+    const field = (name, label) => `<label class="font-semibold block">${label}<input type="time" name="${name}" value="${clockInput(event[name])}" ${required?'required':''} class="block w-full border rounded-lg px-2.5 py-2" /></label>`;
+    return field('start_time','Start time (IST)') + field('end_time','End time (IST)');
+  }
+
   function formatEventTimeRange_(ev, b) {
     if(ev?.filesTime)return ev.filesTime;
     if (ev && (ev.start_time || ev.end_time)) {
       const s = formatTime12h_(ev.start_time);
       const e = formatTime12h_(ev.end_time);
-      if (s && e) return `${s} – ${e}`;
+      if (s && e) {
+        const start=clockInput(s),end=clockInput(e);
+        return `${s} – ${e}${start&&end&&end<start?' (+1 day)':''}`;
+      }
       return s || e;
     }
     return (b && b.duration_label) ? String(b.duration_label) : '';
@@ -1107,7 +1122,7 @@ function yuviDates_(e){
       const b=state.bookings.find(b=>b.booking_id===e.booking_id);
       if(!b||b.booking_status!=='Confirmed')return '';
       const cli=getClient(b.client_id);
-      return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-share-bkg="'+esc(b.booking_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+calendarActions(b,cli,[e])+'</div>';
+      return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-booked-event="'+esc(e.event_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+calendarActions(b,cli,[e])+'</div>';
     }).concat(state.enquiries.filter(openLead).filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<button class="block bg-blue-50 p-2 rounded-lg" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button>')).join('');
     return '<section class="space-y-2 text-xs bg-white border p-3 rounded-xl"><b>'+ds.split('-').reverse().join('-')+'</b>'+(cards||'<p>No bookings or enquiries</p>')+'</section>';
   }
@@ -1124,7 +1139,7 @@ function yuviDates_(e){
   }
 
   const IS_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && google.script.run);
-  let _syncTimer = null;
+  let _syncTimer = null, syncPending = 0;
 
   function saveState(skipCloud) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1132,16 +1147,18 @@ function yuviDates_(e){
       clearTimeout(_syncTimer);
       _syncTimer = setTimeout(() => {
         _syncTimer = null;
+        syncPending++;
         try {
           google.script.run
             .withSuccessHandler((res) => {
+              syncPending--;
               if (res && res.authError) { handlePinAuthExpired_(); return; }
               if (res && res.ok) toast('Synced to Google Sheet ✓');
               else if (res && res.error) toast('Sync error: ' + res.error);
             })
-            .withFailureHandler(() => toast('Could not sync to Google Sheet.'))
+            .withFailureHandler(() => {syncPending--;toast('Could not sync to Google Sheet.')})
             .saveLiveAppState(JSON.stringify(state), pinSessionToken_());
-        } catch (e) {}
+        } catch (e) {syncPending--}
       }, 300);
     }
   }
@@ -1264,6 +1281,8 @@ function yuviDates_(e){
     try {
       const statusEl = document.getElementById('fmSyncStatus');
       if (statusEl) statusEl.innerHTML = '<strong>YUVI File Manager:</strong> Sending…';
+      const start=clockInput(ev?.start_time),end=clockInput(ev?.end_time);
+      const plan=start&&end?'[YUVI_PLAN '+start+'-'+end+(end<start?'+1':'')+']':'';
       const payload = {
         booking_id: bkg.booking_id,
         client_name: cli.full_name,
@@ -1274,7 +1293,7 @@ function yuviDates_(e){
         location: (ev && ev.venue_location) || '',
         package_amount: Math.max(0, Number(bkg.total_amount || 0) - Number(bkg.discount_amount || 0)),
         advance_amount: bookingFinancials(bkg).paid || 0,
-        notes: `${bkg.package_name}${bkg.services_summary ? ' · ' + bkg.services_summary : ''}`
+        notes: [`${bkg.package_name}${bkg.services_summary ? ' · ' + bkg.services_summary : ''}`,plan].filter(Boolean).join('\n')
       };
       // Inside Unified Studio (GitHub Pages), push directly to Files API (zero UrlFetchApp permission needed!)
       let hasFmUrl = false;
@@ -1783,7 +1802,7 @@ document.addEventListener('click',e=>{
                 </div>
                 <div class="mt-2.5 text-xs text-slate-600 grid grid-cols-2 gap-1">
                   <div><strong>Event:</strong> ${esc(e.function_type)}</div>
-                  <div><strong>Date:</strong> ${esc(e.function_date || 'TBD')}</div>
+                  <div><strong>Date:</strong> ${esc(e.function_date || 'TBD')}</div><div><strong>Time:</strong> ${esc(formatEventTimeRange_(e,null) || 'TBD')}</div>
                   <div class="col-span-2 truncate"><strong>Venue:</strong> ${esc(e.venue_location || 'TBD')}</div>
                   <div><strong>Expected:</strong> ${inr(e.expected_amount)}</div>
                   <div><strong>Phone:</strong> ${esc(cli.phone_normalized)}</div>
@@ -1926,7 +1945,7 @@ document.addEventListener('click',e=>{
           </div>
           <div class="mt-1 space-y-1">
             ${evs.length?'<i class="ymark '+(hasConflict?'multi':'')+'">'+evs.length+'</i>':''}${enqs.length?'<i class="ymark lead">'+enqs.length+'</i>':''}
-            ${evs.map(e => `<button data-share-bkg="${e.booking_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-orange-100 text-orange-900 truncate">${esc(e.event_name)} (${esc(e.assigned_team)})</button>`).join('')}
+            ${evs.map(e => `<button data-booked-event="${esc(e.event_id)}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-orange-100 text-orange-900 truncate">${esc(e.event_name)} (${esc(e.assigned_team)})</button>`).join('')}
             ${enqs.map(e => `<button data-open-enq="${e.enquiry_id}" class="w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded bg-blue-100 text-blue-800 truncate">Tent: ${esc(e.function_type)}</button>`).join('')}
           </div>
         </div>
@@ -2244,6 +2263,7 @@ document.addEventListener('click',e=>{
           <div><label class="font-semibold block mb-1">Enquiry Source</label><select name="source" class="w-full border rounded-lg px-2.5 py-2">${ENQUIRY_SOURCES.map(s => `<option ${s === 'WhatsApp' ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           <div><label class="font-semibold block mb-1">Function Type</label><select name="function_type" class="w-full border rounded-lg px-2.5 py-2">${FUNCTION_TYPES.map(s => `<option>${s}</option>`).join('')}</select></div>
           <div><label class="font-semibold block mb-1">Function Date</label><input type="date" name="function_date" class="w-full border rounded-lg px-2.5 py-2" /></div>
+          ${bookingTimeFields()}
           <div><label class="font-semibold block mb-1">Expected Amount (₹)</label><input type="number" name="expected_amount" class="w-full border rounded-lg px-2.5 py-2" placeholder="e.g., 25000" /></div>
           <div><label class="font-semibold block mb-1">Actual Enquiry Date (Historical)</label><input type="date" name="actual_enquiry_date" value="${new Date().toISOString().slice(0,10)}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Next Follow-up Date</label><input type="date" name="next_followup_date" class="w-full border rounded-lg px-2.5 py-2" /></div>
@@ -2286,6 +2306,7 @@ document.addEventListener('click',e=>{
       state.enquiries.unshift({
         enquiry_id: enqId, client_id: cli.client_id, actual_enquiry_date: enqDate, registered_at: new Date().toISOString(),
         source: fd.get('source'), function_type: fd.get('function_type'), function_date: fd.get('function_date'),
+        start_time: fd.get('start_time'), end_time: fd.get('end_time'),
         venue_location: fd.get('venue_location'), expected_amount: Number(fd.get('expected_amount') || 0),
         package_id: picked.pkg ? picked.pkg.package_id : '', package_name: picked.pkg ? picked.pkg.package_name : '',
         discussion_notes: [fd.get('discussion_notes'), enqPkgNote].filter(Boolean).join('\n'), status: 'New Enquiry',
@@ -2317,6 +2338,7 @@ document.addEventListener('click',e=>{
           <div><label class="font-semibold block mb-1">Enquiry Source</label><select name="source" class="w-full border rounded-lg px-2.5 py-2">${ENQUIRY_SOURCES.map(s => `<option ${e.source === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           <div><label class="font-semibold block mb-1">Function Type</label><select name="function_type" class="w-full border rounded-lg px-2.5 py-2">${FUNCTION_TYPES.map(s => `<option ${e.function_type === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           <div><label class="font-semibold block mb-1">Function Date</label><input type="date" name="function_date" value="${esc(e.function_date || '')}" class="w-full border rounded-lg px-2.5 py-2" /></div>
+          ${bookingTimeFields(e)}
           <div><label class="font-semibold block mb-1">Expected Amount (₹)</label><input type="number" name="expected_amount" value="${Number(e.expected_amount || 0)}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Status</label><select name="status" class="w-full border rounded-lg px-2.5 py-2">${ENQUIRY_STATUSES.map(s => `<option ${e.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
           <div><label class="font-semibold block mb-1">Actual Enquiry Date</label><input type="date" name="actual_enquiry_date" value="${esc(e.actual_enquiry_date || '')}" class="w-full border rounded-lg px-2.5 py-2" /></div>
@@ -2358,6 +2380,8 @@ document.addEventListener('click',e=>{
       e.source = fd.get('source');
       e.function_type = fd.get('function_type');
       e.function_date = fd.get('function_date');
+      e.start_time = fd.get('start_time');
+      e.end_time = fd.get('end_time');
       e.expected_amount = Number(fd.get('expected_amount') || 0);
       e.actual_enquiry_date = fd.get('actual_enquiry_date') || e.actual_enquiry_date;
       e.venue_location = fd.get('venue_location');
@@ -2416,16 +2440,7 @@ document.addEventListener('click',e=>{
           <div><label class="font-semibold block mb-1">Deliverables</label><input name="booking_deliverables" value="${esc(defaultPkg ? (defaultPkg.deliverables || '') : '')}" placeholder="e.g. Soft copies only" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Event Date *</label><input type="date" name="event_date" required value="${enq?.function_date || ''}" class="w-full border rounded-lg px-2.5 py-2" /></div>
           <div><label class="font-semibold block mb-1">Event Name</label><input name="event_name" value="${esc(enq?.function_type || (initialCat && initialCat !== 'ALL' ? initialCat : 'Wedding Ceremony'))}" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <div><label class="font-semibold block mb-1">Start Time (type here)</label><input type="text" name="start_time" list="yuviTimePresets" value="9:00 AM" placeholder="e.g. 9:30 AM or 15:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <div><label class="font-semibold block mb-1">End Time (type here)</label><input type="text" name="end_time" list="yuviTimePresets" value="3:00 PM" placeholder="e.g. 2:30 PM or 17:00" class="w-full border rounded-lg px-2.5 py-2" /></div>
-          <datalist id="yuviTimePresets">
-            <option value="6:00 AM"></option><option value="7:00 AM"></option><option value="8:00 AM"></option>
-            <option value="9:00 AM"></option><option value="9:30 AM"></option><option value="10:00 AM"></option>
-            <option value="10:30 AM"></option><option value="11:00 AM"></option><option value="12:00 PM"></option>
-            <option value="1:00 PM"></option><option value="2:00 PM"></option><option value="3:00 PM"></option>
-            <option value="4:00 PM"></option><option value="5:00 PM"></option><option value="6:00 PM"></option>
-            <option value="7:00 PM"></option><option value="8:00 PM"></option><option value="9:00 PM"></option><option value="10:00 PM"></option>
-          </datalist>
+          ${bookingTimeFields(enq || {})}
           <div>
             <label class="font-semibold block mb-1">Album / Output Type (Album / Deliverables)</label>
             <select name="booking_has_album" class="w-full border rounded-lg px-2.5 py-2">
@@ -2549,11 +2564,18 @@ document.addEventListener('click',e=>{
     const linked=linkedFiles()?.filesAgreement?.(b.studio_project_id,b.booking_id);
     if(!linked?.length)return original;
     const remaining=original.slice(1);
-    return linked.map(f=>{
-      const index=remaining.findIndex(x=>x.event_name===f.event_name&&x.event_date===f.event_date);
-      const prior=f.primary?original[0]||{}:index<0?{}:remaining.splice(index,1)[0];
-      return {...prior,...f,venue_location:f.venue_location||prior.venue_location,filesTime:f.filesTime||formatEventTimeRange_(prior,null)}
-    }).concat(remaining)
+    const primary = original[0];
+    let matchedPrimary = false;
+    const schedule = linked.map(f=>{
+      const index=remaining.findIndex(x=>x.event_name===f.event_name&&[x.event_date,x.filesPreviousDate].includes(f.event_date));
+      const prior=f.primary?primary:index<0?null:remaining.splice(index,1)[0];
+      if(f.primary&&prior)matchedPrimary=true;
+      if(!prior)return f;
+      const bookedTime=formatEventTimeRange_(prior,null);
+      return {...f,...prior,venue_location:prior.venue_location||f.venue_location,
+        bookedTime:bookedTime||f.bookedTime,filesTime:bookedTime||f.filesTime};
+    });
+    return schedule.concat(matchedPrimary||!primary?[]:[primary],remaining);
   }
   function buildBookingWhatsAppText_(b,cli,evs,a,lang){
  const client=String(cli?.full_name||'').trim();
@@ -2565,7 +2587,7 @@ document.addEventListener('click',e=>{
   const lines=booked.slice().sort((a,b)=>String(a.event_date||'9999').localeCompare(String(b.event_date||'9999'))).map(x=>{
    const date=String(x.event_date||'').slice(0,10);
    const label=/^\d{4}-\d{2}-\d{2}$/.test(date)?date.split('-').reverse().join('-'):(date||(ml?'തീയതി സ്ഥിരീകരിക്കണം':'Date to be confirmed'));
-   const raw=x.bookedTime||formatEventTimeRange_({start_time:x.start_time,end_time:x.end_time},null);
+   const raw=x.bookedTime||formatEventTimeRange_(x,null);
    const time=String(raw||'').replace(/ IST$/,'').replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*[AP]M)/gi,(_,h,m)=>(Number(h)%12||12)+':'+m+(Number(h)<12?' AM':' PM')).replace('(+1 day)',ml?'(അടുത്ത ദിവസം)':'(next day)');
    return '• '+label+' — '+(x.event_name||(ml?'ഷൂട്ട്':'Shoot'))+(time?' ('+time+')':'')
   });
@@ -2575,7 +2597,101 @@ document.addEventListener('click',e=>{
 return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   }
 
-  function showBookingConfirmedModal(bkgId) {
+  function editBookedEvent(bookingId,eventId) {
+    const booking=state.bookings.find(b=>b.booking_id===bookingId&&b.booking_status==='Confirmed');
+    const event=state.events.find(e=>e.booking_id===bookingId&&e.event_id===eventId);
+    if(!booking||!event)return;
+    openModal('Edit booking · '+bookingId,`
+      <form id="editBookedEvent" class="space-y-3 text-sm">
+        <p class="font-semibold">${esc(getClient(booking.client_id).full_name)} · ${esc(event.event_name)}</p>
+        <label class="block font-semibold">Event date<input class="block w-full border rounded-lg px-2.5 py-2" type="date" name="event_date" required value="${esc(event.event_date)}"></label>
+        <div class="grid grid-cols-2 gap-2">${bookingTimeFields(event,true)}</div>
+        <label class="block text-xs"><input type="checkbox" name="conflict_override"> I checked team availability if another booking is on this date.</label>
+        <p role="status" class="text-xs" aria-live="polite"></p>
+        <div class="flex gap-2">
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#581c2e] text-white font-semibold">Save changes</button>
+          <button type="button" class="px-4 py-2 rounded-lg border">Back</button>
+        </div>
+      </form>`);
+    const form=document.getElementById('editBookedEvent');
+    const status=form.querySelector('[role=status]');
+    form.querySelector('[type=button]').onclick=()=>showBookingConfirmedModal(bookingId,eventId);
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      if(changing||syncPending||_syncTimer){status.textContent='Wait for Enquiry sync to finish, then retry.';return}
+      if(IS_APPS_SCRIPT&&!unlocked()){status.textContent='Unlock Enquiry and reopen the booking.';return}
+      const fields=new FormData(form);
+      const changes={event_date:fields.get('event_date'),start_time:formatTime12h_(fields.get('start_time')),end_time:formatTime12h_(fields.get('end_time'))};
+      if(changes.start_time===changes.end_time){status.textContent='Choose different start and end times.';return}
+      const overnight=fields.get('end_time')<fields.get('start_time');
+      if(overnight&&!confirm('The end time is on the following day. Save this overnight booking?'))return;
+      changing=true;
+      const wasInert=document.body.inert;
+      document.body.inert=true;
+      let saved=false;
+      try{
+        status.textContent='Checking the booking…';
+        const token=pinSessionToken_();
+        const live=IS_APPS_SCRIPT?await runCloud('getLiveAppState',token):{ok:true,state:JSON.parse(JSON.stringify(state))};
+        if(live?.authError){handlePinAuthExpired_();throw Error('Session expired. Unlock Enquiry and reopen the booking.')}
+        if(!live?.ok||!live.state||(IS_APPS_SCRIPT&&(!unlocked()||token!==pinSessionToken_())))throw Error('Could not check the booking. Refresh and retry.');
+        const draft=live.state;
+        const current=draft.bookings.find(b=>b.booking_id===bookingId&&b.booking_status==='Confirmed');
+        const target=draft.events.find(e=>e.booking_id===bookingId&&e.event_id===eventId);
+        if(!current||JSON.stringify(target)!==JSON.stringify(event)||current.studio_project_id!==booking.studio_project_id)throw Error('The booking changed. Refresh and reopen it.');
+        const date=changes.event_date;
+        const moved=date!==target.event_date;
+        const clash=moved&&(confirmedRows(draft).some(row=>row.booking!==bookingId&&row.date===date)||
+          schedule().rows.some(row=>!row.tentative&&row.booking!==bookingId&&(!current.studio_project_id||row.project!==current.studio_project_id)&&row.date===date));
+        if(clash&&!fields.get('conflict_override'))throw Error('Another shoot is scheduled on this date. Check team availability before saving.');
+        const primary=draft.events.find(e=>e.booking_id===bookingId)===target;
+        const previous={...target};
+        if(moved&&!target.filesPreviousDate)target.filesPreviousDate=target.event_date;
+        Object.assign(target,changes);
+        if(moved){
+          target.conflict_override=Boolean(clash);
+          target.conflict_reason=clash?'Authorized multi-team override':'';
+        }
+        const source=primary&&draft.enquiries.find(e=>e.enquiry_id===current.source_enquiry_id&&e.converted_booking_id===bookingId);
+        if(source)Object.assign(source,{function_date:date,start_time:changes.start_time,end_time:changes.end_time});
+        status.textContent='Saving booking…';
+        if(IS_APPS_SCRIPT){
+          const result=await runCloud('saveLiveAppState',JSON.stringify(draft),token);
+          if(result?.authError){handlePinAuthExpired_();throw Error('Session expired. Unlock and check the booking.')}
+          if(!result?.ok)throw Error('Save could not be confirmed. Refresh before retrying.');
+          if(!unlocked()||token!==pinSessionToken_())throw Error('Session changed. Unlock and check the booking.');
+        }
+        saved=true;
+        Object.assign(event,target);
+        state=draft;
+        saveState(true);
+        if(IS_APPS_SCRIPT)scheduleAt=Date.now();
+        focusShoot(date);
+        render();
+        const files=linkedFiles();
+        if(IS_APPS_SCRIPT&&(current.studio_project_id||files?.bookingStage?.(current))){
+          status.textContent='Booking saved. Updating Files…';
+          if(!files?.syncBookedEvent)throw Error('Open Files in Studio, unlock it, then save this schedule again to retry Files sync.');
+          await files.syncBookedEvent(current,previous,target,primary,fields.get('start_time'),fields.get('end_time'));
+        }
+        showBookingConfirmedModal(bookingId,eventId);
+        toast('Booking schedule saved');
+      }catch(error){
+        status.textContent=(saved?'Booking saved. Files sync needs attention. ':'')+(error.message||'Refresh and check the booking.');
+        if(saved)form.querySelector('[type=button]').textContent='View saved booking';
+      }finally{
+        changing=false;
+        document.body.inert=wasInert;
+      }
+    };
+  }
+
+  function bookingDetailsFromEvent(eventId) {
+    const event = state.events.find(item => item.event_id === eventId);
+    if (event) showBookingConfirmedModal(event.booking_id,eventId);
+  }
+
+  function showBookingConfirmedModal(bkgId,eventId) {
     const b = state.bookings.find(x => x.booking_id === bkgId);if(b?.booking_status==='Cancelled'){toast('Booking cancelled');return}
     if (!b) return;
     const cli = getClient(b.client_id);
@@ -2585,8 +2701,10 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
     const hasAlb = prof.hasAlbum;
     const a = ensureAgreementForBooking_(b);
     const fin = bookingFinancials(b);
-    const evDate = evs[0] ? evs[0].event_date : b.booking_date;
-    const evTime = formatEventTimeRange_(evs[0], b);
+    const selected = evs.find(e => e.event_id === eventId);
+    const ordered = selected ? [selected,...evs.filter(e => e !== selected)] : evs;
+    const evDate = ordered[0]?.event_date || b.booking_date;
+    const evTime = formatEventTimeRange_(ordered[0], null);
     const waMl = waLink(cli.whatsapp_number, buildBookingWhatsAppText_(b, cli, evs, a, 'ml'));
     const waEn = waLink(cli.whatsapp_number, buildBookingWhatsAppText_(b, cli, evs, a, 'en'));
     const waBoth = waLink(cli.whatsapp_number, buildBookingWhatsAppText_(b, cli, evs, a, 'both'));
@@ -2596,6 +2714,12 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
           <div class="font-bold text-sm text-emerald-900">${esc(cli.full_name)} · ${esc(cli.phone_normalized || '')}</div>
           <div class="text-emerald-800"><strong>${esc(b.package_name)}</strong> · ${inr(fin.net)} · ${esc(evDate)}${evTime ? ' (' + esc(evTime) + ')' : ''}</div>
           <div class="pt-0.5"><span class="badge ${hasAlb ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">${esc(prof.tagEn)}</span></div>
+          <div class="space-y-1 pt-1">
+            ${ordered.map(e=>`<div class="flex flex-wrap items-center justify-between gap-2 border-t py-2">
+              <span><strong>${esc(e.event_name)}</strong> · ${esc(e.event_date)} · ${esc(formatEventTimeRange_(e,null)||'Time pending')}${e.venue_location?' · '+esc(e.venue_location):''}</span>
+              <button type="button" data-edit-booked-event="${esc(e.event_id)}" class="px-3 py-2 rounded-lg border bg-white font-semibold">Edit date and time</button>
+            </div>`).join('')}
+          </div>
           ${calendarActions(b,cli,evs)}<div id="fmSyncStatus" class="text-[11px] text-emerald-700 pt-1"><strong>YUVI File Manager:</strong> ${b.studio_project_id ? '✓ ചേർത്തു (<strong>' + esc(b.studio_project_id) + '</strong>)' : 'Google Sheet-ലേക്ക് സേവ് ചെയ്തു · സിങ്ക് പരിശോധിക്കുന്നു…'}</div>
         </div>
 
@@ -2620,6 +2744,9 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
         <button type="button" id="btnBkgDone" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Done (Bookings കാണുക)</button>
       </div>
     `);
+    document.querySelectorAll('#modalBody [data-edit-booked-event]').forEach(button=>{
+      button.onclick=()=>editBookedEvent(bkgId,button.dataset.editBookedEvent);
+    });
     document.getElementById('btnBkgAgrMl').addEventListener('click', () => printAgreementDocument_(a, 'ml'));
     document.getElementById('btnBkgAgrEn').addEventListener('click', () => printAgreementDocument_(a, 'en'));
     document.getElementById('btnBkgDone').addEventListener('click', closeModal);
@@ -3037,13 +3164,14 @@ function snapshotCalendar(kind){
                 <div class="pt-1 flex flex-wrap gap-1.5">
                   ${deleteBookingButton(b)}<button data-pop-pay="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">+ Payment</button>
                   <button data-pop-agr="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold">Agreement</button>
-                  <a href="${waLink(cli.whatsapp_number, `Hi ${cli.full_name}, update regarding booking ${b.booking_id} at FRAMES BY YUVI.`)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">💬 WhatsApp</a>
+                  <button type="button" data-pop-booking="${esc(b.booking_id)}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">Details, Edit &amp; WhatsApp</button>
                 </div>
               </div>
             `;
           }).join('') : '<p class="text-slate-400 text-center py-4">No confirmed bookings.</p>'}
         </div>
       `;
+      out.querySelectorAll('[data-pop-booking]').forEach(button=>button.onclick=()=>showBookingConfirmedModal(button.dataset.popBooking));
       out.querySelectorAll('[data-pop-pay]').forEach(b => b.addEventListener('click', () => showPaymentModal(b.dataset.popPay)));
       out.querySelectorAll('[data-pop-agr]').forEach(b => b.addEventListener('click', () => { closeModal(); currentTab = 'agreements'; render(); }));
       return;
@@ -3147,7 +3275,20 @@ function snapshotCalendar(kind){
       if(bookingMode==='today')focusShoot(indiaMonth());
       render();
     });
-    document.querySelectorAll('[data-day]').forEach(el=>el.onclick=()=>{focusShoot(el.dataset.day);render()});
+    document.querySelectorAll('[data-booked-event]').forEach(button=>{
+      button.onclick=()=>bookingDetailsFromEvent(button.dataset.bookedEvent);
+    });
+    document.querySelectorAll('[data-day]').forEach(el=>el.onclick=()=>{
+      focusShoot(el.dataset.day);render();
+      const bookings=state.events.filter(e=>e.event_date===el.dataset.day&&state.bookings.some(b=>b.booking_id===e.booking_id&&b.booking_status==='Confirmed'));
+      if(bookings.length===1)bookingDetailsFromEvent(bookings[0].event_id);
+      if(bookings.length>1){
+        openModal('Bookings · '+el.dataset.day,dayPanel(el.dataset.day));
+        document.querySelectorAll('#modalBody [data-booked-event]').forEach(button=>{
+          button.onclick=()=>bookingDetailsFromEvent(button.dataset.bookedEvent);
+        });
+      }
+    });
     document.querySelectorAll('[data-snapshot-popup]').forEach(btn => {
       btn.addEventListener('click', () => openSnapshotPopup(btn.dataset.snapshotPopup));
     });
