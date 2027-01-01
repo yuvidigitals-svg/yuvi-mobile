@@ -190,7 +190,7 @@
       #printArea img { display: block; margin-left: auto; margin-right: auto; object-fit: contain; }
       #printArea h1, #printArea h2, #printArea h3 { break-after: avoid-page; page-break-after: avoid; }
       #printArea p, #printArea li, #printArea tr { break-inside: avoid-page; page-break-inside: avoid; }
-      .no-print { display: none !important; }
+      #docPreviewOverlay, .no-print { display: none !important; }
     }
   .yc-head,.yc-key,.yc-report{font:500 12px/1.65 -apple-system,system-ui,sans-serif;overflow-wrap:anywhere}.yc-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;margin:6px 0}.yc-head button,.yc-open{border:1px solid #81949a70;padding:6px 13px;border-radius:10px;font-weight:700}.yc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px}.yc-grid button{border-radius:9px;border:0;position:relative;min-height:39px;padding:3px 0 10px;font-size:14px;background:#8ca1a519;color:inherit}.yc-grid button span{position:absolute;font-size:10px;bottom:0;left:0;right:0;line-height:13px}.yc-grid .busy{background:#ffe3a8;color:#683600}.yc-grid .many{background:#ffd0c9;color:#8e2119}.yc-grid .maybe{background:#cfe5ff;color:#154788}.yc-grid [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;font-weight:bold}.yc-key{margin:9px 0}.yc-report{padding:10px;border-radius:10px;background:#8d9d9a18;margin:7px 0}.yc-report p{font-size:11px;margin:5px 0}.yc-line{border-top:1px solid #84989755;padding-top:5px;margin-top:5px}.yc-open{font-size:12px;margin-top:5px}.yc-wrap{grid-column:1/-1;min-width:0}
 .yc-grid button{min-height:46px;padding-bottom:15px}.yc-grid button span{display:flex;justify-content:center;gap:2px;bottom:2px}.ymark{display:inline-block;font:700 10px/14px system-ui;min-width:14px;padding:0 2px;border-radius:7px;color:white;background:#ab4b06}.ymark.multi{background:#b12332}.ymark.lead{background:#145bbe}.yc-grid .maybe{background:#deecff;color:#124898}
@@ -3123,9 +3123,57 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   function printDocument(html) {
     const area = document.getElementById('printArea');
     area.innerHTML = html;
-    area.classList.remove('hidden');
-    window.print();
-    setTimeout(() => area.classList.add('hidden'), 500);
+
+    let ov = document.getElementById('docPreviewOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'docPreviewOverlay';
+      ov.className = 'no-print fixed inset-0 z-50 bg-slate-900/90 flex flex-col';
+      ov.innerHTML = `
+        <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold text-[#581c2e] truncate">PDF Preview (കരാർ / രസീത്)</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">വായിച്ച് ഉറപ്പാക്കിയ ശേഷം Save / Print PDF അമർത്തുക</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="btnDocPrintNow" class="px-3.5 py-2 rounded-xl bg-[#581c2e] hover:opacity-95 text-white text-xs font-bold">PDF സേവ് / പ്രിന്റ്</button>
+            <button type="button" id="btnDocPreviewClose" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Close</button>
+          </div>
+        </div>
+        <div id="docPreviewScroll" class="flex-1 overflow-y-auto p-3 sm:p-6">
+          <div id="docPreviewPaper" class="bg-white rounded-xl shadow-2xl max-w-[820px] mx-auto p-4 sm:p-8 text-slate-900"></div>
+        </div>`;
+      document.body.appendChild(ov);
+    }
+
+    const paper = document.getElementById('docPreviewPaper');
+    paper.innerHTML = html;
+    ov.classList.remove('hidden');
+    const scrollBox = document.getElementById('docPreviewScroll');
+    if (scrollBox) scrollBox.scrollTop = 0;
+
+    const cleanupPrint = () => {
+      area.classList.add('hidden');
+    };
+    window.removeEventListener('afterprint', cleanupPrint);
+
+    const btnPrint = document.getElementById('btnDocPrintNow');
+    const btnClose = document.getElementById('btnDocPreviewClose');
+    btnPrint.onclick = () => {
+      area.innerHTML = html;
+      area.classList.remove('hidden');
+      const onAfter = () => {
+        area.classList.add('hidden');
+        window.removeEventListener('afterprint', onAfter);
+      };
+      window.addEventListener('afterprint', onAfter);
+      // Small frame delay ensures Safari/iOS renders #printArea before opening print sheet
+      requestAnimationFrame(() => setTimeout(() => window.print(), 60));
+    };
+    btnClose.onclick = () => {
+      ov.classList.add('hidden');
+      area.classList.add('hidden');
+    };
   }
 
   function exportBackup() {
