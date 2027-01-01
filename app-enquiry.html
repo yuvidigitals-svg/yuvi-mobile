@@ -2970,7 +2970,10 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
             <p style="text-align:center;color:#64748b;margin-top:20px;"><strong style="color:#581c2e;">Frames by Yuvi തിരഞ്ഞെടുത്തതിന് നന്ദി.</strong><br>നിങ്ങളുടെ മനോഹര നിമിഷങ്ങൾ പകർത്താൻ ഞങ്ങൾ കാത്തിരിക്കുന്നു.</p>
           </div>
         </div>
-      `);
+      `, {
+        waUrl: waLink(cli.whatsapp_number || cli.phone_normalized || '', `പ്രിയപ്പെട്ട ${cli.full_name}, FRAMES BY YUVI-യുടെ കരാർ (ഒപ്പിടാത്ത കരട് — ${a.agreement_number}) PDF ഇതോടൊപ്പം അയക്കുന്നു. ദയവായി വായിച്ചു നോക്കി എന്തെങ്കിലും തിരുത്തലുകൾ ഉണ്ടെങ്കിൽ അറിയിക്കുമല്ലോ.`),
+        title: `കരാർ PDF — ${cli.full_name}`
+      });
       return;
     }
 
@@ -3081,7 +3084,10 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
               <p style="text-align:center;color:#64748b;margin-top:20px;"><strong style="color:#581c2e;">Thank you for choosing Frames by Yuvi.</strong><br>We look forward to capturing your special moments.</p>
             </div>
           </div>
-        `);
+        `, {
+          waUrl: waLink(cli.whatsapp_number || cli.phone_normalized || '', `Hello ${cli.full_name}, please find attached the FRAMES BY YUVI Service Agreement (Unsigned Draft — ${a.agreement_number}) PDF for your review. Please let us know if any changes are needed.`),
+          title: `Agreement PDF — ${cli.full_name}`
+        });
   }
 
   function showPaymentModal(bkgId) {
@@ -3120,7 +3126,8 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
     });
   }
 
-  function printDocument(html) {
+  function printDocument(html, meta) {
+    const m = meta || {};
     const area = document.getElementById('printArea');
     area.innerHTML = html;
 
@@ -3130,12 +3137,13 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
       ov.id = 'docPreviewOverlay';
       ov.className = 'no-print fixed inset-0 z-50 bg-slate-900/90 flex flex-col';
       ov.innerHTML = `
-        <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 shadow-sm">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-extrabold text-[#581c2e] truncate">PDF Preview (കരാർ / രസീത്)</div>
-            <div class="text-[10px] sm:text-[11px] text-slate-500 truncate">വായിച്ച് ഉറപ്പാക്കിയ ശേഷം Save / Print PDF അമർത്തുക</div>
+        <div class="shrink-0 bg-white border-b border-slate-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0 flex-1">
+            <div id="docPreviewTitle" class="text-xs sm:text-sm font-extrabold text-[#581c2e] truncate">PDF Preview (കരാർ / രസീത്)</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-600 leading-snug">Mac: <strong>Background graphics ✓ → Save</strong> · iPhone: <strong>രണ്ട് വിരൽ കൊണ്ട് വലുതാക്കി Share → WhatsApp</strong></div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a id="btnDocWaOpen" href="#" target="_blank" rel="noopener" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">💬 WhatsApp</a>
             <button type="button" id="btnDocPrintNow" class="px-3.5 py-2 rounded-xl bg-[#581c2e] hover:opacity-95 text-white text-xs font-bold">PDF സേവ് / പ്രിന്റ്</button>
             <button type="button" id="btnDocPreviewClose" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Close</button>
           </div>
@@ -3146,16 +3154,19 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
       document.body.appendChild(ov);
     }
 
+    const titleEl = document.getElementById('docPreviewTitle');
+    if (titleEl) titleEl.textContent = m.title || 'PDF Preview (കരാർ / രസീത്)';
+    const waBtn = document.getElementById('btnDocWaOpen');
+    if (waBtn) {
+      if (m.waUrl) { waBtn.href = m.waUrl; waBtn.classList.remove('hidden'); }
+      else { waBtn.classList.add('hidden'); }
+    }
+
     const paper = document.getElementById('docPreviewPaper');
     paper.innerHTML = html;
     ov.classList.remove('hidden');
     const scrollBox = document.getElementById('docPreviewScroll');
     if (scrollBox) scrollBox.scrollTop = 0;
-
-    const cleanupPrint = () => {
-      area.classList.add('hidden');
-    };
-    window.removeEventListener('afterprint', cleanupPrint);
 
     const btnPrint = document.getElementById('btnDocPrintNow');
     const btnClose = document.getElementById('btnDocPreviewClose');
@@ -3167,7 +3178,6 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
         window.removeEventListener('afterprint', onAfter);
       };
       window.addEventListener('afterprint', onAfter);
-      // Small frame delay ensures Safari/iOS renders #printArea before opening print sheet
       requestAnimationFrame(() => setTimeout(() => window.print(), 60));
     };
     btnClose.onclick = () => {
