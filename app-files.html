@@ -307,7 +307,14 @@ function schedule(){
  const en=peerSchedule('paneEnq'),fi=peerSchedule('paneFil');
  const book=en?.rows||[], files=fi?.rows||[];
  const linked=(b,p)=>!b.tentative&&((b.project&&b.project===p.project)||(p.booking&&p.booking===b.booking));
- const rows=book.filter(b=>!files.some(p=>linked(b,p)&&(b.date===p.date||b.booking&&b.booking===p.booking))).concat(files);
+ const matched=new Set();
+ const rows=files.map(p=>{
+  const hits=book.filter(b=>linked(b,p)&&!matched.has(b.eventId)&&
+    (p.eventId?b.eventId===p.eventId:b.event===p.event&&b.date===p.date||b.project===p.project&&book.filter(x=>x.booking===b.booking).length===1));
+  if(hits.length!==1)return p;
+  const b=hits[0];matched.add(b.eventId);
+  return {...p,booking:b.booking,eventId:b.eventId,date:b.date,time:b.time||p.time};
+ }).concat(book.filter(b=>!matched.has(b.eventId)));
  const age=x=>x&&Date.now()-x.at<90000;
  const warning=[!age(en)?'Enquiry needs a refresh':'',!age(fi)?'Files needs a refresh':''].filter(Boolean).join(' · ');
  return {rows,warning};
@@ -343,7 +350,7 @@ pinBox.oninput=()=>{if(pinBox.inputMode==='numeric')pinBox.value=pinBox.value.re
 pinBox.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();doLogin()}};
 by('mode').onclick=()=>{if(logging)return;const numeric=pinBox.inputMode!=='numeric';pinBox.inputMode=numeric?'numeric':'text';pinBox.maxLength=numeric?6:256;pinBox.value='';by('mode').textContent=numeric?'Use password':'Six-digit PIN';meter();pinBox.focus()};meter();
 function usable(p){return p.stage!=='trash'&&!['Purged','Trash','Cancelled','Canceled'].includes(p.lifecycle_status)}
-window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({fileId:p.project_id,date:shootDay(p),project:p.project_id,booking:bookingTag(p),source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:slotTime(p),plannedTime:planLabel(p)}))}:null;
+window.studioSchedule=()=>filesAt&&PIN?{at:filesAt,rows:DATA.projects.filter(usable).map(p=>({fileId:p.project_id,date:shootDay(p),project:p.project_id,booking:bookingTag(p)||bookingTag(DATA.projects.find(x=>x.project_id===workId(p))||{}),eventId:enquiryEventTag(p),source:'Files',name:p.client_name,event:p.event_name,place:p.location,team:p.photographers,time:slotTime(p),plannedTime:planLabel(p)}))}:null;
 function projectSteps(p){
  const copy=p.import_status==='Import Verified',safe=p.backup_status==='Backup Verified',shot=!!p.registered_end||p.lifecycle_status==='Shoot Finished';
  const items=DATA.deliveries.filter(d=>d.project_id===p.project_id).map(d=>classify(d,DATA.today));
@@ -352,6 +359,18 @@ function projectSteps(p){
  const rows=[['Shoot',shot?'Completed':p.stage==='running'?'In progress':p.stage==='planned'?'Scheduled':'No record',shot],['File copy',copy?'Verified':p.import_status==='Import Pending'?'Unverified':p.import_status||'No update',copy],['Backup',safe?'Verified':p.backup_status==='Backup Pending'?'Unverified':p.backup_status||'No update',safe],['Sorting','No update'],['Selection','No update'],['Colour grading','No update'],['Delivery',done?'Delivered':late?'Overdue':items.length?'Pending':'Check record',done]];
  return {copy,safe,late,next,items,rows}
 }
+window.openProjectCalendar=(date,fileId)=>{
+ if(!PIN||!filesAt)throw Error('Unlock Files before opening the project.');
+ chosenDate=date;shownMonth=date.slice(0,7);filterHome='day';
+ const search=by('findJob');search.value='';
+ switchTab('home');
+ const trigger=Array.from(by('month').querySelectorAll('[data-change]')).find(b=>b.dataset.change===fileId);
+ const group=trigger?.closest('details');
+ if(group)group.open=true;
+};
+window.refreshCalendarFromEnquiry=()=>{
+ if(PIN&&filesAt&&!by('tab-home').classList.contains('hidden'))displayHome();
+};
 function displayHome(){
  const info=schedule();lastInfo=JSON.stringify(info);
  if(!chosenDate)chosenDate=DATA.today;
@@ -373,6 +392,14 @@ document.addEventListener('click',e=>{
  if(!id||!PIN||by('planDialog'))return;
  const p=DATA.projects.find(x=>x.project_id===id);
  if(!p||!planButton(p))return;
+ const booked=schedule().rows.find(row=>row.fileId===id&&row.booking);
+ if(booked?.booking||bookingTag(p)||enquiryEventTag(p)){
+  try{
+   if(!booked?.eventId)throw Error('Unlock Enquiry and refresh the calendar to edit this linked booking.');
+   editFilesCalendarBooking(booked.booking,booked.eventId);
+  }catch(error){alert(error.message)}
+  return;
+ }
  const session=PIN,m=planPattern.exec(p.notes||''),d=document.createElement('dialog');
  d.id='planDialog';
  d.style.cssText='background:#122126;color:#f3faf8;border:1px solid #39565a;border-radius:18px;width:min(90vw,390px);padding:20px;box-sizing:border-box';
@@ -453,7 +480,7 @@ function workDetails(p){
 }
 function eventLine(p){
  return '<div class="eventLine"><b>'+esc(p.event_name)+'</b> · '+esc(pretty(shootDay(p)))+'<br>'+esc([slotTime(p)||'Time pending',String(p.notes||'').includes('[YUVI_CAPTURE]')?'Card time':'',p.location,...coverageLines(p),p.photographers,p.card_ids,p.lifecycle_status].filter(Boolean).join(' · '))+
- (p.stage==='planned'?'<br><button class="sm" data-change="'+esc(p.project_id)+'">Edit function</button>':p.shoot_id?'<br><button class="sm" data-clock="'+esc(p.project_id)+'">Edit actual time</button>':'')+'</div>'
+ (p.stage==='planned'?'<br><button class="sm" data-change="'+esc(p.project_id)+'">Edit function details</button>':p.shoot_id?'<br><button class="sm" data-clock="'+esc(p.project_id)+'">Edit actual time</button>':'')+'</div>'
 }
 function dateReport(date,info){
  const rows=info.rows.filter(x=>x.date===date).sort((a,b)=>(a.time||'zz').localeCompare(b.time||'zz'));
@@ -464,12 +491,36 @@ function dateReport(date,info){
   if(!groups.has(k))groups.set(k,{p,r,count:0});
   groups.get(k).count++;
  }
+ const actions=(r,p)=>{
+  const button=(label,attrs)=>'<button type="button" class="sm" '+attrs+'>'+label+'</button>';
+  const data=(k,v)=>' data-'+k+'="'+esc(v||'')+'"';
+  if(r.tentative){
+   const attrs=data('lead-ref',r.id);
+   return button('Edit enquiry',attrs)+button('Delete enquiry',attrs+' data-remove');
+  }
+  let controls='';
+  if(r.booking&&r.eventId&&(!p||p.stage==='planned'))controls+=button('Edit booked date and time',data('booking-edit',r.booking)+data('event-ref',r.eventId));
+  if(r.booking&&!p){
+   controls+=button(r.project?'Sync function to Files':'Add booking to Files',data('booking-import',r.booking));
+   controls+=button('Delete booking',data('booking-remove',r.booking));
+  }else if(p?.stage==='planned'&&(!r.booking||bookingTag(p))){
+   controls+=button(r.booking?'Delete booking':'Delete project',data('project-action',p.project_id));
+  }else if(p?.stage==='planned'&&r.booking&&r.eventId){
+   controls+=button('Delete booking',data('booking-remove',r.booking));
+  }
+  return controls;
+ };
  return '<div class="yc-report"><div class="dayBar"><b>'+esc(pretty(date))+'</b><button class="sm primary" data-newday="'+esc(date)+'">＋ New work</button></div>'+
  (rows.length?'':'<p>No bookings found in loaded records</p>')+
- [...groups.values()].map(({p,r,count})=>'<details class="events"><summary><b>'+esc(r.name)+'</b> · '+esc(r.tentative?'Enquiry':count>1?count+' functions':r.event||r.source)+'<br><small>'+esc(r.time||'Time pending')+'</small></summary>'+
- (p?siblings(p).map(x=>'<div class="'+(shootDay(x)===date?'selectedSlot':'')+'">'+eventLine(x)+'</div>').join('')+addBtn(p)+shareButton(p):esc([r.source,r.place,r.team,'Open Enquiry to edit'].filter(Boolean).join(' · ')))+'</details>').join('')+
+ [...groups.values()].map(({p,r,count})=>'<section class="eventLine"><details class="events"><summary><b>'+esc(r.name)+'</b> · '+esc(r.tentative?'Enquiry':count>1?count+' functions':r.event||r.source)+'<br><small>'+esc(r.time||'Time pending')+'</small></summary>'+
+ (p?siblings(p).map(x=>{
+  const row=info.rows.find(y=>y.fileId===x.project_id);
+  return '<div class="'+(shootDay(x)===date?'selectedSlot':'')+'">'+eventLine(x)+(row&&x!==p?actions(row,x):'')+'</div>';
+ }).join('')+addBtn(p)+shareButton(p):esc([r.source,r.place,r.team].filter(Boolean).join(' · ')))+'</details>'+
+ '<div class="row">'+actions(r,p)+(p&&p.stage==='planned'&&!r.eventId?'<button class="sm" data-change="'+esc(p.project_id)+'">Edit</button>':'')+'</div></section>').join('')+
  (info.warning?'<small>⚠ '+esc(info.warning)+'</small>':'')+'</div>'
 }
+
 const newTab=by('tab-new');
 let draft=null;
 function field(label,key,v='',type='text',attrs=''){
@@ -514,7 +565,7 @@ function openWork(date,p,editing=false){
  if(draft?.dirty&&!confirm('Discard unsaved changes?'))return;
  clearWork();
  const session=PIN,base=p||{},notes=String(base.notes||'').replace(planPattern,'').replace(coverageRx,'');
- const tags=notes.match(/^\[YUVI_(?:ITEM|WORK) [\w.-]+\]$|\[BOOKING:[^\]]+\]/gm)||[];
+ const tags=notes.match(/^\[YUVI_(?:ITEM|WORK|ENQUIRY_EVENT) [\w.-]+\]$|\[BOOKING:[^\]]+\]/gm)||[];
  const d=draft={dirty:false,busy:false};
  const f=document.createElement('form');
  f.className='card composer';
@@ -540,6 +591,12 @@ function openWork(date,p,editing=false){
    const jobs=slots.map((s,i)=>{
     const v=Object.fromEntries([...s.querySelectorAll('input,textarea')].map(x=>[x.name,x.type==='checkbox'?x.checked:x.value.trim()]));
     const {from:a,until:b,next,done,event_name,shoot_date,location,photographers,card_ids}=v;
+    if(i===0&&editing&&(bookingTag(p)||enquiryEventTag(p)||(peerSchedule('paneEnq')?.rows||[]).some(row=>row.project===p.project_id&&row.booking))){
+     const original=planPattern.exec(p.notes||'');
+     if(shoot_date!==shootDay(p)||a!==(original?.[1]||'')||b!==(original?.[2]||'')||next!==Boolean(original?.[3])){
+      throw Error('Use Edit booked date and time in the Shoot calendar to sync this change to Enquiry.');
+     }
+    }
     if(/^[=+@-]/.test(photographers)||/^[=+@-]/.test(card_ids))throw Error('Check team and card IDs.');
     if(!event_name||!inputs.client_name.trim()||[event_name,location,photographers,card_ids,inputs.client_name,inputs.phone,inputs.notes||''].some(x=>x.trim().startsWith('='))||/\[YUVI_|\[BOOKING:/.test(inputs.notes||''))throw Error('Check names and notes.');
     if(!!a!==!!b||(!next&&a&&b<=a)||(!a&&(next||done)))throw Error('Function '+(i+1)+' · Check start and end time.');
@@ -712,6 +769,7 @@ document.addEventListener('click',e=>{
  d.showModal()
 });
 
+function enquiryEventTag(p){return String(p.notes||'').match(/\[YUVI_ENQUIRY_EVENT ([\w.-]+)\]/)?.[1]||''}
 function bookingTag(p){return String(p.notes||'').match(/\[BOOKING:([^\]]+)\]/)?.[1]||''}
 window.bookingStage=b=>filesAt&&PIN?DATA.projects.find(p=>p.project_id===b.studio_project_id||bookingTag(p)===b.booking_id)?.stage:null;
 window.syncBookedEvent=async(booking,previous,event,primary,start,end)=>{
@@ -729,7 +787,7 @@ window.syncBookedEvent=async(booking,previous,event,primary,start,end)=>{
     booking.studio_project_id&&linked[0].project_id!==booking.studio_project_id)throw Error('Check the Files project link before retrying.');
  const main=linked[0];
  const matches=primary?[main]:current.projects.filter(p=>usable(p)&&p.project_id!==main.project_id&&workId(p)===main.project_id&&
-   p.event_name===event.event_name&&[previous.event_date,event.event_date,event.filesPreviousDate].includes(shootDay(p)));
+   (enquiryEventTag(p)?enquiryEventTag(p)===event.event_id:p.event_name===previous.event_name&&[previous.event_date,event.event_date,event.filesPreviousDate].includes(shootDay(p))));
  if(matches.length!==1)throw Error('Check which Files function matches this booking before retrying.');
  const project=matches[0];
  const plan='[YUVI_PLAN '+start+'-'+end+(end<start?'+1':'')+']';
@@ -750,6 +808,78 @@ window.syncBookedEvent=async(booking,previous,event,primary,start,end)=>{
  renderLists();
  notifyEnquiry();
 };
+window.importConfirmedBooking=async(booking,client,events,paid)=>{
+ if(!PIN||!filesAt)throw Error('Unlock Files in Studio first.');
+ if(!/^[\w.-]+$/.test(booking.booking_id)||events.some(e=>!/^\d{4}-\d{2}-\d{2}$/.test(e.event_date)||!/^[-\w.]+$/.test(e.event_id)))throw Error('Check the booking and event dates before adding to Files.');
+ if(events.some(e=>!!e.start!==!!e.end||e.start&&e.start===e.end))throw Error('Check the start and end times before adding to Files.');
+ const session=PIN;
+ const run=(name,...args)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('Files timed out. Refresh and retry to check what was added.')),25000);
+  google.script.run.withSuccessHandler(v=>{clearTimeout(timer);resolve(v)})
+   .withFailureHandler(e=>{clearTimeout(timer);reject(e)})[name](session,...args);
+ });
+ const read=async()=>{
+  const data=await run('mobileGetState');
+  if(!data?.projects||session!==PIN)throw Error('Unlock Files and retry.');
+  return data;
+ };
+ let data=await read(),root='';
+ for(const [index,event] of events.entries()){
+  const main=index===0;
+  const eligible=data.projects.filter(p=>main?
+   p.project_id===booking.studio_project_id||bookingTag(p)===booking.booking_id:
+   workId(p)===root&&p.project_id!==root&&(enquiryEventTag(p)?enquiryEventTag(p)===event.event_id:
+    p.event_name===event.event_name&&shootDay(p)===event.event_date));
+  if(eligible.length>1||eligible.some(p=>!usable(p))||
+     main&&eligible.some(p=>p.project_id!==booking.studio_project_id&&booking.studio_project_id||
+       bookingTag(p)&&bookingTag(p)!==booking.booking_id)){
+   throw Error('Check conflicting or trashed Files projects before trying again.');
+  }
+  let project=eligible[0];
+  if(!project){
+   if(main&&booking.studio_project_id)throw Error('The linked Files project is missing. Refresh and review.');
+   const notes=[
+    main?'[BOOKING:'+booking.booking_id+']':'[YUVI_WORK '+root+']',
+    '[YUVI_ENQUIRY_EVENT '+event.event_id+']',
+    event.start&&event.end?'[YUVI_PLAN '+event.start+'-'+event.end+(event.end<event.start?'+1':'')+']':''
+   ].filter(Boolean).join('\n');
+   const body={client_name:client.full_name,phone:client.phone_normalized||client.phone_raw||'',
+    event_name:event.event_name||'Shoot',event_type:booking.package_category||'Other',shoot_date:event.event_date,location:event.venue_location||'',
+    package_amount:main?Math.max(0,Number(booking.total_amount||0)-Number(booking.discount_amount||0)):0,
+    advance_amount:main?paid:0,notes};
+   const created=await run('mobileCreateProject',body);
+   data=await read();
+   project=data.projects.find(p=>p.project_id===created?.project_id&&enquiryEventTag(p)===event.event_id&&
+    (main?bookingTag(p)===booking.booking_id:workId(p)===root));
+   if(!project)throw Error('Could not verify the Files project. Refresh and retry.');
+  }
+  if(main)root=project.project_id;
+ }
+ ++refreshId;DATA=data;filesAt=Date.now();renderLists();notifyEnquiry();
+ return root;
+};
+
+function calendarEnquiryApp(){
+ const pane=parent.document.getElementById('paneEnq');
+ const api=pane?.contentWindow;
+ if(!api?.editScheduleFromFiles||!api.studioSchedule?.())throw Error('Open Enquiry in Studio, unlock it and return to Files.');
+ return api;
+}
+function editFilesCalendarBooking(id,eventId){
+ const api=calendarEnquiryApp();
+ const dialog=document.createElement('dialog');
+ dialog.className='link-dialog';
+ document.body.append(dialog);
+ dialog.onclose=()=>dialog.remove();
+ try{
+  api.editScheduleFromFiles(id,eventId,dialog,(saved,date)=>{
+   dialog.close();dialog.remove();
+   if(saved){chosenDate=date;shownMonth=date.slice(0,7);filterHome='day';displayHome();toast('Booking updated in Files and Enquiry')}
+  });
+  dialog.oncancel=e=>{if(document.body.inert)e.preventDefault()};
+  dialog.showModal();
+ }catch(e){dialog.remove();throw e}
+}
 window.prepareBookingChange=async(b,undo)=>{
  if(!filesAt||!PIN)return null;
  const session=PIN;
@@ -759,9 +889,19 @@ window.prepareBookingChange=async(b,undo)=>{
  if(!matches.length)return null;
  const p=matches[0],when=filesAt;
  if(matches.length!==1||bookingTag(p)&&bookingTag(p)!==b.booking_id||b.studio_project_id&&b.studio_project_id!==p.project_id)throw Error('Project link mismatch. Check Files.');
- if(p.stage===(undo?'planned':'trash'))return async()=>{};
- if(p.stage!==(undo?'trash':'planned'))throw Error('Only planned shoots can move to Trash. Active or completed work is protected.');
- return async()=>{if(!PIN||session!==PIN||when!==filesAt)throw Error('Refresh Files.');await manage(undo?'restore':'trash',p,{})}
+ const restoreIds=new Set([p.project_id,...(b.filesCancelledProjectIds||[])]);
+ const group=current.projects.filter(x=>workId(x)===p.project_id&&(!undo||restoreIds.has(x.project_id)));
+ if(group.some(x=>!['planned','trash'].includes(x.stage)))throw Error('Only planned shoots can move to Trash. Active or completed work is protected.');
+ const pending=group.filter(x=>x.stage===(undo?'trash':'planned'));
+ const apply=async()=>{
+  if(!PIN||session!==PIN||when!==filesAt)throw Error('Refresh Files.');
+  for(const item of pending){
+   if(session!==PIN)throw Error('Files session changed. Refresh and retry.');
+   await manage(undo?'restore':'trash',item,{});
+  }
+ };
+ apply.projectIds=pending.map(item=>item.project_id);
+ return apply;
 };
 let activeLink=null;
 function cancelLinked(){
@@ -841,8 +981,9 @@ function linkedAction(p,id,undo){
 
 async function manageProject(p,undo){
  if(!p||!PIN||p.stage!==(undo?'trash':'planned'))return;
- const id=bookingTag(p);
- if(id)return linkedAction(p,id,undo);
+ const root=DATA.projects.find(x=>x.project_id===workId(p))||p;
+ const id=bookingTag(root);
+ if(id)return linkedAction(root,id,undo);
  if(!confirm([undo?'Restore this project?':'Delete this planned project? It will move to Trash. Media and payments stay intact.',p.client_name,p.event_name,p.shoot_date,p.project_id,'Recorded advance: ₹'+Number(p.advance_amount||0)].join('\n')))return;
  try{await manage(undo?'restore':'trash',p,{})}catch(err){alert(err.message)}
 }
@@ -861,6 +1002,24 @@ function displayJobs(){
 by('findJob').placeholder='Search name, event, date or ID';by('findJob').oninput=()=>{if(by('findJob').value)filterHome='all';displayJobs()};
 by('tab-home').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.bookingEdit||b.dataset.bookingImport||b.dataset.bookingRemove||b.dataset.leadRef){
+  try{
+   const api=calendarEnquiryApp();
+   if(b.dataset.bookingEdit)return editFilesCalendarBooking(b.dataset.bookingEdit,b.dataset.eventRef);
+   if(b.dataset.leadRef){
+    parent.document.getElementById('swEnq')?.click();
+    return api.openCalendarEnquiry(b.dataset.leadRef,b.hasAttribute('data-remove'));
+   }
+   if(b.dataset.bookingRemove){
+    return api.deleteCalendarBooking(b.dataset.bookingRemove).then(()=>displayHome());
+   }
+   b.disabled=true;
+   api.addBookingToFiles(b.dataset.bookingImport).then(()=>{
+    displayHome();toast('Booking added to Files');
+   },error=>alert(error.message||'Could not add booking.')).finally(()=>b.disabled=false);
+  }catch(error){alert(error.message)}
+  return;
+ }
  if(b.dataset.projectAction){manageProject(DATA.projects.find(p=>p.project_id===b.dataset.projectAction),false);return}
  if(b.dataset.group){filterHome=b.dataset.group;by('findJob').value='';displayJobs();return}
  if(b.dataset.move){shownMonth=ymStep(shownMonth,+b.dataset.move);if(filterHome==='day')filterHome='active'}

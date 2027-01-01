@@ -1022,7 +1022,7 @@ function confirmedRows(s){
  const clients=new Map(s.clients.map(c=>[c.client_id,c.full_name]));
  return s.events.filter(e=>byId.has(e.booking_id)).map(e=>{
  const b=byId.get(e.booking_id);
- return {source:'Booked',booking:e.booking_id,project:b.studio_project_id,date:e.event_date,name:clients.get(b.client_id),event:e.event_name,time:formatEventTimeRange_(e,b),place:e.venue_location,team:e.assigned_team}
+ return {source:'Booked',eventId:e.event_id,booking:e.booking_id,project:b.studio_project_id,date:e.event_date,name:clients.get(b.client_id),event:e.event_name,time:formatEventTimeRange_(e,b),place:e.venue_location,team:e.assigned_team}
  })
 }
 window.studioSchedule=()=>{
@@ -1122,7 +1122,7 @@ function yuviDates_(e){
       const b=state.bookings.find(b=>b.booking_id===e.booking_id);
       if(!b||b.booking_status!=='Confirmed')return '';
       const cli=getClient(b.client_id);
-      return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-booked-event="'+esc(e.event_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+calendarActions(b,cli,[e])+'</div>';
+      return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-booked-event="'+esc(e.event_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+'<div class="flex gap-3 mt-2"><button data-edit-booking="'+esc(b.booking_id)+'" data-event-id="'+esc(e.event_id)+'" class="font-semibold text-blue-800">Edit</button>'+deleteBookingButton(b)+'</div>'+calendarActions(b,cli,[e])+'</div>';
     }).concat(state.enquiries.filter(openLead).filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<button class="block bg-blue-50 p-2 rounded-lg" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button>')).join('');
     return '<section class="space-y-2 text-xs bg-white border p-3 rounded-xl"><b>'+ds.split('-').reverse().join('-')+'</b>'+(cards||'<p>No bookings or enquiries</p>')+'</section>';
   }
@@ -1141,7 +1141,7 @@ function yuviDates_(e){
   const IS_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && google.script.run);
   let _syncTimer = null, syncPending = 0;
 
-  function saveState(skipCloud) {
+  function saveState(skipCloud,onSaved) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     if (!skipCloud && IS_APPS_SCRIPT) {
       clearTimeout(_syncTimer);
@@ -1153,7 +1153,7 @@ function yuviDates_(e){
             .withSuccessHandler((res) => {
               syncPending--;
               if (res && res.authError) { handlePinAuthExpired_(); return; }
-              if (res && res.ok) toast('Synced to Google Sheet ✓');
+              if (res && res.ok){toast('Synced to Google Sheet ✓');onSaved?.()}
               else if (res && res.error) toast('Sync error: ' + res.error);
             })
             .withFailureHandler(() => {syncPending--;toast('Could not sync to Google Sheet.')})
@@ -1512,7 +1512,7 @@ async function changeRecord(kind,id,inline){
  const isLead=['trash','recover'].includes(kind),undo=['recover','restore'].includes(kind);
  const item=isLead?state.enquiries.find(e=>e.enquiry_id===id):state.bookings.find(b=>b.booking_id===id);
  if(!item||(isLead?(undo?!item.trashedAt:!openLead(item)):item.booking_status!==(undo?'Cancelled':'Confirmed')))return;
- if(!unlocked()||_syncTimer){alert('Unlock Enquiry and wait for sync to finish.');return}
+ if(!unlocked()||_syncTimer||syncPending){alert('Unlock Enquiry and wait for sync to finish.');return}
  const who=getClient(item.client_id).full_name;
  const message=isLead?(undo?'Restore enquiry and its follow-ups?':'Delete this enquiry? It will move to Trash and its follow-ups will be hidden.'):(undo?'Restore this booking? Check the team schedule first.':'Delete this unstarted booking? It will be marked Cancelled. Advance and receipt records are kept. No refund is issued.');
  const dates=isLead?item.function_date:state.events.filter(e=>e.booking_id===id).map(e=>e.event_date).join(', ');
@@ -1546,6 +1546,7 @@ async function changeRecord(kind,id,inline){
  const conflict=draft.events.some(e=>e.booking_id===id&&booked.some(r=>r.date===e.event_date));
  if(conflict&&!inline&&!confirm('Another booking is scheduled on this date. Restore only if a team is available. Continue?'))return
  }
+ if(!undo&&job?.projectIds?.length)target.filesCancelledProjectIds=job.projectIds;
  target.booking_status=undo?'Confirmed':'Cancelled';
  target.status_changed_at=new Date().toISOString();
  }
@@ -1557,7 +1558,7 @@ async function changeRecord(kind,id,inline){
  const result=await runCloud('saveLiveAppState',JSON.stringify(draft),token);
  if(!result?.ok)throw Error('Save not confirmed. Refresh to check.');
  saved=true;
- if(unlocked()&&pinSessionToken_()===token){state=draft;saveState(true);scheduleAt=Date.now();closeModal();render()}
+ if(unlocked()&&pinSessionToken_()===token){state=draft;saveState(true);scheduleAt=Date.now();closeModal();render();linkedFiles()?.refreshCalendarFromEnquiry?.()}
  if(job){progress('Booking saved. Updating Files…');await job()}if(inline)return true;
  toast(undo?'Restored':isLead?'Moved to Trash':'Booking cancelled');
  }catch(err){if(inline)throw Error((saved?'Booking saved. Check Files separately. ':'')+err.message);alert((saved?'Enquiry saved. Check Files separately. ':'')+err.message)}
@@ -2530,7 +2531,15 @@ document.addEventListener('click',e=>{
       });
       if (enq) { enq.status = 'Confirmed'; enq.converted_booking_id = bkgId; }
       logAction('CREATE_BOOKING', bkgId, `Confirmed (${hasConflict ? 'multi-team override' : 'no conflict'}) · File Manager sync queued`);
-      saveState(); pushBookingInstant_(newBkg, c, newEv); focusShoot(eventDate); currentTab = 'bookings'; render();
+      const files=linkedFiles();
+      if(IS_APPS_SCRIPT&&files?.importConfirmedBooking&&files.studioSchedule?.()){
+        saveState(false,()=>window.addBookingToFiles(bkgId)
+          .then(()=>toast('Booking linked in Files'))
+          .catch(error=>toast('Files sync needs attention: '+error.message)));
+      }else{
+        saveState();pushBookingInstant_(newBkg,c,newEv);
+      }
+      focusShoot(eventDate);currentTab='bookings';render();
       toast(`Booking ${bkgId} confirmed! Syncing to File Manager ✓`);
       showBookingConfirmedModal(bkgId);
     });
@@ -2597,11 +2606,12 @@ document.addEventListener('click',e=>{
 return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
   }
 
-  function editBookedEvent(bookingId,eventId) {
+  function editBookedEvent(bookingId,eventId,host,onDone) {
     const booking=state.bookings.find(b=>b.booking_id===bookingId&&b.booking_status==='Confirmed');
     const event=state.events.find(e=>e.booking_id===bookingId&&e.event_id===eventId);
-    if(!booking||!event)return;
-    openModal('Edit booking · '+bookingId,`
+    if(!booking||!event)throw Error('Booking not found. Refresh and try again.');
+    if(host&&(!unlocked()||changing||!document.getElementById('modalRoot').classList.contains('hidden')))throw Error('Open Enquiry to sign in or finish the open form, then retry.');
+    const markup=`
       <form id="editBookedEvent" class="space-y-3 text-sm">
         <p class="font-semibold">${esc(getClient(booking.client_id).full_name)} · ${esc(event.event_name)}</p>
         <label class="block font-semibold">Event date<input class="block w-full border rounded-lg px-2.5 py-2" type="date" name="event_date" required value="${esc(event.event_date)}"></label>
@@ -2612,10 +2622,12 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
           <button type="submit" class="px-4 py-2 rounded-lg bg-[#581c2e] text-white font-semibold">Save changes</button>
           <button type="button" class="px-4 py-2 rounded-lg border">Back</button>
         </div>
-      </form>`);
-    const form=document.getElementById('editBookedEvent');
+      </form>`;
+    if(host)host.innerHTML=markup;
+    else openModal('Edit booking · '+bookingId,markup);
+    const form=host?host.querySelector('form'):document.getElementById('editBookedEvent');
     const status=form.querySelector('[role=status]');
-    form.querySelector('[type=button]').onclick=()=>showBookingConfirmedModal(bookingId,eventId);
+    form.querySelector('[type=button]').onclick=()=>host?onDone(false):showBookingConfirmedModal(bookingId,eventId);
     form.onsubmit=async ev=>{
       ev.preventDefault();
       if(changing||syncPending||_syncTimer){status.textContent='Wait for Enquiry sync to finish, then retry.';return}
@@ -2626,8 +2638,10 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
       const overnight=fields.get('end_time')<fields.get('start_time');
       if(overnight&&!confirm('The end time is on the following day. Save this overnight booking?'))return;
       changing=true;
-      const wasInert=document.body.inert;
-      document.body.inert=true;
+      const page=host?host.ownerDocument.body:document.body;
+      const wasInert=page.inert;
+      page.inert=true;
+      form.inert=true;
       let saved=false;
       try{
         status.textContent='Checking the booking…';
@@ -2674,17 +2688,64 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
           if(!files?.syncBookedEvent)throw Error('Open Files in Studio, unlock it, then save this schedule again to retry Files sync.');
           await files.syncBookedEvent(current,previous,target,primary,fields.get('start_time'),fields.get('end_time'));
         }
-        showBookingConfirmedModal(bookingId,eventId);
+        if(host)onDone(true,changes.event_date);
+        else showBookingConfirmedModal(bookingId,eventId);
         toast('Booking schedule saved');
       }catch(error){
         status.textContent=(saved?'Booking saved. Files sync needs attention. ':'')+(error.message||'Refresh and check the booking.');
         if(saved)form.querySelector('[type=button]').textContent='View saved booking';
       }finally{
         changing=false;
-        document.body.inert=wasInert;
+        page.inert=wasInert;
+        form.inert=false;
       }
     };
   }
+
+  window.editScheduleFromFiles=editBookedEvent;
+  window.openCalendarEnquiry=(id,remove)=>{
+    if(!unlocked())throw Error('Unlock Enquiry first and retry.');
+    if(!document.getElementById('modalRoot').classList.contains('hidden'))throw Error('Finish the open Enquiry form first.');
+    if(!state.enquiries.some(e=>e.enquiry_id===id&&openLead(e)))throw Error('Enquiry changed. Refresh the calendar.');
+    if(remove)return changeRecord('trash',id);
+    showEditEnquiryModal(id);
+  };
+  window.deleteCalendarBooking=(id)=>{
+    if(!unlocked())throw Error('Unlock Enquiry first and retry.');
+    return changeRecord('cancel',id);
+  };
+  window.addBookingToFiles=async id=>{
+    if(!unlocked()||changing||_syncTimer||syncPending)throw Error('Unlock Enquiry and wait for its sync before adding this booking.');
+    const files=linkedFiles();
+    if(!files?.importConfirmedBooking)throw Error('Open Files in Studio and unlock it first.');
+    const token=pinSessionToken_();
+    changing=true;
+    try{
+      const result=await runCloud('getLiveAppState',token);
+      if(!result?.ok||!unlocked()||token!==pinSessionToken_())throw Error('Could not read the current booking.');
+      const draft=result.state;
+      const booking=draft.bookings.find(b=>b.booking_id===id&&b.booking_status==='Confirmed'&&!b.is_sample);
+      const events=draft.events.filter(e=>e.booking_id===id);
+      const client=draft.clients.find(c=>c.client_id===booking?.client_id&&!c.is_sample);
+      if(!booking||!client||!events.length)throw Error('Only confirmed bookings with shoot details can be added.');
+      const primary=await files.importConfirmedBooking(booking,client,events.map(e=>({
+        ...e, start:clockInput(e.start_time), end:clockInput(e.end_time)
+      })),draft.payments.filter(p=>p.booking_id===id).reduce((sum,p)=>sum+Number(p.amount||0),0));
+      if(!unlocked()||token!==pinSessionToken_())throw Error('Files was updated. Reopen Enquiry and retry to link it.');
+      const latest=await runCloud('getLiveAppState',token);
+      const current=latest?.state?.bookings.find(b=>b.booking_id===id&&b.booking_status==='Confirmed');
+      if(!latest?.ok||JSON.stringify(current)!==JSON.stringify(booking)||
+        JSON.stringify(latest.state.events.filter(e=>e.booking_id===id))!==JSON.stringify(events))
+        throw Error('Files was updated while Enquiry changed. Review the booking before retrying.');
+      current.studio_project_id=primary;
+      const saved=await runCloud('saveLiveAppState',JSON.stringify(latest.state),token);
+      if(!saved?.ok)throw Error('Files was updated. Retry to confirm the link in Enquiry.');
+      if(unlocked()&&token===pinSessionToken_()){
+        state=latest.state;saveState(true);scheduleAt=Date.now();render();
+      }
+      return primary;
+    }finally{changing=false}
+  };
 
   function bookingDetailsFromEvent(eventId) {
     const event = state.events.find(item => item.event_id === eventId);
@@ -2720,6 +2781,11 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
               <button type="button" data-edit-booked-event="${esc(e.event_id)}" class="px-3 py-2 rounded-lg border bg-white font-semibold">Edit date and time</button>
             </div>`).join('')}
           </div>
+          <div class="flex flex-wrap gap-2">
+            ${deleteBookingButton(b)}
+            <button type="button" id="btnCalendarAddFiles" class="px-3 py-2 rounded-lg bg-white border font-semibold">${b.studio_project_id?'Sync functions to Files':'Add booking to Files'}</button>
+          </div>
+          <p id="calendarFilesResult" class="text-xs" role="status"></p>
           ${calendarActions(b,cli,evs)}<div id="fmSyncStatus" class="text-[11px] text-emerald-700 pt-1"><strong>YUVI File Manager:</strong> ${b.studio_project_id ? '✓ ചേർത്തു (<strong>' + esc(b.studio_project_id) + '</strong>)' : 'Google Sheet-ലേക്ക് സേവ് ചെയ്തു · സിങ്ക് പരിശോധിക്കുന്നു…'}</div>
         </div>
 
@@ -2747,6 +2813,15 @@ return lang==='both'?message(true)+'\n\n'+message(false):message(lang==='ml')
     document.querySelectorAll('#modalBody [data-edit-booked-event]').forEach(button=>{
       button.onclick=()=>editBookedEvent(bkgId,button.dataset.editBookedEvent);
     });
+    const addFiles=document.getElementById('btnCalendarAddFiles');
+    addFiles.onclick=async()=>{
+      const status=document.getElementById('calendarFilesResult');
+      addFiles.disabled=true;
+      status.textContent='Checking Files…';
+      try{await window.addBookingToFiles(bkgId);showBookingConfirmedModal(bkgId,eventId);toast('Booking linked in Files')}
+      catch(error){status.textContent=error.message||'Could not sync to Files.'}
+      finally{addFiles.disabled=false}
+    };
     document.getElementById('btnBkgAgrMl').addEventListener('click', () => printAgreementDocument_(a, 'ml'));
     document.getElementById('btnBkgAgrEn').addEventListener('click', () => printAgreementDocument_(a, 'en'));
     document.getElementById('btnBkgDone').addEventListener('click', closeModal);
@@ -3051,6 +3126,13 @@ function snapDate(value){
  const d=String(value||'').slice(0,10);
  return /^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d?d:'';
 }
+function openFilesReference(date,project){
+ const files=linkedFiles();
+ if(!files?.openProjectCalendar||!files.studioSchedule?.()){alert('Open Files in Studio and unlock it first.');return}
+ closeModal();
+ parent.document.getElementById('swFil')?.click();
+ files.openProjectCalendar(date,project);
+}
 function snapshotCalendar(kind){
  const leads=kind==='enquiries',today=indiaMonth(),title=leads?'Enquiries':'Confirmed Bookings';
  const all=leads?state.enquiries.filter(openLead):state.bookings.filter(b=>b.booking_status==='Confirmed');
@@ -3064,6 +3146,13 @@ function snapshotCalendar(kind){
    if(d)markers.push({date:d,tentative:leads});
   }
  }
+ const confirmed=confirmedRows(state);
+ const filesOnly=leads?(peerSchedule('paneFil')?.rows||[]).filter(row=>!confirmed.some(b=>
+   row.eventId===b.eventId||row.project===b.project||row.booking===b.booking&&row.event===b.event&&row.date===b.date)):[];
+ if(leads)for(const row of [...confirmed,...filesOnly]){
+   if(row.date)markers.push({date:row.date,tentative:false});
+   if(row.date&&!days.has(row.date))days.set(row.date,[]);
+ }
  const sorted=[...days.keys()].filter(Boolean).sort();
  let month=(sorted.find(d=>d>=today)||sorted[sorted.length-1]||today).slice(0,7),selected=null;
  openModal(title+' ('+all.length+')','<section id="snapCal"></section>');
@@ -3074,12 +3163,23 @@ function snapshotCalendar(kind){
   const yr=month.slice(0,4);
   const years=[...new Set([yr,today.slice(0,4),...sorted.map(d=>d.slice(0,4))])].sort();
   root.innerHTML='<div class="snap-tools"><button type="button" data-now>Today</button><select aria-label="Month" data-sm>'+Array.from({length:12},(_,i)=>'<option value="'+String(i+1).padStart(2,'0')+'" '+(i+1===Number(month.slice(-2))?'selected':'')+'>'+new Date(2025,i,1).toLocaleString('en',{month:'short'})+'</option>').join('')+'</select><select aria-label="Year" data-sy>'+years.map(y=>'<option '+(y===yr?'selected':'')+'>'+y+'</option>').join('')+'</select>'+(days.has('')?'<button type="button" data-none>No date · '+days.get('').length+'</button>':'')+'</div>'+
-   monthGrid(month,selected,markers).replace(/<div class="yc-key">.*?<\/div>/,'<div class="yc-key">'+(leads?'🔵 Enquiries by event date':'🟠 One booking　🔴 Multiple bookings')+'</div>')+
+   monthGrid(month,selected,markers).replace(/<div class="yc-key">.*?<\/div>/,'<div class="yc-key">'+(leads?'🔵 Enquiries　🟠 Confirmed bookings':'🟠 One booking　🔴 Multiple bookings')+'</div>')+
    '<div class="snap-summary" role="status">'+label+(selected===null?'':' · '+items.length+' '+(leads?'enquiries':'bookings'))+'</div><div id="snapRows"></div>';
   const out=root.querySelector('#snapRows');
   if(selected!==null){
    if(items.length)renderSnapshotRows(kind,items,selected,out);
-   else out.textContent=leads?'No enquiries for this date.':'No confirmed bookings for this date.';
+   else out.textContent=leads?'No open enquiries for this date.':'No confirmed bookings for this date.';
+   if(leads&&selected){
+     const bookings=state.bookings.filter(b=>b.booking_status==='Confirmed'&&state.events.some(e=>e.booking_id===b.booking_id&&e.event_date===selected));
+     if(bookings.length){
+       out.insertAdjacentHTML('beforeend','<h3 class="font-semibold my-2">Confirmed bookings</h3><div data-references></div>');
+       renderSnapshotRows('bookings',bookings,selected,out.querySelector('[data-references]'));
+     }
+     for(const row of filesOnly.filter(row=>row.date===selected)){
+       out.insertAdjacentHTML('beforeend',`<div class="border rounded-xl p-3 mt-2"><strong>${esc(row.name)} · ${esc(row.event)}</strong><p class="text-xs">${esc(row.time||'Time pending')}</p><button data-files-reference="${esc(row.fileId)}" class="font-semibold text-blue-800 text-xs">Open in Files</button></div>`);
+     }
+     out.querySelectorAll('[data-files-reference]').forEach(b=>b.onclick=()=>openFilesReference(selected,b.dataset.filesReference));
+   }
   }
   if(panel)panel.scrollTop=0
  }
@@ -3162,6 +3262,7 @@ function snapshotCalendar(kind){
                   <div><span class="block text-[10px] text-slate-400">Balance</span><strong class="text-rose-700">${inr(fin.balance)}</strong></div>
                 </div>
                 <div class="pt-1 flex flex-wrap gap-1.5">
+                  ${evs.map(e=>`<button type="button" data-snap-edit="${esc(e.event_id)}" data-booking-id="${esc(b.booking_id)}" class="px-2.5 py-1 rounded-lg bg-amber-50 font-semibold">Edit ${esc(e.event_name||'schedule')}</button>`).join('')}
                   ${deleteBookingButton(b)}<button data-pop-pay="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">+ Payment</button>
                   <button data-pop-agr="${b.booking_id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold">Agreement</button>
                   <button type="button" data-pop-booking="${esc(b.booking_id)}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">Details, Edit &amp; WhatsApp</button>
@@ -3171,6 +3272,7 @@ function snapshotCalendar(kind){
           }).join('') : '<p class="text-slate-400 text-center py-4">No confirmed bookings.</p>'}
         </div>
       `;
+      out.querySelectorAll('[data-snap-edit]').forEach(button=>button.onclick=()=>editBookedEvent(button.dataset.bookingId,button.dataset.snapEdit));
       out.querySelectorAll('[data-pop-booking]').forEach(button=>button.onclick=()=>showBookingConfirmedModal(button.dataset.popBooking));
       out.querySelectorAll('[data-pop-pay]').forEach(b => b.addEventListener('click', () => showPaymentModal(b.dataset.popPay)));
       out.querySelectorAll('[data-pop-agr]').forEach(b => b.addEventListener('click', () => { closeModal(); currentTab = 'agreements'; render(); }));
@@ -3275,6 +3377,9 @@ function snapshotCalendar(kind){
       if(bookingMode==='today')focusShoot(indiaMonth());
       render();
     });
+    document.querySelectorAll('[data-edit-booking]').forEach(button=>{
+      button.onclick=()=>editBookedEvent(button.dataset.editBooking,button.dataset.eventId);
+    });
     document.querySelectorAll('[data-booked-event]').forEach(button=>{
       button.onclick=()=>bookingDetailsFromEvent(button.dataset.bookedEvent);
     });
@@ -3284,6 +3389,9 @@ function snapshotCalendar(kind){
       if(bookings.length===1)bookingDetailsFromEvent(bookings[0].event_id);
       if(bookings.length>1){
         openModal('Bookings · '+el.dataset.day,dayPanel(el.dataset.day));
+        document.querySelectorAll('#modalBody [data-edit-booking]').forEach(button=>{
+          button.onclick=()=>editBookedEvent(button.dataset.editBooking,button.dataset.eventId);
+        });
         document.querySelectorAll('#modalBody [data-booked-event]').forEach(button=>{
           button.onclick=()=>bookingDetailsFromEvent(button.dataset.bookedEvent);
         });
@@ -3330,7 +3438,7 @@ function snapshotCalendar(kind){
             <label class="block font-semibold">Update Enquiry Status</label>
             <select id="updEnqStatus" class="w-full border rounded-lg px-2.5 py-2">${ENQUIRY_STATUSES.map(s => `<option ${e.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
             <div class="flex gap-2">
-              <button id="btnSaveEnqStatus" class="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold">Save Status Change</button>
+              ${actionButton('trash',e.enquiry_id,'Delete')}<button id="btnSaveEnqStatus" class="flex-1 py-2 rounded-xl bg-blue-600 text-white font-bold">Save Status Change</button>
               <button id="btnEditFromDetails" class="px-4 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold">✏️ Edit Full</button>
             </div>
           </div>
