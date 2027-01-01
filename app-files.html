@@ -992,8 +992,10 @@ function displayJobs(){
  const q=by('findJob').value.trim().toLowerCase();
  const all=DATA.projects.filter(usable).map(p=>({p,...projectSteps(p)}));
  const groups={active:['Active',x=>x.p.lifecycle_status!=='Closed'],late:['Overdue',x=>x.late],copy:['Copy verified',x=>x.copy],safe:['Backup verified',x=>x.safe],day:[pretty(chosenDate),x=>shootDay(x.p)===chosenDate],all:['All',()=>true]};
+ const dayView=filterHome==='day'||['late','copy','safe'].includes(filterHome);
+ const visible=dayView?all.filter(x=>shootDay(x.p)===chosenDate):all.filter(x=>groups[filterHome][1](x));
  by('filters').innerHTML=Object.entries(groups).map(([k,[name,test]])=>'<button class="sm" data-group="'+k+'" aria-pressed="'+(filterHome===k)+'">'+name+' · '+all.filter(test).length+'</button>').join('');
- by('jobs').innerHTML=all.filter(x=>groups[filterHome][1](x)&&[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location,x.p.project_id,bookingTag(x.p),x.p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
+ by('jobs').innerHTML=visible.filter(x=>[x.p.client_name,x.p.event_name,x.p.shoot_date,x.p.location,x.p.project_id,bookingTag(x.p),x.p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b.late)-Number(a.late)).map(({p,next,items,rows,late})=>
  '<article class="card work"><details><summary><b>'+esc(p.client_name)+' · '+esc(p.event_name)+'</b><div class="muted">'+esc([pretty(day(p.shoot_date)),p.location,planLabel(p)].filter(Boolean).join(' · '))+'</div><span class="badge">'+esc(next)+'</span> '+(late?'<span class="badge danger">Delivery overdue</span>':'')+'</summary>'+ '<small>'+esc(p.project_id)+'</small>'+workDetails(p)+
  rows.map(([n,s,ok])=>'<div class="step"><span>'+n+'</span><span class="'+(ok?'yes':'muted')+'">'+(ok?'✓ ':'')+esc(s)+'</span></div>').join('')+
  items.map(x=>'<p>'+esc(x.d.title)+' · '+pretty(x.due)+' · '+esc(x.label)+'</p>').join('')+
@@ -1021,12 +1023,26 @@ by('tab-home').onclick=e=>{
   return;
  }
  if(b.dataset.projectAction){manageProject(DATA.projects.find(p=>p.project_id===b.dataset.projectAction),false);return}
- if(b.dataset.group){filterHome=b.dataset.group;by('findJob').value='';displayJobs();return}
+ if(b.dataset.group){
+  filterHome=b.dataset.group;by('findJob').value='';
+  if(['late','copy','safe'].includes(filterHome)){
+   const found=DATA.projects.filter(usable).map(p=>({p,...projectSteps(p)})).filter(x=>groupsForHome(x,filterHome));
+   if(found.length){chosenDate=shootDay(found[0].p);shownMonth=chosenDate.slice(0,7)}
+   else{chosenDate=DATA.today;shownMonth=chosenDate.slice(0,7)}
+  }
+  displayHome();return
+ }
  if(b.dataset.move){shownMonth=ymStep(shownMonth,+b.dataset.move);if(filterHome==='day')filterHome='active'}
  else if(b.dataset.pick||b.id==='todayJob'){chosenDate=b.dataset.pick||DATA.today;shownMonth=chosenDate.slice(0,7);filterHome='day';by('findJob').value=''}
  else return;
  displayHome()
 };
+function groupsForHome(item,key){
+ if(key==='late')return item.late;
+ if(key==='copy')return item.copy;
+ if(key==='safe')return item.safe;
+ return true;
+}
 function notifyEnquiry(){
  try{const en=parent.document.getElementById('paneEnq')?.contentWindow;if(en)en.dispatchEvent(new en.Event('yuvi-files-change'))}catch{}
 }

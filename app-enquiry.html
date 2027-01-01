@@ -1138,7 +1138,7 @@ function yuviDates_(e){
       if(!b||b.booking_status!=='Confirmed')return '';
       const cli=getClient(b.client_id);
       return '<div class="p-2 bg-emerald-50 rounded-lg"><button class="text-left font-bold" data-booked-event="'+esc(e.event_id)+'">'+esc([cli.full_name,e.event_name,formatEventTimeRange_(e,b),e.venue_location].filter(Boolean).join(' · '))+' ↗</button>'+'<div class="flex gap-3 mt-2"><button data-edit-booking="'+esc(b.booking_id)+'" data-event-id="'+esc(e.event_id)+'" class="font-semibold text-blue-800">Edit</button>'+deleteBookingButton(b)+'</div>'+calendarActions(b,cli,[e])+'</div>';
-    }).concat(state.enquiries.filter(openLead).filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<button class="block bg-blue-50 p-2 rounded-lg" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button>')).join('');
+    }).concat(state.enquiries.filter(openLead).filter(e=>e.function_date===ds&&!e.converted_booking_id).map(e=>'<div class="bg-blue-50 p-2 rounded-lg"><button class="block text-left font-semibold" data-open-enq="'+esc(e.enquiry_id)+'">'+esc(getClient(e.client_id).full_name)+' · '+esc(e.function_type)+' ↗</button><div class="flex gap-3 mt-2"><button data-day-edit-enq="'+esc(e.enquiry_id)+'" class="font-semibold text-blue-800">Edit</button>'+actionButton('trash',e.enquiry_id,'Delete')+'</div></div>')).join('');
     return '<section class="space-y-2 text-xs bg-white border p-3 rounded-xl"><b>'+ds.split('-').reverse().join('-')+'</b>'+(cards||'<p>No bookings or enquiries</p>')+'</section>';
   }
   function loadState() {
@@ -3442,6 +3442,7 @@ function snapshotCalendar(kind){
         `);
       });
     });
+    document.querySelectorAll('[data-day-edit-enq]').forEach(btn=>btn.onclick=()=>showEditEnquiryModal(btn.dataset.dayEditEnq));
     document.querySelectorAll('[data-open-enq]').forEach(btn => {
       btn.addEventListener('click', () => {
         const e = state.enquiries.find(x => x.enquiry_id === btn.dataset.openEnq);
